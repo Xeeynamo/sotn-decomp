@@ -7,46 +7,34 @@ extern EInit g_EInitBreakable;
 extern s32 E_ID(UNK_3C);
 #endif
 
-static AnimateEntityFrame D_us_80180D50[] = {{4, 1}, {4, 2}, {0, 0}, {0, 0}};
+static AnimateEntityFrame D_us_80180D50[] = {{4, 1}, {4, 2}, POSE_LOOP(0)};
 
-static AnimateEntityFrame D_us_80180D58[] = {{4, 0}, {4, 0}, {0, 0}, {0, 0}};
+static AnimateEntityFrame D_us_80180D58[] = {{4, 0}, {4, 0}, POSE_LOOP(0)};
 
 static AnimateEntityFrame D_us_80180D60[] = {
-    {5, 1}, {5, 2}, {5, 3}, {5, 4}, {0, 0}, {0, 0}};
+    {5, 1}, {5, 2}, {5, 3}, {5, 4}, POSE_LOOP(0)};
 
 static AnimateEntityFrame D_us_80180D6C[] = {
-    {5, 5}, {5, 6}, {5, 7}, {5, 8}, {0, 0}, {0, 0}};
+    {5, 5}, {5, 6}, {5, 7}, {5, 8}, POSE_LOOP(0)};
 
-// TODO: What to do with this? It's part of .bss
-#if TARGET == TARGET_PSP
-extern AnimateEntityFrame D_pspeu_0929BEB0[];
-#else
-static AnimateEntityFrame D_us_80180D78[] = {{0, 0}};
-#endif
+static AnimateEntityFrame D_us_80180D78[] = {POSE_LOOP(0)};
 
 static AnimateEntityFrame D_us_80180D7C[] = {
-    {5, 13}, {5, 14}, {5, 15}, {5, 16}, {0, 0}, {0, 0}};
+    {5, 13}, {5, 14}, {5, 15}, {5, 16}, POSE_LOOP(0)};
 
-static AnimateEntityFrame D_us_80180D88[] = {{5, 17}, {5, 18}, {5, 19}, {0, 0}};
+static AnimateEntityFrame D_us_80180D88[] = {
+    {5, 17}, {5, 18}, {5, 19}, POSE_LOOP(0)};
 
-static AnimateEntityFrame D_us_80180D90[] = {{5, 23}, {0, 0}};
+static AnimateEntityFrame D_us_80180D90[] = {{5, 23}, POSE_LOOP(0)};
 
-static AnimateEntityFrame D_us_80180D94[] = {{5, 22}, {0, 0}};
+static AnimateEntityFrame D_us_80180D94[] = {{5, 22}, POSE_LOOP(0)};
 
 static AnimateEntityFrame D_us_80180D98[] = {
-    {5, 20}, {255, 255}, {5, 21}, {5, 21}, {255, 0}, {0, 0}};
+    {5, 20}, {255, 255}, {5, 21}, {5, 21}, POSE_END};
 
 static AnimateEntityFrame* D_us_80180DA4[] = {
-    D_us_80180D50,    D_us_80180D58, D_us_80180D60, D_us_80180D6C,
-
-#if TARGET == TARGET_PSP
-    D_pspeu_0929BEB0,
-#else
-    D_us_80180D78,
-#endif
-
-    D_us_80180D7C,    D_us_80180D88, D_us_80180D90, D_us_80180D94,
-    D_us_80180D98,
+    D_us_80180D50, D_us_80180D58, D_us_80180D60, D_us_80180D6C, D_us_80180D78,
+    D_us_80180D7C, D_us_80180D88, D_us_80180D90, D_us_80180D94, D_us_80180D98,
 };
 
 static u8 D_us_80180DCC[] = {
@@ -67,11 +55,6 @@ static u16 D_us_80180E0C[] = {0x0000, 0x007C, 0x005B, 0x005B, 0x005B,
 static u8 D_us_80180E20[] = {
     0x70, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x00, 0x00};
 
-// static u16 D_us_80180E2C[] = {
-//  0x0000, 0x0000, 0xFFE8, 0xFFF0,
-//  0x0000, 0x0000, 0x0000, 0x0000,
-//  0x0000, 0x0000, 0x0000, 0x0000
-// };
 static u16 D_us_80180E2C[] = {
     0x0000, 0x0000, 0xFFE8, 0xFFF0, 0x0000, 0x0000,
     0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
@@ -83,37 +66,34 @@ static u16 D_us_80180E2C[] = {
 
 void EntityBreakable(Entity* self) {
     Entity* entity;
-#if TARGET == TARGET_PSP
-    s32 breakableType;
-#else
     u16 breakableType;
-#endif
 
-    breakableType = ((self->params >> 0xC) & 0xFFFF) & 0xFFFF;
+    breakableType = self->params >> 0xC;
+    ;
 
     if (!self->step) {
         InitializeEntity(g_EInitBreakable);
         self->zPriority = g_unkGraphicsStruct.g_zEntityCenter - 0x14;
-        self->blendMode = D_us_80180E20[breakableType & 0xFFFF];
-        self->hitboxHeight = D_us_80180DCC[breakableType & 0xFFFF];
-        self->animSet = D_us_80180DF8[breakableType & 0xFFFF];
-        self->unk5A = D_us_80180E0C[breakableType & 0xFFFF];
-        self->palette = D_us_80180DE4[breakableType & 0xFFFF];
-        self->hitboxOffY = D_us_80180E2C[breakableType & 0xFFFF];
+        self->blendMode = D_us_80180E20[breakableType];
+        self->hitboxHeight = D_us_80180DCC[breakableType];
+        self->animSet = D_us_80180DF8[breakableType];
+        self->unk5A = D_us_80180E0C[breakableType];
+        self->palette = D_us_80180DE4[breakableType];
+        self->hitboxOffY = D_us_80180E2C[breakableType];
         if (!breakableType) {
             self->drawFlags = ENTITY_ROTATE;
             self->rotate = ROT(180);
         }
     }
-    AnimateEntity(D_us_80180DA4[breakableType & 0xFFFF], self);
+    AnimateEntity(D_us_80180DA4[breakableType], self);
     if (self->hitParams) {
         entity =
             AllocEntity(&g_Entities[0xE0], &g_Entities[TOTAL_ENTITY_COUNT]);
         if (entity) {
             CreateEntityFromCurrentEntity(E_EXPLOSION, entity);
-            entity->params = D_us_80180DD8[breakableType & 0xFFFF];
+            entity->params = D_us_80180DD8[breakableType];
         }
-        switch (breakableType & 0xFFFF) {
+        switch (breakableType) {
         case 0:
             self->drawFlags = ENTITY_DEFAULT;
             self->rotate = 0;
@@ -170,7 +150,6 @@ void EntityBreakable(Entity* self) {
 }
 
 void func_us_801C123C_from_no4(Entity* self) {
-// TODO: what???
 #if TARGET != TARGET_PSP
     volatile u8 padding[0x28];
 #endif
