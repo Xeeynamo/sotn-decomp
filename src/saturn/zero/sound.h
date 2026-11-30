@@ -70,6 +70,8 @@ typedef struct {
     u8 unkB;
 } UNK_060644EC;
 
+
+// DATA
 extern u32 DAT_06039414[];
 extern u32 DAT_0603A514[];
 extern u32 DAT_0603A574[];
@@ -109,6 +111,8 @@ extern s32 DAT_06044104;
 extern u32 DAT_06044108;
 extern s32 DAT_0604410C;
 extern SaturnSoundCommandConfig g_SaturnSoundCommands[93];
+
+// BSS
 extern s32 DAT_06057C24;
 extern s32 DAT_06057C28;
 extern s32 DAT_06057C2C;
