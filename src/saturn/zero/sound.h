@@ -256,7 +256,7 @@ extern u8* DAT_06064480;
 extern u32 DAT_06064484;
 extern s8 DAT_06064488;
 extern u32 DAT_0606448C;
-extern s32 DAT_06064490[];
+extern s32 DAT_06064490[2];
 extern u32 DAT_06064498;
 extern s32 DAT_0606449C;
 extern u8 DAT_060644A0;

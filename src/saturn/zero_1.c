@@ -1966,9 +1966,9 @@ s32 func_0601701C(s32 arg0) {
             return 1;
         }
         if ((DAT_06057C60 & 0x2000) == 0) {
-            DAT_060644E8 = 0x00211800;
+            DAT_060644E8 = DAT_00211800;
         } else {
-            DAT_060644E8 = 0x0022A000;
+            DAT_060644E8 = DAT_0022A000;
         }
         DAT_060644E8 += DAT_060644EC->unk0;
         DAT_0606449C = g_SaturnSoundCommands[arg0].unk1 << 8;
