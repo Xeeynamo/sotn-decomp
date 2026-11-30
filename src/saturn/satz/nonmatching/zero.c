@@ -107,7 +107,6 @@ extern SprSpCmd* d_0605AEAC;
 
 #include "../../lib/csh.h"
 
-extern s8 DAT_0606225C;
 extern s16 DAT_06064228;
 extern s32 DAT_06063E74;
 extern s16 DAT_06062264;

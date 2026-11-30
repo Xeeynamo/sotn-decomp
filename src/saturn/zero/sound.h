@@ -28,9 +28,6 @@ typedef struct {
     u8* unk4;
 } SoundMemoryLayout;
 
-extern volatile SoundRequest DAT_06063C30[];
-extern SoundMemoryLayout DAT_06062270;
-
 #ifdef SATZ
 void satz_idle(void);
 #define UNCACHED_SOUND_REQUESTS DAT_06063C30
@@ -44,11 +41,6 @@ GfsHn PcmOpen(s32 code, s32 arg1);
 GfsHn func_06017F5C(char* fname);
 void PcmClose(GfsHn gfs, s32 type);
 
-extern u16 DAT_0603AA40[];
-extern u16 g_SoundDriver68k[]; // 0x0603AA7C
-
-extern s32 DAT_06041280;
-extern s32 DAT_06041284;
 typedef struct {
     char filename[16];
     u8 bank;
@@ -105,7 +97,11 @@ extern u8 DAT_0603A9E0;
 extern u8 DAT_0603A9E8[];
 extern u8 DAT_0603AA1C;
 extern u8 DAT_0603AA24[];
+extern u16 DAT_0603AA40[];
+extern u16 g_SoundDriver68k[]; // 0x0603AA7C
 extern s32 DAT_06041278;
+extern s32 DAT_06041280;
+extern s32 DAT_06041284;
 extern SaturnSoundFile g_SaturnSoundFiles[57];
 extern SaturnSoundConfig g_SaturnSoundConfigs[791];
 extern s32 DAT_060440D4;
@@ -127,6 +123,7 @@ extern s32 DAT_06062254;
 extern s32 DAT_06062258;
 extern u8 DAT_0606225C;
 extern s32 DAT_06062268;
+extern SoundMemoryLayout DAT_06062270;
 extern s8 DAT_0606227C;
 extern GfsHn DAT_06062280;
 extern GfsHn DAT_06062290[];
@@ -152,6 +149,7 @@ extern s32 DAT_06063C0C;
 extern s32 DAT_06063C18;
 extern s32 DAT_06063C1C;
 extern s32 DAT_06063C24;
+extern volatile SoundRequest DAT_06063C30[];
 extern s32 DAT_06063E64;
 extern s32 DAT_06063E68;
 extern s32 DAT_06063E70;
