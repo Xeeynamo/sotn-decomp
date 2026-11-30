@@ -7,7 +7,8 @@ s32 DAT_060440D4 = 0;
 u32 D_060440D8[12] = {0};
 u32 DAT_06044108 = 0;
 s32 DAT_0604410C = 0;
-u32 DAT_06044110[2] = {0};
+u32 DAT_06044110 = 0;
+s32 DAT_06044114 = 0;
 
 // 0x06044118
 SaturnSoundCommandConfig g_SaturnSoundCommands[93] = {

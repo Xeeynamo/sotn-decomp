@@ -109,6 +109,8 @@ extern s32 DAT_060440D4;
 extern s32 DAT_06044104;
 extern u32 DAT_06044108;
 extern s32 DAT_0604410C;
+extern u32 DAT_06044110;
+extern s32 DAT_06044114;
 extern SaturnSoundCommandConfig g_SaturnSoundCommands[93];
 
 // BSS
@@ -196,7 +198,7 @@ extern s8 DAT_060642E8;
 extern s32 DAT_060642EC;
 extern s32 DAT_060642F0;
 extern s32 DAT_060642F4;
-extern s32 DAT_06064300;
+extern u32 DAT_06064300;
 extern s16 DAT_06064310[];
 extern s32 DAT_06064320;
 extern s32 DAT_06064324;

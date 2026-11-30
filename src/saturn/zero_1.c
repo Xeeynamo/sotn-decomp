@@ -2030,7 +2030,7 @@ void func_06017508(void) {
     SndPcmPlayAdr pcm_adr;
     s32 temp_r6;
 
-    switch (DAT_06064300 & 0xF) {
+    switch (DAT_06064300 % 0x10) {
     case 2:
         DAT_06044108 = 0;
         DAT_0604410C = 0;
@@ -2147,7 +2147,7 @@ void func_06017508(void) {
     case 6:
         SND_GetPcmPlayAdr(&pcm_adr, 5);
         if (DAT_0604410C == 0) {
-            if (pcm_adr.radr != (DAT_0606434C >> 0xC)) {
+            if (pcm_adr.radr != (DAT_0606434C / 0x1000)) {
                 memset(DAT_06064480 + DAT_0606434C, 0, 0x800);
                 DAT_06044108 = (DAT_0606434C + 0x800) % 0x2000;
                 DAT_0604410C = 1;
@@ -2157,7 +2157,7 @@ void func_06017508(void) {
             }
         }
         if (DAT_0604410C == 1) {
-            if (pcm_adr.radr == (DAT_0606434C >> 0xC)) {
+            if (pcm_adr.radr == (DAT_0606434C / 0x1000)) {
                 DAT_06064300++;
             } else if (DAT_06044108 % 0x1000) {
                 memset(DAT_06064480 + DAT_06044108, 0, 0x800);
@@ -2172,12 +2172,184 @@ void func_06017508(void) {
     }
 }
 
+void func_06017988(void) {
+    SndPcmPlayAdr pcm_adr;
+    u32 var_r8;
+
+    switch (DAT_06064300 % 0x10) {
+    case 2:
+        DAT_06044110 = 0;
+        DAT_06044114 = 0;
+        if (DAT_06064238 != 0) {
+            if (DAT_06064360 > 0x800) {
+                memcpy(DAT_06064480 + DAT_0606434C, DAT_060644E8, 0x800);
+                DAT_060644E8 += 0x800;
+                DAT_06064408 = (DAT_06064408 + 0x800) % 0x2000;
+                var_r8 = 0;
+                DAT_06064360 -= 0x800;
+                DAT_0606434C = 0x800;
+                DAT_06064238 = 0;
+                DAT_06064300 = 4;
+            } else {
+                memcpy(DAT_06064480 + DAT_0606434C, DAT_060644E8, DAT_06064360);
+                DAT_060644E8 += DAT_06064360;
+                var_r8 = 0x800 - DAT_06064360;
+                DAT_06064408 = (DAT_06064408 + DAT_06064360) % 0x2000;
+                DAT_0606434C = DAT_06064360;
+                DAT_06064360 = 0;
+                DAT_06064238 = 0;
+                DAT_06064300 = 4;
+            }
+        } else if (DAT_06064360 != 0) {
+            if (DAT_06064360 > 0x800) {
+                memcpy(DAT_06064480 + DAT_0606434C, DAT_060644E8, 0x800);
+                DAT_060644E8 += 0x800;
+                DAT_06064360 -= 0x800;
+                DAT_06064408 = (DAT_06064408 + 0x800) % 0x2000;
+                DAT_0606434C = (DAT_0606434C + 0x800) % 0x2000;
+                var_r8 = 0;
+                DAT_06064300 = 4;
+            } else {
+                memcpy(DAT_06064480 + DAT_0606434C, DAT_060644E8, DAT_06064360);
+                DAT_060644E8 += DAT_06064360;
+                var_r8 = 0x800 - DAT_06064360;
+                DAT_06064408 = (DAT_06064408 + DAT_06064360) % 0x2000;
+                DAT_0606434C = (DAT_0606434C + DAT_06064360) % 0x2000;
+                DAT_06064360 = 0;
+                DAT_06064300 = 4;
+            }
+        }
+        while (var_r8 != 0) {
+            DAT_06064360 = DAT_06064340 - DAT_06064394;
+            DAT_060644E8 -= DAT_06064360;
+            if (DAT_06064360 >= var_r8) {
+                memcpy(DAT_06064480 + DAT_0606434C, DAT_060644E8, var_r8);
+                DAT_060644E8 += var_r8;
+                DAT_06064408 = (DAT_06064408 + var_r8) % 0x2000;
+                DAT_06064360 -= var_r8;
+                DAT_0606434C = (DAT_0606434C + var_r8) % 0x2000;
+                var_r8 = 0;
+            } else {
+                memcpy(DAT_06064480 + DAT_0606434C, DAT_060644E8, DAT_06064360);
+                DAT_060644E8 += DAT_06064360;
+                DAT_06064408 = (DAT_06064408 + DAT_06064360) % 0x2000;
+                DAT_0606434C = (DAT_0606434C + DAT_06064360) % 0x2000;
+                var_r8 -= DAT_06064360;
+                DAT_06064360 = 0;
+            }
+        }
+        if (DAT_06064360 == 0) {
+            DAT_06064360 = DAT_06064340 - DAT_06064394;
+            DAT_060644E8 -= DAT_06064360;
+        }
+        if ((DAT_06064408 % 0x2000) == 0) {
+            DAT_06064490[DAT_06064484] = 0;
+            DAT_06064484 = (DAT_06064484 + 1) % 2;
+        }
+        /* fallthrough */
+    case 4:
+        DAT_06064379 = 2;
+        SND_PRM_MODE(DAT_06064368) = SND_MD_8;
+        SND_PRM_SADR(DAT_06064368) = 0x7600;
+        SND_PRM_SIZE(DAT_06064368) = 0x2000;
+        SND_PRM_NUM(DAT_06064460) = 5;
+        SND_PRM_LEV(DAT_06064460) = 7;
+        SND_PRM_PAN(DAT_06064460) = 0;
+        SND_PRM_PICH(DAT_06064460) = DAT_0606447C;
+        SND_L_EFCT_IN(DAT_06064460) = 0;
+        SND_L_EFCT_LEV(DAT_06064460) = DAT_060642D0;
+        SND_R_EFCT_IN(DAT_06064460) = 0;
+        SND_R_EFCT_LEV(DAT_06064460) = DAT_060642D0;
+        SND_PRM_TL(DAT_06064460) = -1;
+        SND_StartPcmTL(&DAT_06064368, &DAT_06064460);
+        DAT_06064300++;
+        if (DAT_06064360 == 0) {
+            DAT_06064300++;
+        }
+        break;
+
+    case 5:
+        SND_GetPcmPlayAdr(&pcm_adr, 5);
+        if (pcm_adr.radr == (DAT_0606434C / 0x1000) &&
+            (DAT_0606434C % 0x1000) == 0) {
+            return;
+        }
+        if (DAT_06064360 != 0) {
+            if (DAT_06064360 > 0x800) {
+                memcpy(DAT_06064480 + DAT_0606434C, DAT_060644E8, 0x800);
+                DAT_060644E8 += 0x800;
+                DAT_06064360 -= 0x800;
+                DAT_06064408 = (DAT_06064408 + 0x800) % 0x2000;
+                DAT_0606434C = (DAT_0606434C + 0x800) % 0x2000;
+                var_r8 = 0;
+            } else {
+                memcpy(DAT_06064480 + DAT_0606434C, DAT_060644E8, DAT_06064360);
+                DAT_060644E8 += DAT_06064360;
+                var_r8 = 0x800 - DAT_06064360;
+                DAT_06064408 += DAT_06064360;
+                DAT_0606434C = (DAT_0606434C + DAT_06064360) % 0x2000;
+                DAT_06064360 = 0;
+            }
+        }
+        while (var_r8 != 0) {
+            DAT_06064360 = DAT_06064340 - DAT_06064394;
+            DAT_060644E8 = DAT_060644E8 - DAT_06064360;
+            if (DAT_06064360 >= var_r8) {
+                memcpy(DAT_06064480 + DAT_0606434C, DAT_060644E8, var_r8);
+                DAT_060644E8 += var_r8;
+                DAT_06064408 = (DAT_06064408 + var_r8) % 0x2000;
+                DAT_06064360 -= var_r8;
+                DAT_0606434C = (DAT_0606434C + var_r8) % 0x2000;
+                var_r8 = 0;
+            } else {
+                memcpy(DAT_06064480 + DAT_0606434C, DAT_060644E8, DAT_06064360);
+                DAT_060644E8 += DAT_06064360;
+                DAT_06064408 = (DAT_06064408 + DAT_06064360) % 0x2000;
+                DAT_0606434C = (DAT_0606434C + DAT_06064360) % 0x2000;
+                var_r8 -= DAT_06064360;
+                DAT_06064360 = 0;
+            }
+        }
+        if (DAT_06064360 == 0) {
+            DAT_06064360 = DAT_06064340 - DAT_06064394;
+            DAT_060644E8 -= DAT_06064360;
+        }
+        if ((DAT_06064408 % 0x2000) == 0) {
+            DAT_06064490[DAT_06064484] = 0;
+            DAT_06064484 = (DAT_06064484 + 1) % 2;
+        }
+        break;
+
+    case 6:
+        SND_GetPcmPlayAdr(&pcm_adr, 5);
+        if (pcm_adr.radr != (DAT_0606434C / 0x1000)) {
+            memset(DAT_06064480 + DAT_0606434C, 0, 0x800);
+            DAT_06044110 = (DAT_0606434C + 0x800) % 0x2000;
+            DAT_06044114 = 1;
+        } else if (DAT_0606434C & 0x800) {
+            memset(DAT_06064480 + DAT_0606434C, 0, 0x800);
+            DAT_0606434C = (DAT_0606434C + 0x800) % 0x2000;
+        }
+        if (DAT_06044114 == 1) {
+            if (pcm_adr.radr == (DAT_0606434C / 0x1000)) {
+                DAT_06064300++;
+            } else {
+                memset(DAT_06064480 + DAT_06044110, 0, 0x800);
+                DAT_06044110 = (DAT_06044110 + 0x800) % 0x2000;
+            }
+        }
+        break;
+
+    case 7:
+        SND_StopPcm2(5);
+        break;
+    }
+}
+
 #ifdef SATZ
 #undef memcpy
 #undef memset
 #endif
-
-INCLUDE_ASM("asm/saturn/zero/f_nonmat", f6017988, func_06017988);
 
 // original name: RestartvoxvdStream
 s32 func_06017F28(void) {
