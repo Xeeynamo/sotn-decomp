@@ -70,7 +70,6 @@ typedef struct {
     u8 unkB;
 } UNK_060644EC;
 
-
 // DATA
 extern u32 DAT_06039414[];
 extern u32 DAT_0603A514[];
@@ -299,4 +298,5 @@ void func_06014424(void);
 void func_06016C08(void);
 void func_06017508(void);
 void func_06017988(void);
+u16 func_060180E0(u32 arg0, s32 arg1);
 #endif
