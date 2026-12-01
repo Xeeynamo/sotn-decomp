@@ -1831,8 +1831,8 @@ void func_060139C4(void) {
             }
             kind = req->unk4;
             if (kind == 1) {
-                func_060133CC(req->unk8, (u32*)(unsigned long)(u32)req->unkC,
-                              req->unk10, (s16*)&req->unk24, (s32*)&req->unk1C);
+                func_060133CC(req->unk8, req->unkC, req->unk10,
+                              (s16*)&req->unk24, (s32*)&req->unk1C);
                 req->unk0 = 0;
                 if (i > kind) {
                     dst = &DAT_06063C30[i - 2];
@@ -1840,8 +1840,7 @@ void func_060139C4(void) {
                     dst->unk1C = req->unk1C;
                 }
             } else if (kind == 2) {
-                func_06013538(req->unk8, (u16*)(unsigned long)(u32)req->unkC,
-                              (u16*)(unsigned long)((u32)req->unkC + 0x4000),
+                func_06013538(req->unk8, req->unkC, req->unkC + 0x4000,
                               req->unk10, (s16*)&req->unk24, (s16*)&req->unk26,
                               (s32*)&req->unk1C, (s32*)&req->unk20);
                 req->unk0 = 0;

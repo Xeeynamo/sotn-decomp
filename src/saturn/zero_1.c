@@ -624,7 +624,7 @@ void func_06011CE4(void) {
     }
     func_06014424();
     DAT_06063C0C = 0x25A78000;
-    DAT_06063EBC = 0x25A78000;
+    DAT_06063EBC = (u8*)0x25A78000;
     DAT_06064480 = (u8*)0x25A76000;
     SND_INI_PRG_ADR(sys_ini) = g_SoundDriver68k;
     SND_INI_PRG_SZ(sys_ini) = 0x67F2;
