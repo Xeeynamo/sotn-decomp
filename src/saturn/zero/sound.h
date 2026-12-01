@@ -13,7 +13,7 @@ typedef struct {
     s32 unk0;
     s32 unk4;
     u8* unk8;
-    s32 unkC;
+    u8* unkC;
     s32 unk10;
     s32 unk14;
     s32 unk18;

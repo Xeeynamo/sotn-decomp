@@ -1510,7 +1510,7 @@ void func_06014424(void) {
 
 INCLUDE_ASM("asm/saturn/zero/f_nonmat", f601449C, func_0601449C);
 
-void func_06014504(u8* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void func_06014504(u8* arg0, u8* arg1, s32 arg2, s32 arg3, s32 arg4) {
     while (UNCACHED_SOUND_REQUESTS[arg4].unk0 != 0) {
         SOUND_REQUEST_WAIT();
     }
@@ -1524,7 +1524,7 @@ void func_06014504(u8* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     DAT_06063C30[arg4].unk0 = 1;
 }
 
-void func_0601454C(u8* arg0, s32 arg1, s32 arg2, s16 arg3, s32 arg4, s32 arg5) {
+void func_0601454C(u8* arg0, u8* arg1, s32 arg2, s16 arg3, s32 arg4, s32 arg5) {
     while (UNCACHED_SOUND_REQUESTS[arg5].unk0 != 0) {
         SOUND_REQUEST_WAIT();
     }
@@ -1539,7 +1539,7 @@ void func_0601454C(u8* arg0, s32 arg1, s32 arg2, s16 arg3, s32 arg4, s32 arg5) {
     DAT_06063C30[arg5].unk0 = 1;
 }
 
-void func_060145AC(u8* arg0, s32 arg1, s32 arg2, s32 arg3) {
+void func_060145AC(u8* arg0, u8* arg1, s32 arg2, s32 arg3) {
     while (UNCACHED_SOUND_REQUESTS[arg3].unk0 != 0) {
         SOUND_REQUEST_WAIT();
     }
@@ -1552,9 +1552,9 @@ void func_060145AC(u8* arg0, s32 arg1, s32 arg2, s32 arg3) {
     DAT_06063C30[arg3].unk0 = 1;
 }
 
-void func_060145F8(u8* arg0, s32 arg1, s32 arg2, s16 arg3, s32 arg4, s32 arg5);
+void func_060145F8(u8* arg0, u8* arg1, s32 arg2, s16 arg3, s32 arg4, s32 arg5);
 void func_060145F8_NoInline(
-    u8* arg0, s32 arg1, s32 arg2, s16 arg3, s32 arg4, s32 arg5) {
+    u8* arg0, u8* arg1, s32 arg2, s16 arg3, s32 arg4, s32 arg5) {
     while (UNCACHED_SOUND_REQUESTS[arg5].unk0 != 0) {
         SOUND_REQUEST_WAIT();
     }
@@ -1569,8 +1569,8 @@ void func_060145F8_NoInline(
     DAT_06063C30[arg5].unk0 = 1;
 }
 
-void func_06014658(u8* arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_06014658_NoInline(u8* arg0, s32 arg1, s32 arg2, s32 arg3) {
+void func_06014658(u8* arg0, u8* arg1, s32 arg2, s32 arg3);
+void func_06014658_NoInline(u8* arg0, u8* arg1, s32 arg2, s32 arg3) {
     while (UNCACHED_SOUND_REQUESTS[arg3].unk0 != 0) {
         SOUND_REQUEST_WAIT();
     }
@@ -1583,7 +1583,7 @@ void func_06014658_NoInline(u8* arg0, s32 arg1, s32 arg2, s32 arg3) {
     DAT_06063C30[arg3].unk0 = 1;
 }
 
-void func_060146A4(u8* arg0, s32 arg1, s32 arg2, s16 arg3, s16 arg4, s32 arg5,
+void func_060146A4(u8* arg0, u8* arg1, s32 arg2, s16 arg3, s16 arg4, s32 arg5,
                    s32 arg6, s32 arg7, s32 arg8) {
     while (UNCACHED_SOUND_REQUESTS[arg8].unk0 != 0) {
         SOUND_REQUEST_WAIT();
@@ -1602,7 +1602,7 @@ void func_060146A4(u8* arg0, s32 arg1, s32 arg2, s16 arg3, s16 arg4, s32 arg5,
     DAT_06063C30[arg8].unk0 = 1;
 }
 
-void func_06014724(u8* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void func_06014724(u8* arg0, u8* arg1, s32 arg2, s32 arg3, s32 arg4) {
     while (UNCACHED_SOUND_REQUESTS[arg4].unk0 != 0) {
         SOUND_REQUEST_WAIT();
     }
