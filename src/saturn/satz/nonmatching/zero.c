@@ -1856,7 +1856,7 @@ void func_060139C4(void) {
     }
 }
 
-static u8* PcmBuf(s32 i) { return i ? DAT_06062270.unk4 : DAT_06062270.unk0; }
+static u8* PcmBuf(s32 i) { return i ? DAT_06062270[1] : DAT_06062270[0]; }
 
 static u8* PcmSrcAddr(u32 pos) {
     return PcmBuf(pos / PCM_SRC_SIZE) + pos % PCM_SRC_SIZE;

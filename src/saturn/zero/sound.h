@@ -13,7 +13,7 @@ typedef struct {
     s32 unk0;
     s32 unk4;
     u8* unk8;
-    u8* unkC;
+    u16* unkC;
     s32 unk10;
     s32 unk14;
     s32 unk18;
@@ -22,11 +22,6 @@ typedef struct {
     s16 unk24;
     s16 unk26;
 } SoundRequest;
-
-typedef struct {
-    u8* unk0;
-    u8* unk4;
-} SoundMemoryLayout;
 
 #ifdef SATZ
 void satz_idle(void);
@@ -131,7 +126,7 @@ extern s32 DAT_06062254;
 extern s32 DAT_06062258;
 extern u8 DAT_0606225C;
 extern s32 DAT_06062268;
-extern SoundMemoryLayout DAT_06062270;
+extern u8* DAT_06062270[2];
 extern s8 DAT_0606227C;
 extern GfsHn DAT_06062280;
 extern GfsHn DAT_06062290[];
@@ -169,7 +164,7 @@ extern s32 DAT_06063EA4;
 extern u32 DAT_06063EA8;
 extern u32 DAT_06063EB0;
 extern s32 DAT_06063EB4;
-extern u8* DAT_06063EBC;
+extern u16* DAT_06063EBC;
 extern s32 DAT_06063EC0;
 extern s8 DAT_06063ED0[0x80][6];
 extern s32 DAT_060641D0;
@@ -291,7 +286,7 @@ extern u8 DAT_060644DC;
 extern s32 DAT_060644E0;
 extern s8 DAT_060644E4;
 extern s16 DAT_060644E6;
-extern void* DAT_060644E8;
+extern u8* DAT_060644E8;
 extern UNK_060644EC* DAT_060644EC;
 
 void PlaySfx(s32 sfxId);
