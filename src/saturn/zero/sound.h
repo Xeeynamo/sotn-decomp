@@ -169,7 +169,7 @@ extern s32 DAT_06063EA4;
 extern u32 DAT_06063EA8;
 extern u32 DAT_06063EB0;
 extern s32 DAT_06063EB4;
-extern s32 DAT_06063EBC;
+extern u8* DAT_06063EBC;
 extern s32 DAT_06063EC0;
 extern s8 DAT_06063ED0[0x80][6];
 extern s32 DAT_060641D0;
