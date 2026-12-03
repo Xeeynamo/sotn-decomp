@@ -28,7 +28,8 @@ void satz_idle(void);
 #define UNCACHED_SOUND_REQUESTS DAT_06063C30
 #define SOUND_REQUEST_WAIT() satz_idle()
 #else
-#define UNCACHED_SOUND_REQUESTS ((volatile SoundRequest*)0x26063C30)
+#define UNCACHED_SOUND_REQUESTS                                                \
+    ((volatile SoundRequest*)((Uint32) & DAT_06063C30 + 0x20000000))
 #define SOUND_REQUEST_WAIT()
 #endif
 
@@ -42,11 +43,11 @@ typedef struct {
 } SaturnSoundFile;
 
 typedef struct {
-    u8 unk0;
+    SndSeqBnkNum bankNum;
     u8 unk1;
     u8 unk2;
-    u8 unk3;
-    u8 unk4;
+    SndSeqSongNum songNum;
+    SndSeqPri priority;
 } SaturnSoundConfig;
 
 typedef struct {
@@ -98,9 +99,15 @@ extern u16 g_SoundDriver68k[]; // 0x0603AA7C
 extern s32 DAT_06041278;
 extern s32 DAT_06041280;
 extern s32 DAT_06041284;
-extern SaturnSoundFile g_SaturnSoundFiles[57];
+extern s32 DAT_06041288;
+extern SaturnSoundFile g_SaturnSoundFiles[57]; // 0x0604128C
 extern SaturnSoundConfig g_SaturnSoundConfigs[791];
+extern u16 g_SaturnSoundValues64[];  // 0x06043C50
 extern u16 g_SaturnSoundValues512[]; // 0x06043CD0
+extern s32 DAT_060440D0;
+extern s32 DAT_060440E0;
+extern s32 DAT_060440E4;
+extern s32 DAT_060440EC;
 extern s32 DAT_060440D4;
 extern u32 DAT_060440F8;
 extern s32 DAT_060440FC;
@@ -116,20 +123,33 @@ extern s32 DAT_06057C24;
 extern s32 DAT_06057C28;
 extern s32 DAT_06057C2C;
 extern s32 DAT_06057C30;
+extern s32 DAT_06057C38;
+extern s32 DAT_06057C3C;
+extern s32 DAT_06057C40;
+extern s32 DAT_06057C44;
+extern u32 DAT_06057C4C;
+extern s32 DAT_06057C50;
+extern s32 DAT_06057C5C;
 extern s32 DAT_06057C60;
+extern s32 DAT_06062230[2];
 extern s32 DAT_06062238;
 extern GfsHn DAT_0606223C;
+extern u32 DAT_06062240;
 extern u8* DAT_06062244;
 extern s32 DAT_06062248;
+extern s32 DAT_0606224C;
 extern s32 DAT_06062250;
 extern s32 DAT_06062254;
-extern s32 DAT_06062258;
+extern u32 DAT_06062258;
 extern u8 DAT_0606225C;
+extern s16 DAT_06062264;
 extern s32 DAT_06062268;
 extern u8* DAT_06062270[2];
 extern s8 DAT_0606227C;
 extern GfsHn DAT_06062280;
 extern GfsHn DAT_06062290[];
+extern u32 DAT_06062368;
+extern u32 DAT_06062370;
 extern s8 DAT_06062374;
 extern u8* DAT_06062378;
 extern s32 DAT_06062380[2];
@@ -139,31 +159,45 @@ extern s32 DAT_06062390[4];
 extern s32 DAT_060623A0;
 extern s32 DAT_060623B0[3];
 extern s32 DAT_060623BC;
+extern s32 DAT_060623C0;
 extern GfsDirName DAT_060623D0;
 extern s32 DAT_06063BD0;
 extern s32 DAT_06063BD4;
 extern s32 DAT_06063BD8;
+extern s32 DAT_06063BDC;
 extern u32 DAT_06063BE0;
 extern s32 DAT_06063BE4;
 extern s32 DAT_06063BEC;
+extern s32 DAT_06063BF4;
 extern s32 DAT_06063BF8;
 extern s32 DAT_06063BFC;
 extern s32 DAT_06063C00;
 extern u32 DAT_06063C04;
+extern u32 DAT_06063C08;
 extern s32 DAT_06063C0C;
+extern s32 DAT_06063C10;
 extern s32 DAT_06063C18;
 extern s32 DAT_06063C1C;
+extern s32 DAT_06063C20;
 extern s32 DAT_06063C24;
 extern volatile SoundRequest DAT_06063C30[];
+extern u32 DAT_06063E60;
 extern s32 DAT_06063E64;
 extern s32 DAT_06063E68;
+extern s32 DAT_06063E6C;
 extern s32 DAT_06063E70;
+extern s32 DAT_06063E74;
+extern s32 DAT_06063E78;
+extern s32 DAT_06063E7C;
+extern s32 DAT_06063E80;
 extern GfsDirTbl DAT_06063E90;
 extern s32 DAT_06063EA0;
 extern s32 DAT_06063EA4;
 extern u32 DAT_06063EA8;
+extern u32 DAT_06063EAC;
 extern u32 DAT_06063EB0;
 extern s32 DAT_06063EB4;
+extern u32 DAT_06063EB8;
 extern u16* DAT_06063EBC;
 extern s32 DAT_06063EC0;
 extern s8 DAT_06063ED0[0x80][6];
@@ -175,33 +209,37 @@ extern s32 DAT_060641E0;
 extern s32 DAT_060641E4;
 extern s32 DAT_060641E8;
 extern u32 DAT_060641EC;
+extern u32 DAT_060641F0;
 extern s32 DAT_060641F4;
 extern u32 DAT_060641F8;
 extern s32 DAT_060641FC;
+extern s32 DAT_06064200;
 extern s32 DAT_06064204;
 extern s32 DAT_06064208;
 extern u32 DAT_0606420C;
 extern s32 DAT_06064210;
 extern u32 DAT_06064214;
 extern s32 DAT_06064218;
+extern u32 DAT_06064224;
+extern s16 DAT_06064228;
 extern s32 DAT_0606422C;
 extern s32 DAT_06064230;
 extern s32 DAT_06064234;
 extern s16 DAT_06064238;
 extern u8 DAT_0606423A;
 extern u32 DAT_0606423C;
-extern s32 DAT_06064250[];
-extern s32 DAT_060642CC;
+extern s32 DAT_06064250[0x20];
 extern s32 DAT_060642D0;
 extern s32 DAT_060642D8;
 extern s32 DAT_060642DC;
+extern s32 DAT_060642E0;
 extern s32 DAT_060642E4;
 extern s8 DAT_060642E8;
 extern s32 DAT_060642EC;
 extern s32 DAT_060642F0;
 extern s32 DAT_060642F4;
 extern u32 DAT_06064300;
-extern s16 DAT_06064310[];
+extern s16 DAT_06064310[8];
 extern s32 DAT_06064320;
 extern s32 DAT_06064324;
 extern s32 DAT_06064328;
@@ -303,5 +341,4 @@ void func_06014424(void);
 void func_06016C08(void);
 void func_06017508(void);
 void func_06017988(void);
-u16 func_060180E0(u32 arg0, s32 arg1);
 #endif

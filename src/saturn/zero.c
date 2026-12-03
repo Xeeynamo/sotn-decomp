@@ -1307,7 +1307,7 @@ void ReadFileToAddrAsync(char* arg0, void* arg1, u32 arg2, u32 arg3) {
     unk.unkA = 0;
     unk.unkC = arg2;
     unk.unk10 = arg3;
-    func_06006720(&unk, 3, 0);
+    func_06006720(&unk, GFS_TMODE_CPU, NULL);
 }
 
 // _FileReadNWStartEx
@@ -1329,7 +1329,7 @@ char* func_06006E14(char* path) {
     }
 
     lastSlash++;
-    return path + lastSlash;
+    return &path[lastSlash];
 }
 
 void func_06006E4C(char* path, char* dst) {
@@ -1364,21 +1364,28 @@ s32 func_06006E9C(s32* nsct, GfsHn gfs) {
 bool IsCdOpened() { return (CDC_GetHirqReq() & CDC_HIRQ_DCHG) ? true : false; }
 
 s32 func_06006EF8(void) {
-    s32 stat[4];
-    s32* status;
+    volatile u32 temp;
+    CdcStat stat;
+    u32* status;
     s32 retries;
     s32 result;
-    char* data;
+    CdcStat* data;
 
     result = 1;
-    data = (char*)&stat[1];
-    status = stat;
+    data = &stat;
+    status = &temp;
     retries = 0x10;
-    while (CDC_GetPeriStat(&stat[1]) == CDC_ERR_PERI && retries > 0) {
+    while (CDC_GetPeriStat(&stat) == CDC_ERR_PERI) {
+        if (retries <= 0) {
+            break;
+        }
     }
-    status[0] = data[0] & 0x0F;
-    if (stat[0] == 1 || stat[0] == 2) {
+    status[0] = data->status % 0x10;
+    switch (temp - 1) {
+    case 0:
+    case 1:
         result = 0;
+        break;
     }
     return result;
 }
