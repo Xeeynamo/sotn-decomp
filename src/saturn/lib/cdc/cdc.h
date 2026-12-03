@@ -1,7 +1,7 @@
 #ifndef CDC_H
 #define CDC_H
 
-#include "xpt.h"
+#include "../xpt.h"
 
 #define CDC_HIRQ_CMOK 0x0001
 #define CDC_HIRQ_DRDY 0x0002

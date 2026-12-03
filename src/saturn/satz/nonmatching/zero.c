@@ -107,7 +107,6 @@ extern SprSpCmd* d_0605AEAC;
 
 #include "../../lib/csh.h"
 
-extern s8 DAT_0606225C;
 extern s16 DAT_06064228;
 extern s32 DAT_06063E74;
 extern s16 DAT_06062264;
@@ -115,25 +114,15 @@ extern s32 DAT_06063BF4;
 extern s32 DAT_06062368;
 extern s32 DAT_0606224C;
 extern s32 DAT_06062230[2];
-extern s32 DAT_06062380[2];
 extern s32 DAT_06063E7C;
 extern s32 DAT_06064200;
 extern u32 DAT_06063EAC;
 extern s32 DAT_060642E0;
-extern s32 DAT_06063C04;
-extern s32 DAT_060641F8;
 extern u32 DAT_06063BE8;
 extern u32 DAT_0606421C;
 extern SndPcmChgPrm DAT_060643B0;
-extern s32 DAT_060440F8;
-extern s32 DAT_060440FC;
-extern s32 DAT_06064340;
-extern u32 DAT_0606420C;
 extern s32 DAT_06062254;
-extern u16 g_SaturnSoundValues512[512];
 extern SndPcmChgPrm DAT_06064440;
-extern s32 DAT_06044110;
-extern s32 DAT_06044114;
 extern s32 DAT_06043C4C;
 extern s32 DAT_06063BF0;
 extern s32 DAT_06064204;
@@ -223,9 +212,6 @@ static void slave_snd_ram_copy(u8* dst, const void* src, u32 count);
 
 static void slave_snd_ram_clear(u8* dst, u32 count);
 void sotn_snd_ram_copy(u8* dst, const void* src, u32 count);
-static void slave_pcm_refill(s32 remain);
-static void slave_pcm_rewind(void);
-static void slave_pcm_ring_mark(void);
 void sotn_snd_ram_clear(u8* dst, u32 count);
 
 static s16 RingOffset(s32 trig, s32 radius);
@@ -1845,8 +1831,8 @@ void func_060139C4(void) {
             }
             kind = req->unk4;
             if (kind == 1) {
-                func_060133CC(req->unk8, (u32*)(unsigned long)(u32)req->unkC,
-                              req->unk10, (s16*)&req->unk24, (s32*)&req->unk1C);
+                func_060133CC(req->unk8, req->unkC, req->unk10,
+                              (s16*)&req->unk24, (s32*)&req->unk1C);
                 req->unk0 = 0;
                 if (i > kind) {
                     dst = &DAT_06063C30[i - 2];
@@ -1854,8 +1840,7 @@ void func_060139C4(void) {
                     dst->unk1C = req->unk1C;
                 }
             } else if (kind == 2) {
-                func_06013538(req->unk8, (u16*)(unsigned long)(u32)req->unkC,
-                              (u16*)(unsigned long)((u32)req->unkC + 0x4000),
+                func_06013538(req->unk8, req->unkC, req->unkC + 0x4000,
                               req->unk10, (s16*)&req->unk24, (s16*)&req->unk26,
                               (s32*)&req->unk1C, (s32*)&req->unk20);
                 req->unk0 = 0;
@@ -1871,7 +1856,7 @@ void func_060139C4(void) {
     }
 }
 
-static u8* PcmBuf(s32 i) { return i ? DAT_06062270.unk4 : DAT_06062270.unk0; }
+static u8* PcmBuf(s32 i) { return i ? DAT_06062270[1] : DAT_06062270[0]; }
 
 static u8* PcmSrcAddr(u32 pos) {
     return PcmBuf(pos / PCM_SRC_SIZE) + pos % PCM_SRC_SIZE;
@@ -2011,169 +1996,6 @@ tail:
     DAT_06063BE0++;
 }
 
-void func_06016644(void) {
-    SndPcmPlayAdr adr;
-    SndPcmStartPrm sprm;
-    u32 st;
-    s32 n;
-    s32 flag;
-    u32 idx;
-
-    st = (DAT_06064214 & 0xF) - 2;
-    if (st > 5) {
-        return;
-    }
-    switch (st) {
-    case 0:
-        DAT_060440FC = 0;
-        flag = DAT_0606227C;
-        if (flag != 0) {
-            func_060145F8(DAT_06062244, DAT_06063EBC, 0x100, 0, 0, 1);
-            DAT_06063C04 = (DAT_06063C04 + 0x100) & 0x3FFF;
-            DAT_06063EB0 -= 0x100;
-            DAT_0606420C = 0x200;
-            DAT_0606227C = 0;
-            goto next;
-        }
-        n = DAT_06063EB0;
-        if (n == 0) {
-            goto empty;
-        }
-        if ((u32)n > 0x100) {
-            func_06014658(DAT_06062244 + DAT_06063C04,
-                          DAT_06063EBC + 2 * DAT_0606420C, 0x100, 1);
-            DAT_06063EB0 -= 0x100;
-            DAT_06063C04 = (DAT_06063C04 + 0x100) & 0x3FFF;
-            DAT_0606420C = (DAT_0606420C + 0x200) & 0x1FFF;
-            goto next;
-        }
-        func_06014658(
-            DAT_06062244 + DAT_06063C04, DAT_06063EBC + 2 * DAT_0606420C, n, 1);
-        if (0x100 - n != 0) {
-            ClearSoundRam(DAT_06063EBC + 2 * DAT_0606420C + n * 4, 0x100 - n);
-        }
-        DAT_06063C04 += n;
-        DAT_06063EB0 = flag;
-        DAT_0606420C = (DAT_0606420C + 0x200) & 0x1FFF;
-        DAT_06064214 += 2;
-        goto check;
-    case 1:
-        n = DAT_06063EB0;
-        if (n == 0) {
-            goto empty;
-        }
-        if ((u32)n > 0x100) {
-            func_06014658(DAT_06062244 + DAT_06063C04,
-                          DAT_06063EBC + 2 * DAT_0606420C, 0x100, 1);
-            DAT_06063EB0 -= 0x100;
-            DAT_06063C04 = (DAT_06063C04 + 0x100) & 0x3FFF;
-        } else {
-            func_06014658(DAT_06062244 + DAT_06063C04,
-                          DAT_06063EBC + 2 * DAT_0606420C, n, 1);
-            if (0x100 - n != 0) {
-                ClearSoundRam(
-                    DAT_06063EBC + 2 * DAT_0606420C + n * 4, 0x100 - n);
-            }
-            DAT_06063C04 += n;
-            DAT_06063EB0 = 0;
-        }
-        DAT_0606420C = (DAT_0606420C + 0x200) & 0x1FFF;
-        goto next;
-    empty:
-        DAT_06064214 = 7;
-        goto check;
-    case 2:
-        DAT_060643C6 = 2;
-        sprm.mode = 0;
-        sprm.sadr = 0x7800;
-        sprm.size = 0x2000;
-        DAT_06064440.num = 6;
-        DAT_06064498 = g_SaturnSoundValues512[(u32)DAT_06062254 & 0xFFFFF];
-        DAT_06063EA8 = DAT_06064498;
-        if (DAT_06064350 != 0) {
-            DAT_06064498 = 0;
-        }
-        DAT_06064440.t_lev = 0xFF;
-        DAT_06064440.lev = 7;
-        DAT_06064440.pan = 0;
-        DAT_06064440.pich = 0x7800;
-        DAT_06064440.l_efct_in = 0;
-        DAT_06064440.l_efct_lev = 0;
-        DAT_06064440.r_efct_in = 0;
-        DAT_06064440.r_efct_lev = 0;
-        SND_StartPcmTL(&sprm, &DAT_06064440);
-        DAT_06064214 += 1;
-        if (DAT_06063EB0 == 0) {
-            DAT_06064214 += 1;
-        }
-        return;
-    case 3:
-        SND_GetPcmPlayAdr(&adr, 6);
-        idx = DAT_0606420C;
-        if (adr.radr == (idx >> 12) && (idx & 0xFFF) == 0) {
-            return;
-        }
-        if (DAT_06062380[DAT_060641F8] == 0) {
-            ClearSoundRam(DAT_06063EBC + 2 * idx, 0x400);
-            DAT_0606420C = (DAT_0606420C + 0x200) & 0x1FFF;
-            return;
-        }
-        n = DAT_06063EB0;
-        if (n == 0) {
-            goto check;
-        }
-        if ((u32)n > 0x100) {
-            func_06014658(
-                DAT_06062244 + DAT_06063C04, DAT_06063EBC + 2 * idx, 0x100, 1);
-            DAT_06063EB0 -= 0x100;
-            DAT_06063C04 = (DAT_06063C04 + 0x100) & 0x3FFF;
-            DAT_0606420C = (DAT_0606420C + 0x200) & 0x1FFF;
-            goto check;
-        }
-        func_06014658(
-            DAT_06062244 + DAT_06063C04, DAT_06063EBC + 2 * idx, n, 1);
-        if (0x100 - n != 0) {
-            ClearSoundRam(DAT_06063EBC + 2 * DAT_0606420C + n * 4, 0x100 - n);
-        }
-        DAT_06063C04 += n;
-        DAT_06063EB0 = 0;
-        DAT_0606420C = (DAT_0606420C + 0x200) & 0x1FFF;
-        goto next;
-    case 4:
-        SND_GetPcmPlayAdr(&adr, 6);
-        idx = DAT_0606420C;
-        if (adr.radr != (idx >> 12)) {
-            ClearSoundRam(DAT_06063EBC + 2 * idx, 0x400);
-            DAT_060440F8 = DAT_0606420C + 0x200;
-            DAT_060440FC = 1;
-        } else if ((idx & 0xF00) != 0) {
-            ClearSoundRam(DAT_06063EBC + 2 * idx, 0x400);
-            DAT_0606420C = (DAT_0606420C + 0x200) & 0x1FFF;
-        }
-        if (DAT_060440FC == 1) {
-            if (adr.radr == (DAT_0606420C >> 12)) {
-                DAT_06064214 += 1;
-                return;
-            }
-            ClearSoundRam(DAT_06063EBC + 2 * DAT_060440F8, 0x400);
-            DAT_060440F8 = (DAT_060440F8 + 0x200) & 0x1FFF;
-        }
-        return;
-    case 5:
-        SND_StopPcm2(1);
-        return;
-    }
-    return;
-next:
-    DAT_06064214 += 1;
-check:
-    idx = DAT_06063C04 & 0x1FFF;
-    if (idx == 0) {
-        DAT_06062380[DAT_060641F8] = idx;
-        DAT_060641F8 = (DAT_060641F8 + 1) & 1;
-    }
-}
-
 static void ClearSoundRam(u32 addr, u32 n) {
     static const u8 zero[0x400];
     u32 done;
@@ -2258,192 +2080,6 @@ static void slave_snd_ram_clear(u8* dst, u32 count) {
 
 void sotn_snd_ram_copy(u8* dst, const void* src, u32 count) {
     slave_snd_ram_copy(dst, src, count);
-}
-
-static void slave_pcm_refill(s32 remain) {
-    s32 chunk;
-
-    while (remain != 0) {
-        chunk = DAT_06064340 - DAT_06064394;
-        DAT_06064360 = chunk;
-        DAT_060644E8 = (u8*)DAT_060644E8 - chunk;
-        if ((u32)chunk >= (u32)remain) {
-            slave_snd_ram_copy(
-                DAT_06064480 + DAT_0606434C, DAT_060644E8, remain);
-            DAT_060644E8 = (u8*)DAT_060644E8 + remain;
-            DAT_06064408 = (DAT_06064408 + remain) & 0x1FFF;
-            DAT_06064360 -= remain;
-            DAT_0606434C = (DAT_0606434C + remain) & 0x1FFF;
-            remain = 0;
-        } else {
-            slave_snd_ram_copy(
-                DAT_06064480 + DAT_0606434C, DAT_060644E8, chunk);
-            DAT_060644E8 = (u8*)DAT_060644E8 + DAT_06064360;
-            DAT_0606434C = (DAT_0606434C + DAT_06064360) & 0x1FFF;
-            DAT_06064408 = (DAT_06064408 + DAT_06064360) & 0x1FFF;
-            remain -= DAT_06064360;
-            DAT_06064360 = 0;
-        }
-    }
-}
-
-static void slave_pcm_rewind(void) {
-    s32 chunk;
-
-    if (DAT_06064360 == 0) {
-        chunk = DAT_06064340 - DAT_06064394;
-        DAT_06064360 = chunk;
-        DAT_060644E8 = (u8*)DAT_060644E8 - chunk;
-    }
-}
-
-static void slave_pcm_ring_mark(void) {
-    s32 offset = DAT_06064408 & 0x1FFF;
-
-    if (offset == 0) {
-        DAT_06064490[DAT_06064484] = offset;
-        DAT_06064484 = (DAT_06064484 + 1) & 1;
-    }
-}
-
-void func_06017988(void) {
-    SndPcmPlayAdr pcm_adr;
-    s32 pending;
-    s32 remain;
-    u32 count;
-    u32 state;
-
-    state = DAT_06064300 & 0xF;
-    if (state - 2 > 5) {
-        return;
-    }
-    switch (state) {
-    case 2:
-        DAT_06044110 = 0;
-        DAT_06044114 = 0;
-        remain = 0;
-        pending = DAT_06064238;
-        count = DAT_06064360;
-        if (pending != 0) {
-            if (count > 0x800) {
-                slave_snd_ram_copy(
-                    DAT_06064480 + DAT_0606434C, DAT_060644E8, 0x800);
-                DAT_060644E8 = (u8*)DAT_060644E8 + 0x800;
-                DAT_06064408 = (DAT_06064408 + 0x800) & 0x1FFF;
-                DAT_06064360 -= 0x800;
-                DAT_0606434C = 0x800;
-                DAT_06064238 = 0;
-                DAT_06064300 = 4;
-            } else {
-                slave_snd_ram_copy(
-                    DAT_06064480 + DAT_0606434C, DAT_060644E8, count);
-                DAT_060644E8 = (u8*)DAT_060644E8 + count;
-                remain = 0x800 - count;
-                DAT_06064408 = (DAT_06064408 + count) & 0x1FFF;
-                DAT_0606434C = count;
-                DAT_06064360 = 0;
-                DAT_06064238 = 0;
-                DAT_06064300 = 4;
-            }
-        } else if (count != 0) {
-            if (count > 0x800) {
-                slave_snd_ram_copy(
-                    DAT_06064480 + DAT_0606434C, DAT_060644E8, 0x800);
-                DAT_060644E8 = (u8*)DAT_060644E8 + 0x800;
-                DAT_06064360 -= 0x800;
-                DAT_06064408 = (DAT_06064408 + 0x800) & 0x1FFF;
-                DAT_0606434C = (DAT_0606434C + 0x800) & 0x1FFF;
-                DAT_06064300 = 4;
-            } else {
-                slave_snd_ram_copy(
-                    DAT_06064480 + DAT_0606434C, DAT_060644E8, count);
-                DAT_060644E8 = (u8*)DAT_060644E8 + count;
-                remain = 0x800 - count;
-                DAT_06064408 = (DAT_06064408 + count) & 0x1FFF;
-                DAT_0606434C = (DAT_0606434C + count) & 0x1FFF;
-                DAT_06064360 = 0;
-                DAT_06064300 = 4;
-            }
-        }
-        slave_pcm_refill(remain);
-        slave_pcm_rewind();
-        slave_pcm_ring_mark();
-    case 4:
-        DAT_06064379 = 2;
-        SND_PRM_MODE(DAT_06064368) = SND_MD_8;
-        SND_PRM_SADR(DAT_06064368) = 0x7600;
-        SND_PRM_SIZE(DAT_06064368) = 0x2000;
-        SND_PRM_NUM(DAT_06064460) = 5;
-        SND_PRM_LEV(DAT_06064460) = 7;
-        SND_PRM_PAN(DAT_06064460) = 0;
-        SND_PRM_PICH(DAT_06064460) = DAT_0606447C;
-        SND_L_EFCT_IN(DAT_06064460) = 0;
-        SND_L_EFCT_LEV(DAT_06064460) = (u8)DAT_060642D0;
-        SND_R_EFCT_IN(DAT_06064460) = 0;
-        SND_R_EFCT_LEV(DAT_06064460) = (u8)DAT_060642D0;
-        SND_PRM_TL(DAT_06064460) = -1;
-        SND_StartPcmTL(&DAT_06064368, &DAT_06064460);
-        DAT_06064300++;
-        if (DAT_06064360 == 0) {
-            DAT_06064300++;
-        }
-        break;
-    case 5:
-        SND_GetPcmPlayAdr(&pcm_adr, 5);
-        if (pcm_adr.radr == ((u32)DAT_0606434C >> 12) &&
-            (DAT_0606434C & 0xFFF) == 0) {
-            break;
-        }
-        remain = 0;
-        count = DAT_06064360;
-        if (count != 0) {
-            if (count > 0x800) {
-                slave_snd_ram_copy(
-                    DAT_06064480 + DAT_0606434C, DAT_060644E8, 0x800);
-                DAT_060644E8 = (u8*)DAT_060644E8 + 0x800;
-                DAT_06064360 -= 0x800;
-                DAT_06064408 = (DAT_06064408 + 0x800) & 0x1FFF;
-                DAT_0606434C = (DAT_0606434C + 0x800) & 0x1FFF;
-            } else {
-                slave_snd_ram_copy(
-                    DAT_06064480 + DAT_0606434C, DAT_060644E8, count);
-                DAT_060644E8 = (u8*)DAT_060644E8 + count;
-                remain = 0x800 - count;
-                DAT_06064408 += count;
-                DAT_0606434C = (DAT_0606434C + count) & 0x1FFF;
-                DAT_06064360 = 0;
-            }
-        }
-        slave_pcm_refill(remain);
-        slave_pcm_rewind();
-        if ((DAT_06064408 & 0x1FFF) == 0) {
-            DAT_06064490[DAT_06064484] = 0;
-            DAT_06064484 = (DAT_06064484 + 1) & 1;
-        }
-        break;
-    case 6:
-        SND_GetPcmPlayAdr(&pcm_adr, 5);
-        if (pcm_adr.radr != ((u32)DAT_0606434C >> 12)) {
-            slave_snd_ram_clear(DAT_06064480 + DAT_0606434C, 0x800);
-            DAT_06044110 = (DAT_0606434C + 0x800) & 0x1FFF;
-            DAT_06044114 = 1;
-        } else if (DAT_0606434C & 0x800) {
-            slave_snd_ram_clear(DAT_06064480 + DAT_0606434C, 0x800);
-            DAT_0606434C = (DAT_0606434C + 0x800) & 0x1FFF;
-        }
-        if (DAT_06044114 == 1) {
-            if (pcm_adr.radr == ((u32)DAT_0606434C >> 12)) {
-                DAT_06064300++;
-            } else {
-                slave_snd_ram_clear(DAT_06064480 + DAT_06044110, 0x800);
-                DAT_06044110 = (DAT_06044110 + 0x800) & 0x1FFF;
-            }
-        }
-        break;
-    case 7:
-        SND_StopPcm2(5);
-        break;
-    }
 }
 
 void sotn_snd_ram_clear(u8* dst, u32 count) { slave_snd_ram_clear(dst, count); }
