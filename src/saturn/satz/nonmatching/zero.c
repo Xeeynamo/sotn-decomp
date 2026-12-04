@@ -21,14 +21,12 @@ extern u8 DAT_06057F70[];
 extern s32 DAT_06050608;
 
 extern s32 DAT_060643BC;
-extern s32 DAT_06064224;
 extern s32 DAT_06063BEC;
 extern s32 DAT_06064428;
 void func_06011A6C(s32 arg0);
 void func_0601298C(void);
 
 extern u32 D_06041270[4];
-extern u32 D_06041288;
 extern s32 DAT_06062254;
 extern s32 DAT_06064204;
 extern Uint8* snd_adr_sys_int_work;
@@ -56,10 +54,6 @@ typedef struct {
 
 int cdb_read_sector(int32_t fad, uint8_t* out2048);
 
-extern s32 DAT_06057C3C;
-extern s32 DAT_06057C40;
-extern s32 DAT_06057C38;
-extern s32 DAT_060642E0;
 s32 func_06016B9C(GfsHn gfs, void* dst, s32 size);
 
 extern u8 g_StageOvlArea[];
@@ -107,17 +101,6 @@ extern SprSpCmd* d_0605AEAC;
 
 #include "../../lib/csh.h"
 
-extern s16 DAT_06064228;
-extern s32 DAT_06063E74;
-extern s16 DAT_06062264;
-extern s32 DAT_06063BF4;
-extern s32 DAT_06062368;
-extern s32 DAT_0606224C;
-extern s32 DAT_06062230[2];
-extern s32 DAT_06063E7C;
-extern s32 DAT_06064200;
-extern u32 DAT_06063EAC;
-extern s32 DAT_060642E0;
 extern u32 DAT_06063BE8;
 extern u32 DAT_0606421C;
 extern SndPcmChgPrm DAT_060643B0;
@@ -192,8 +175,6 @@ static void PlaySfxCommand(s32 cmd);
 static void PlaySfxFadeAll(s32 withLast);
 
 static void PlaySfxFade(s32 frames, s32 volumeFrames);
-static void MusicBankFlag(s32 music, s8 value);
-s32 func_060129BC(s32 arg0);
 s32 func_06012C4C(u8 id, s32 offset);
 
 void func_060133CC(u8* src, u32* dst, u32 count, s16* pred, s32* index);
@@ -1214,12 +1195,12 @@ void PlaySfx(s32 sfxId) {
     if ((u32)sfx <= 0x3FF) {
         DAT_060643BC = sfx;
         config = &g_SaturnSoundConfigs[sfx];
-        if (config->unk0 == 8) {
-            if (DAT_06064300 != 0 && config->unk4 < (u8)DAT_060644C3) {
+        if (config->bankNum == 8) {
+            if (DAT_06064300 != 0 && config->priority < (u8)DAT_060644C3) {
                 return;
             }
-            DAT_060644C3 = config->unk4;
-            PlaySfxCommand(config->unk3);
+            DAT_060644C3 = config->priority;
+            PlaySfxCommand(config->songNum);
             return;
         }
         pending = DAT_06064414 - DAT_0606423A;
@@ -1364,92 +1345,6 @@ void PlaySfx(s32 sfxId) {
     }
 }
 
-static void MusicBankFlag(s32 music, s8 value) {
-    if (music == 0) {
-        DAT_06064404[0] = value;
-    } else if ((u32)music > 2 && music != 0x33) {
-        DAT_06064404[2] = value;
-    } else {
-        DAT_06064404[1] = value;
-    }
-}
-
-s32 func_060129BC(s32 arg0) {
-    s32 sctsz, nsct, lstsz, amode;
-    s32 music, result;
-
-    if (arg0 != 0) {
-        D_06041288 = 0;
-        return 1;
-    }
-    if (D_06041288 == 0) {
-        if (DAT_06063BD4 != 0 && DAT_06063EB4 == 0) {
-            return 1;
-        }
-        if (DAT_06063BE0 == 5 && DAT_0606238C == 0) {
-            return 1;
-        }
-        music = DAT_06064224;
-        if ((u32)music <= 56) {
-            DAT_0606223C =
-                func_06017F5C((char*)g_SaturnSoundFiles[music].filename);
-            if (DAT_0606223C == NULL) {
-                MusicBankFlag(music, 0);
-                return -1;
-            }
-        }
-        GFS_GetFileSize(DAT_0606223C, &sctsz, &nsct, &lstsz);
-        DAT_06057C40 = (nsct - 1) * sctsz + lstsz;
-        if (DAT_06064224 == 0xB8) {
-            DAT_06057C3C = DAT_0606441C;
-        } else {
-            DAT_06064470 = DAT_06064224;
-            DAT_06057C3C = DAT_060644C8;
-        }
-        D_06041288 = 1;
-    }
-    if (D_06041288 == 1) {
-        if (DAT_06063BD4 != 0 && DAT_06063EB4 == 0) {
-            return 1;
-        }
-        if (DAT_06063BE0 == 5 && DAT_0606238C == 0) {
-            return 1;
-        }
-        if (func_06016B9C(DAT_0606223C, (void*)(unsigned long)(u32)DAT_06057C3C,
-                          DAT_06057C40) == -1) {
-            DAT_0606223C = NULL;
-            MusicBankFlag(DAT_06064224, 0);
-            return -1;
-        }
-        D_06041288 = 2;
-    }
-    if (D_06041288 != 2) {
-        return D_06041288;
-    }
-    result = GFS_NwExecOne(DAT_0606223C);
-    DAT_060642E0 = result;
-    if (result == -1) {
-        return result;
-    }
-    if (result != 0) {
-        return 1;
-    }
-    GFS_NwGetStat(DAT_0606223C, &amode, &DAT_06057C38);
-    DAT_06057C3C += 0xC000;
-    DAT_060623B0[2] |= 2;
-    DAT_06057C40 -= DAT_06057C38;
-    if (DAT_06057C40 > 0) {
-        D_06041288 = 1;
-        return 1;
-    }
-    PcmClose(DAT_0606223C, 2);
-    DAT_0606223C = NULL;
-    DAT_060623B0[2] &= ~2;
-    D_06041288 = 0;
-    MusicBankFlag(DAT_06064224, 1);
-    return 0;
-}
-
 s32 func_06012C4C(u8 id, s32 offset) {
     u32 entry = 0x25A00500;
     s32 want = id + offset;
@@ -1547,7 +1442,7 @@ void func_060139C4(void) {
         case 1:
             DAT_060644A8 = 0;
             SND_SetSeqVl(7, (u8)vol, 0);
-            SND_StartSeq_DR(7, cfg->unk0, cfg->unk3, cfg->unk4);
+            SND_StartSeq_DR(7, cfg->bankNum, cfg->songNum, cfg->priority);
             DAT_060644B0 = cfg->unk1;
             DAT_060643E0[7] = cfgIdx;
             DAT_06064310[7] = (s16)pan;
@@ -1560,7 +1455,7 @@ void func_060139C4(void) {
         case 3:
             DAT_06064401 = 0;
             SND_SetSeqVl(6, (u8)vol, 0);
-            SND_StartSeq_DR(6, cfg->unk0, cfg->unk3, cfg->unk4);
+            SND_StartSeq_DR(6, cfg->bankNum, cfg->songNum, cfg->priority);
             DAT_060643E0[6] = cfgIdx;
             DAT_06064310[6] = (s16)pan;
             DAT_060644E6 = (s16)pan;
@@ -1570,7 +1465,8 @@ void func_060139C4(void) {
         case 9:
             for (slot = 0; slot <= 5; slot++) {
                 if (DAT_060643E0[slot] == cfgIdx) {
-                    SND_StartSeq_DR((u8)slot, cfg->unk0, cfg->unk3, cfg->unk4);
+                    SND_StartSeq_DR(
+                        (u8)slot, cfg->bankNum, cfg->songNum, cfg->priority);
                     SND_SetSeqVl((u8)slot, (u8)vol, 0);
                     DAT_06064310[slot] = (s16)pan;
                     goto after_music_cmd;
@@ -1580,29 +1476,31 @@ void func_060139C4(void) {
                 SND_GetSeqStat(&DAT_06064478, (u8)slot);
                 if (SND_SEQ_STAT_MODE(DAT_06064478) == 0) {
                     SND_SetSeqVl((u8)slot, (u8)vol, 0);
-                    SND_StartSeq_DR((u8)slot, cfg->unk0, cfg->unk3, cfg->unk4);
+                    SND_StartSeq_DR(
+                        (u8)slot, cfg->bankNum, cfg->songNum, cfg->priority);
                     DAT_060643E0[slot] = cfgIdx;
-                    DAT_060644B8[slot] = cfg->unk4;
+                    DAT_060644B8[slot] = cfg->priority;
                     DAT_06064310[slot] = (s16)pan;
                     goto after_music_cmd;
                 }
             }
             for (slot = 0; slot <= 5; slot++) {
-                if (cfg->unk4 > (u8)DAT_060644B8[slot]) {
+                if (cfg->priority > (u8)DAT_060644B8[slot]) {
                     goto steal_slot;
                 }
             }
             for (slot = 0; slot <= 5; slot++) {
-                if (cfg->unk4 == (u8)DAT_060644B8[slot]) {
+                if (cfg->priority == (u8)DAT_060644B8[slot]) {
                     goto steal_slot;
                 }
             }
             break;
         steal_slot:
-            SND_StartSeq_DR((u8)slot, cfg->unk0, cfg->unk3, cfg->unk4);
+            SND_StartSeq_DR(
+                (u8)slot, cfg->bankNum, cfg->songNum, cfg->priority);
             SND_SetSeqVl((u8)slot, (u8)vol, 0);
             DAT_060643E0[slot] = cfgIdx;
-            DAT_060644B8[slot] = cfg->unk4;
+            DAT_060644B8[slot] = cfg->priority;
             DAT_06064310[slot] = (s16)pan;
             break;
         default:
@@ -2054,7 +1952,7 @@ s32 func_06016C60(void) {
     } else {
         goto skip_scale;
     }
-    DAT_06062368 = (u32)((u32)DAT_06062368 * (u32)DAT_0606446C) / 100;
+    DAT_06062368 = (u32)(DAT_06062368 * (u32)DAT_0606446C) / 100;
 skip_scale:
     if (DAT_06062368 == 0 && DAT_06064358 == 1) {
         DAT_06064358 = 0;

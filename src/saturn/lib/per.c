@@ -2,6 +2,7 @@
 #include "inc_asm.h"
 
 #include "per.h"
+#include "machine.h"
 
 extern Uint8 DAT_06065D30;
 extern Uint8 per_hot_res;
@@ -76,7 +77,7 @@ extern PerMulInfo DAT_06057EB8;
 extern PerMulInfo DAT_06057EBC;
 extern PerMulInfo* DAT_06057EC0;
 extern PerMulInfo* DAT_06057EC4;
-extern void* DAT_06057EC8;
+extern PerMulInfo* DAT_06057EC8;
 
 extern int hot_res_cnt;
 
@@ -94,29 +95,6 @@ extern Uint8 set_bdr_flg;
 extern Uint8 get_per_data_flg;
 extern Uint8 set_per_data_flg;
 extern Uint8 skip_per_data_flg;
-
-static inline void set_sr(u32 sr) { asm volatile("ldc\t%0,sr" : : "r"(sr)); }
-
-static inline u32 get_sr(void) {
-    u32 sr;
-
-    asm volatile("stc\tsr,%0" : "=r"(sr));
-    return sr;
-}
-
-static inline u32 get_imask(void) {
-    u32 imask = (get_sr() & 0x000000F0) >> 4;
-
-    return imask;
-}
-
-static inline void set_imask(u32 imask) {
-    u32 sr = get_sr();
-
-    sr &= ~0x000000F0;
-    sr |= (imask << 4);
-    set_sr(sr);
-}
 
 Uint32 PER_LInit(
     PerKind kind, PerNum num, PerSize size, Uint8* work, Uint8 v_blank) {

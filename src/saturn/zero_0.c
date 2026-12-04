@@ -327,7 +327,7 @@ s32 func_060071C8(void) {
         DAT_06038A44++;
         return 1;
     }
-    func_06006720(DAT_0605AE90.unk8, 3, 0);
+    func_06006720(DAT_0605AE90.unk8, GFS_TMODE_CPU, NULL);
     if (DAT_0605D770.unk8 == 0xA) {
         DAT_0605D7DC += DAT_0605AE8C[2];
         if ((uptr)DAT_0605D7DC & 1) {
