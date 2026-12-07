@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "zero/fontmap.h"
 
-u8* DAT_060476a0 = NULL;
-s32 DAT_060476a4 = 0;
+u8* DAT_060476A0 = NULL;
+s32 DAT_060476A4 = 0;
 
 SaturnFontGlyphMapping g_SaturnFontGlyphMappings[92] = {
     {0x815B, 0x1820}, /* ー */

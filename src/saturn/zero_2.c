@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include "inc_asm.h"
+#include "sattypes.h"
 #include "zero.h"
 #include "zero/fontmap.h"
 #include "zero/text.h"
-#include "inc_asm.h"
-#include "sattypes.h"
+#include "zero/overlay.h"
 
 void func_06019058(Entity* self) {
     if (self->step == 0) {
@@ -13,24 +14,189 @@ void func_06019058(Entity* self) {
 
 const s16 DAT_6019072 = 0;
 
-void func_06019074(s8* arg0, u8 arg1) {
-    BottomCornerText text;
+static u16 LookupTblNoToVram(u16 arg0) {
+    if (arg0 & 0x4000) {
+        return LocalLookupTblNoToVram(arg0 & 0xFFF);
+    } else {
+        return SPR_2LookupTblNoToVram(arg0 & 0xFFF);
+    }
+}
 
-    func_06019560(arg0, text.data, &text.unk40, &text.primitiveCount);
+void BottomCornerText(char* str, u8 leftAlign) {
+    u8 toPrint[0x40];
+    s32 textWidth;
+    s32 primitiveCount;
+
+    func_06019560(str, toPrint, &textWidth, &primitiveCount);
     g_unkGraphicsStruct.BottomCornerTextPrims =
-        AllocPrimitives(0, text.primitiveCount + 4);
+        AllocPrimitives(0, primitiveCount + 4);
     if (g_unkGraphicsStruct.BottomCornerTextPrims != -1) {
-        func_060190D8(text.unk40, text.data, arg1);
+        func_060190D8(textWidth, toPrint, leftAlign);
         g_unkGraphicsStruct.BottomCornerTextTimer = 0x130;
     }
 }
 
-INCLUDE_ASM("asm/saturn/zero/f_nonmat", f60190D8, func_060190D8);
-INCLUDE_ASM("asm/saturn/zero/f_nonmat", f6019560, func_06019560);
+void func_060190D8(s32 textWidth, u8* arg1, u8 leftAlign) {
+    Primitive* prim;
+    s32 xPos;
+    s32 xPos2;
+    SaturnSpriteResource* temp_r12;
+    u16* ptr;
+    u8* str;
+
+    temp_r12 = DAT_060645EC[0xC];
+    prim = &g_PrimBuf[g_unkGraphicsStruct.BottomCornerTextPrims];
+    prim->type = 0x1004;
+    prim->unk4 = 0x4C0;
+    prim->unk6 = LookupTblNoToVram(temp_r12->flags) & 0x8FFF | 0x4000;
+    prim->unk4 &= 0xFFC7;
+
+    if (leftAlign) {
+        prim->unk6 = prim->unk6;
+    } else {
+        prim->unk6 = prim->unk6 + 1;
+    }
+
+    textWidth <<= 3;
+
+    if (leftAlign) {
+        textWidth += 4;
+    }
+    if (leftAlign) {
+        xPos = 8;
+    } else {
+        xPos = 0x109 - textWidth;
+    }
+    prim->x0 = prim->x3 = xPos;
+    prim->x1 = prim->x2 = xPos + textWidth + 0x20;
+    prim->y0 = prim->y1 = 0xD0;
+    prim->y3 = prim->y2 = 0xDF;
+    prim->priority = 0x1EE;
+    prim->drawMode = 0x11;
+    prim = prim->next;
+
+    ptr = DAT_0605AEC0[temp_r12->allocationIndex];
+    prim->unk8 = ptr[0];
+    prim->unkA = ptr[1];
+    prim->unk6 = LookupTblNoToVram(temp_r12->flags) & 0x8FFF | 0x4000;
+    prim->unk4 &= 0xFFC7;
+    prim->x0 = xPos - 8;
+    prim->y0 = 0xCB;
+    prim->priority = 0x1EF;
+    prim = prim->next;
+
+    ptr = DAT_0605AEC0[temp_r12->allocationIndex + 1];
+    prim->unk8 = ptr[0];
+    prim->unkA = ptr[1];
+    prim->unk6 = LookupTblNoToVram(temp_r12->flags) & 0x8FFF | 0x4000;
+    prim->unk4 &= 0xFFC7;
+    prim->x0 = xPos + textWidth + 0xE;
+    prim->y0 = 0xCB;
+    prim->priority = 0x1EF;
+    prim = prim->next;
+
+    prim->type = 0x1001;
+    prim->unk4 = 0x1488;
+    ptr = DAT_0605AEC0[temp_r12->allocationIndex + 2];
+    prim->unk8 = ptr[0];
+    prim->unkA = ptr[1];
+    prim->unk6 = LookupTblNoToVram(temp_r12->flags) & 0x8FFF | 0x4000;
+    prim->unk4 &= 0xFFC7;
+    prim->x0 = prim->x3 = xPos + 0xE;
+    prim->x1 = prim->x2 = xPos + textWidth + 0xE;
+    prim->y0 = prim->y1 = 0xCB;
+    prim->y2 = prim->y3 = 0xE2;
+    prim->priority = 0x1EF;
+    prim = prim->next;
+
+    xPos2 = xPos + 0x10;
+    temp_r12 = DAT_060645EC[0xD];
+    str = arg1;
+    while (prim != NULL) {
+        u8 ch = *str++;
+        if (ch) {
+            prim->unk8 = DAT_0605AEC0[temp_r12->allocationIndex][0];
+            prim->unk8 += ch * 4;
+            prim->unkA = 0x108;
+            prim->unk6 = LookupTblNoToVram(temp_r12->flags) & 0x8FFF | 0x4000;
+            prim->unk4 &= 0xFFC7;
+            prim->priority = 0x1F0;
+            prim->drawMode = 0;
+            prim->x0 = xPos2;
+            prim->y0 = 0xD4;
+            prim = prim->next;
+        }
+        ch = *str++;
+        if (ch) {
+            prim->unk8 = DAT_0605AEC0[temp_r12->allocationIndex][0];
+            prim->unk8 += ch * 4;
+            prim->unkA = 0x108;
+            prim->unk6 = LookupTblNoToVram(temp_r12->flags) & 0x8FFF | 0x4000;
+            prim->unk4 &= 0xFFC7;
+            prim->priority = 0x1F0;
+            prim->drawMode = 0;
+            prim->x0 = xPos2;
+            prim->y0 = 0xCC;
+            prim = prim->next;
+        }
+
+        if (ch >= 0xF0 && ch < 0xFD) {
+            xPos2 += 12;
+        } else {
+            xPos2 += 8;
+        }
+    }
+}
+
+void func_06019560(u8* str, u8* out, s32* textWidth, s32* primitiveCount) {
+    s32 count;
+    s32 width;
+    s32 i;
+    u8 ch;
+
+    width = 0;
+    count = 0;
+    memset(out, 0, 0x40);
+    for (i = 0; i < 0x40; i += 2) {
+        ch = *str++;
+        if (ch == 0xFF) {
+            ch = *str++;
+            if (ch == 0) {
+                break;
+            }
+            *out++ = ch;
+        } else {
+            *out++ = ch;
+        }
+        width++;
+        if (ch) {
+            count++;
+        }
+        ch = str[0];
+        if (ch == 0xFF) {
+            ch = str[1];
+            if (ch == 0) {
+                break;
+            }
+            if (ch != 0xFF) {
+                *out = ch;
+                count++;
+                str += 2;
+                out++;
+            } else {
+                out++;
+            }
+        } else {
+            out++;
+        }
+    }
+    *textWidth = width;
+    *primitiveCount = count;
+}
 
 void func_060195F0(void) {
-    DAT_060476a4 = 0;
-    DAT_060476a0 = 0;
+    DAT_060476A4 = 0;
+    DAT_060476A0 = 0;
 }
 
 INCLUDE_ASM("asm/saturn/zero/f_nonmat", f601960C, func_0601960C);
@@ -52,7 +218,7 @@ u16* func_0601972C(u16 ch) {
     u16 b0, b1, b2, b3;
     s32 i;
 
-    if ((DAT_0605C6E4 != 0) || (DAT_060476a4 != 0)) {
+    if ((DAT_0605C6E4 != 0) || (DAT_060476A4 != 0)) {
         temp_r0 = func_060199F8(ch);
     } else {
         temp_r0 = func_0601992C(ch);
