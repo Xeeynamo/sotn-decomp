@@ -200,7 +200,6 @@ s32 func_0606FC80(SubweaponDef* subwpn, s16 subweaponId, s16 useHearts);
 void func_06078700(u8* dst, s8* text, s32 nChars);
 char* GetMenuItemName(s32 id);
 extern const char* g_StatusMenuLabelPointers[];
-extern Primitive g_PrimBuf[];
 extern PlayerHud g_PlayerHud;
 extern RelicDesc g_RelicDefs[];
 extern s32 D_801375C8;

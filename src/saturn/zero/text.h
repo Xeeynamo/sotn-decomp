@@ -4,14 +4,8 @@
 
 #include "sattypes.h"
 
-typedef struct {
-    s32 data[16];
-    s32 unk40;
-    s32 primitiveCount;
-} BottomCornerText;
-
-void func_06019560(s8*, s32*, s32*, s32*);
-void func_060190D8(s32, s32*, u8);
+void func_06019560(u8*, u8*, s32*, s32*);
+void func_060190D8(s32, u8*, u8);
 void func_0600C6E4(s32);
 void func_06019A7C(s32*, s32, s32, s32);
 void func_0601A020(void);

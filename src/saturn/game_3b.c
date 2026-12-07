@@ -18,7 +18,7 @@ extern u16 g_jewelSwordDropTable[];
 
 u16 Random(void);
 void FreePrimitives(s32);
-void func_06019074(const char*, s32);
+void BottomCornerText(const char*, u8);
 // DestroyEntity is deliberately absent from game.h: overlays declare it with
 // conflicting signatures, and the prototype in scope here is what matches.
 void DestroyEntity(Entity* entity);
@@ -232,7 +232,7 @@ void HitDetection(void) {
                 FreePrimitives(g_unkGraphicsStruct.BottomCornerTextPrims);
                 g_unkGraphicsStruct.BottomCornerTextTimer = 0;
             }
-            func_06019074(g_EnemyDefs[entityHit->enemyId].name, 0);
+            BottomCornerText(g_EnemyDefs[entityHit->enemyId].name, false);
             entityHit->flags |= FLAG_NOT_AN_ENEMY;
         }
         miscVar2 = 0;

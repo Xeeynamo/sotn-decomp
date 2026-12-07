@@ -127,11 +127,11 @@ void func_060BB90C(void) {
 
     ptr = func_060784A8();
     func_060BBDE0(ptr);
-    g_RichterSavedMapVramBase = DAT_060476a0;
-    g_RichterSavedMapPlaneConfig = DAT_060476a4;
+    g_RichterSavedMapVramBase = DAT_060476A0;
+    g_RichterSavedMapPlaneConfig = DAT_060476A4;
     if (g_PlayableCharacter == 0) {
-        DAT_060476a0 = DAT_00252000;
-        DAT_060476a4 = 1;
+        DAT_060476A0 = DAT_00252000;
+        DAT_060476A4 = 1;
     }
     colors0 = SpGourTbl->colors0;
     colors0[0] = colors0[1] = 0xB18C;
@@ -170,15 +170,15 @@ void func_060BB9BC(s32* src) {
 }
 
 s32 DAT_06086390;
-u8* DAT_060476a0;
-s32 DAT_060476a4;
+u8* DAT_060476A0;
+s32 DAT_060476A4;
 
 void func_060BBA88(void) {
     s32* iVar2;
     iVar2 = func_060784A8();
     func_060BB9BC(iVar2);
-    DAT_060476a0 = g_RichterSavedMapVramBase;
-    DAT_060476a4 = g_RichterSavedMapPlaneConfig;
+    DAT_060476A0 = g_RichterSavedMapVramBase;
+    DAT_060476A4 = g_RichterSavedMapPlaneConfig;
 }
 
 void func_060BBAC8(void) {
