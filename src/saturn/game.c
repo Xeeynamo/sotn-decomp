@@ -1022,7 +1022,30 @@ u32 func_060727DC(s32 arg0, u16 arg1, u16 arg2) {
     return g_StageFileRecords[arg1].unk10;
 }
 
-INCLUDE_ASM("asm/saturn/game/f_nonmat", f607284C, func_0607284C);
+s32 func_0607284C(void) {
+    switch (DAT_0608550C) {
+    case 0:
+        DAT_0608550C++;
+        return 1;
+    case 1:
+        DAT_0608550C++;
+        return 1;
+    case 2:
+        if (CdSoundCommandQueueEmpty() == 0) {
+            return 1;
+        }
+        DAT_0608550C++;
+        return 1;
+    case 3:
+        if (func_06012F7C() == 0) {
+            return 1;
+        }
+        break;
+    }
+    DAT_0608550C = 0;
+    return 0;
+}
+
 INCLUDE_ASM("asm/saturn/game/f_nonmat", f60728B4, func_060728B4);
 
 // _INIT_GAME_OVER

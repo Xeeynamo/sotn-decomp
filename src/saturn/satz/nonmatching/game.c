@@ -13,7 +13,6 @@ extern s32 DAT_0608550C;
 extern s16 g_AlternateStatusHudSpriteOffsets[];
 extern u16 g_AlternateStatusHudPrimitiveLayout[16];
 s32 func_06012F7C(void);
-s32 func_0607284C(void);
 
 s32 GetEnemyPlayerCharaAddr(void);
 void func_060097B4(Unk0605CD90* arg0, s32 arg1);
@@ -85,30 +84,6 @@ void func_0606C774(u16 layoutId) {
     size = DAT_060645C8[layoutId].dataSize;
     DecompressLZSS(
         base + DAT_060645C8[layoutId].dataOffset, DAT_0608FFF8, size);
-}
-
-s32 func_0607284C(void) {
-    switch ((u32)DAT_0608550C) {
-    case 0:
-    case 1:
-        break;
-    case 2:
-        if (CdSoundCommandQueueEmpty() == 0) {
-            return 1;
-        }
-        break;
-    case 3:
-        if (func_06012F7C() == 0) {
-            return 1;
-        }
-        DAT_0608550C = 0;
-        return 0;
-    default:
-        DAT_0608550C = 0;
-        return 0;
-    }
-    DAT_0608550C++;
-    return 1;
 }
 
 static u16 LookupTblNoToVram_b2(u16 arg0) {
