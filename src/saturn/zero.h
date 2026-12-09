@@ -39,7 +39,7 @@ extern s32 DAT_00258000;
 extern u8 DAT_002B2000[];
 extern s16 DAT_002C7000[];
 extern s32 DAT_002F2000[];
-extern s32 DAT_060937F8;
+extern u8 DAT_060937F8;
 
 extern SaturnSpriteResource** DAT_060645D0;
 

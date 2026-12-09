@@ -427,9 +427,75 @@ void ScrollEntitiesWithCamera(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-INCLUDE_ASM("asm/saturn/game/f_nonmat", f606C594, func_0606C594);
+extern s32 DAT_06096191;
+extern s32 DAT_0609619F;
+extern s32 DAT_06098E53;
+extern s32 DAT_06098E5A;
 
-extern double DAT_0606C76C; // 65536.0
+void func_0606C594(s32 arg0) {
+    Unk0605CD90* ptr;
+    u32* var_r8;
+    s16* temp_r9;
+    u32 i;
+
+    if (arg0 == 0) {
+        if (g_CurrentRoom.stageID & 0x20) {
+            var_r8 = &DAT_06084704.layers[0];
+        } else {
+            var_r8 = &DAT_060846D4.layers[0];
+        }
+    } else {
+        if (g_CurrentRoom.stageID & 0x20) {
+            var_r8 = &DAT_06084764.layers[0];
+        } else {
+            var_r8 = &DAT_06084734.layers[0];
+        }
+    }
+    ptr = &DAT_0605CD90[0];
+    for (i = 0; i < 2; i++, ptr++) {
+        ptr->unkC = *var_r8++ + &DAT_060937F8;
+        ptr->unk18 = *var_r8++;
+        ptr->unk10 = *var_r8++ + &DAT_060937F8;
+        ptr->unk1C = *var_r8++;
+        ptr->unk14 = *var_r8++ + &DAT_060937F8;
+        ptr->unk20 = *var_r8++;
+        ptr->divisorX = ptr->divisorY = 1;
+        ptr->flags = 0;
+        func_060097B4(ptr, i);
+        DAT_0605C120[i] = DAT_0605D7DC;
+        temp_r9 = DAT_0605D7DC;
+        DAT_0605D7DC += DecompressLZSS(ptr->unk14, temp_r9, ptr->unk20);
+        if ((uptr)DAT_0605D7DC & 1) {
+            DAT_0605D7DC++;
+        }
+        ptr->width = temp_r9[0];
+        ptr->height = temp_r9[1];
+        DAT_0605D6C0[i].tileFlags = 7;
+    }
+    Scl_s_reg.dispenbl |= 6;
+    SclProcess = 1;
+    Scl_s_reg.dispenbl &= ~8;
+    SclProcess = 1;
+    DAT_0605c680.unk24 = 0;
+    DAT_0605c680.unk28 = 0;
+    DAT_0605c680.unk2C = 0xA0000;
+    DAT_0605c680.unk30 = 0xA0000;
+    if (arg0 == 0) {
+        if (g_CurrentRoom.stageID & 0x20) {
+            DecompressLZSS(&DAT_0609619F, DAT_0608FFF8, 0x14);
+        } else {
+            DecompressLZSS(&DAT_06096191, DAT_0608FFF8, 0x14);
+        }
+    } else {
+        if (g_CurrentRoom.stageID & 0x20) {
+            DecompressLZSS(&DAT_06098E5A, DAT_0608FFF8, 0x30);
+        } else {
+            DecompressLZSS(&DAT_06098E53, DAT_0608FFF8, 0x34);
+        }
+    }
+}
+
+const double DAT_0606C76C = 65536.0;
 
 void func_0606C774(u16 arg0) {
     Unk0605CD90* ptr;

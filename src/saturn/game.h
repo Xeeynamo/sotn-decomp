@@ -246,4 +246,22 @@ s32 func_06070410(s32 arg0, s32 arg1);
 bool StatusPause(s32 arg0);
 /* End moved declarations */
 
+typedef struct {
+    u32 graphicsOffset;
+    u32 parameter;
+    u32 graphicsOffset2;
+    u32 parameter2;
+    u32 graphicsOffset3;
+    u32 parameter3;
+} SaturnScreenLayerConfig;
+
+typedef struct {
+    SaturnScreenLayerConfig layers[2];
+} SaturnScreenConfig;
+
+extern SaturnScreenConfig DAT_060846D4;
+extern SaturnScreenConfig DAT_06084704;
+extern SaturnScreenConfig DAT_06084734;
+extern SaturnScreenConfig DAT_06084764;
+
 #endif
