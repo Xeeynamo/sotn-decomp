@@ -24,7 +24,7 @@ INCLUDE_ASM("asm/saturn/zero/f_nonmat", f601AC48, func_0601AC48);
 // original name: SET_PLAYER_OVERLAYADDR
 void func_0601AD14(void) {
 #ifdef SATZ
-    DAT_06064610 = (s32*)g_PlayerOvl.init;
+    func_06064610 = g_PlayerOvl.init;
     func_06064604 = g_PlayerOvl.main;
     func_06064664 = g_PlayerOvl.updatePlayerEntities;
     func_060645E8 = g_PlayerOvl.reserved0C;
@@ -42,7 +42,7 @@ void func_0601AD14(void) {
     DAT_06064650 = (SaturnSpriteResource**)g_PlayerOvl.data3C;
     DAT_06064668 = g_PlayerOvl.graphicsRecords;
 #else
-    DAT_06064610 = DAT_060A5000;
+    func_06064610 = DAT_060A5000;
     func_06064604 = DAT_060A5004;
     func_06064664 = DAT_060A5008;
     func_060645E8 = DAT_060A500C;

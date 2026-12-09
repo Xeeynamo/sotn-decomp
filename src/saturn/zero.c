@@ -639,6 +639,8 @@ void func_06004F50(u16 arg0) {
     }
 }
 
+void func_06009F10(void);
+
 void func_06005208(s32 arg0) {
     u16 mode = arg0;
 

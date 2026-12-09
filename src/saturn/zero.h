@@ -114,7 +114,6 @@ extern u16 DAT_002E0000[];
 
 extern s16 DAT_06062224[];
 extern u16 DAT_06039210[];
-void ClearDebugPrintTilemap();
 
 extern void* g_BatResourceDescriptorList;
 
@@ -173,7 +172,7 @@ extern u8* DAT_060645B8;
 void func_06009510(u16);
 void SetCanRevealMap(void);
 extern u8* DAT_0605D7DC;
-extern s32 DAT_0605ceb0;
+extern s32 DAT_0605CEB0;
 extern Unk0605cd70 DAT_0605cd70;
 extern s32 g_PlayerX;
 extern s32 stopMusicFlag;
@@ -181,7 +180,7 @@ extern s32 DAT_0605C668;
 extern s32 D_80097C98;
 extern s32 g_PlayerY;
 extern u32 g_RoomCount;
-void func_0601960C(char*, u8*, s16*, s16*, s32);
+void func_0601960C(char*, u8*, XyInt*, XyInt*, s32);
 typedef union {
     UNK_060485C0 save;
     struct {
@@ -293,7 +292,6 @@ void DestroySpriteObject(SpriteObject*);
 extern u32 g_randomNext;
 extern s16* DAT_06039128[];
 void func_0600C18C();
-void SetLocalPalData(void);
 void func_0600BF08();
 void func_0600BEA8();
 SpriteObject* AllocSpriteObject(void);
@@ -359,7 +357,6 @@ extern s32 DAT_0605C100;
 extern s32 DAT_0605CD80;
 extern s32 DAT_0605C65C;
 extern char* DAT_06038A14[][2];
-void func_06009F10(void);
 void func_060100DC(void);
 void func_0601AEF4(void);
 void func_0601AF2C(void);

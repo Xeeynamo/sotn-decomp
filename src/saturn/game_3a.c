@@ -141,7 +141,8 @@ s32 func_0606BB4C(void) {
     return 0;
 }
 
-void func_0600C1A0();
+void func_0600C1A0(void);
+void SetLocalPalData(void);
 
 void func_0606BEE4(void) {
     char* ptr;

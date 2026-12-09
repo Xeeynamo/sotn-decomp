@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include "inc_asm.h"
 #include "sattypes.h"
 #include "game.h"
 
@@ -19,6 +18,7 @@ static void CreateEntityFromLayout(Entity* entity, LayoutEntity* initDesc) {
     entity->unk68 = (initDesc->entityId >> 0xA) & 0x7;
 }
 
+// 0x06066040
 void CreateEntityWhenInVerticalRange(LayoutEntity* obj) {
     s16 yClose;
     s16 yFar;
@@ -55,6 +55,7 @@ void CreateEntityWhenInVerticalRange(LayoutEntity* obj) {
     }
 }
 
+// 0x060661BC
 void CreateEntityWhenInHorizontalRange(LayoutEntity* obj) {
     s16 xClose;
     s16 xFar;
@@ -113,6 +114,7 @@ static void FindFirstEntityToTheLeft(s16 posX) {
     }
 }
 
+// 0x06066330
 void CreateEntitiesToTheRight(s16 posX) {
     u8 roomIndex;
 
@@ -142,6 +144,7 @@ void CreateEntitiesToTheRight(s16 posX) {
     }
 }
 
+// 0x06066400
 void CreateEntitiesToTheLeft(s16 posX) {
     u8 roomIndex;
 
@@ -192,6 +195,7 @@ static void FindFirstEntityBelow(u16 posY) {
     }
 }
 
+// 0x060664E0
 void CreateEntitiesAbove(s16 posY) {
     u8 roomIndex;
 
@@ -217,6 +221,7 @@ void CreateEntitiesAbove(s16 posY) {
     }
 }
 
+// 0x060665BC
 void CreateEntitiesBelow(s16 posY) {
     u8 roomIndex;
 
@@ -249,6 +254,7 @@ void CreateEntitiesBelow(s16 posY) {
 extern u16** DAT_060645E4;
 extern u16** DAT_060645F8;
 
+// 0x060666A4
 void InitRoomEntities(s32 arg0) {
     Tilemap* tilemap;
     s16 temp;
@@ -329,6 +335,7 @@ void InitRoomEntities(s32 arg0) {
     }
 }
 
+// 0x06066854
 void UpdateRoomPosition(void) {
     Tilemap* tilemap = &g_Tilemap;
     s16 tmp;
@@ -356,7 +363,7 @@ void UpdateRoomPosition(void) {
     }
 }
 
-// SAT: func_060668D4
+// 0x060668D4
 void func_8011A9D8(void) {
     Entity* entity;
     s32 i;

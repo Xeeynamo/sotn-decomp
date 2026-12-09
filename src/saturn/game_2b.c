@@ -117,13 +117,10 @@ void func_06078684(s32 arg0, s32 num, XyInt* pos) {
 }
 
 void func_06078700(u8* arg0, s8* arg1, s32 arg2) {
-    s16 sp[4];
+    XyInt sp0 = {arg2 * 0xC, 0x10};
+    XyInt sp2 = {0, 0};
 
-    sp[0] = arg2 * 0xC;
-    sp[1] = 0x10;
-    sp[2] = 0;
-    sp[3] = 0;
-    func_0601960C(arg1, arg0, sp, sp + 2, 0);
+    func_0601960C(arg1, arg0, &sp0, &sp2, 0);
 }
 
 // func_06078748
@@ -412,7 +409,7 @@ s32 func_06079AF0(void) {
         !(g_pads[0].tapped & PAD_START)) {
         return 0;
     }
-    if (DAT_0605C668 != 0 && DAT_0605ceb0 != 0) {
+    if (DAT_0605C668 != 0 && DAT_0605CEB0 != 0) {
         if (g_PlayableCharacter == 0) {
             return 1;
         }

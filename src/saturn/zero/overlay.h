@@ -50,7 +50,6 @@ extern LayoutEntity** DAT_060645E4;
 extern SaturnSpriteResource** DAT_060645EC;
 extern SaturnPlayerEntityCallback DAT_060645F0;
 extern LayoutEntity** DAT_060645F8;
-extern s32* DAT_06064610;
 extern SaturnPlayerGraphicsRecord* DAT_06064668;
 
 extern s32 (*DAT_06066000)();

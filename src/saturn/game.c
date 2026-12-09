@@ -70,10 +70,6 @@ extern u16 DAT_06085528;
 extern s32 DAT_0608552C;
 extern s32 DAT_06085530;
 extern u16 DAT_060860AC;
-extern s32 D_801375AC;
-extern s32 D_801375B0;
-extern s32 D_801375B4;
-extern s32 D_801375B8;
 
 void func_06078120();
 void UpdateStageEntities();
@@ -215,7 +211,7 @@ void RunMainEngine(void) {
                 PlaySfx(SET_KEY_ON_22_23);
             }
             DAT_06086258 = 0;
-            DAT_0605ceb0 = 1;
+            DAT_0605CEB0 = 1;
         }
     case 4:
         if (DAT_0605BECC == 0) {
@@ -223,7 +219,7 @@ void RunMainEngine(void) {
             DAT_0605D7F0 = false;
             D_80097C98 = 0;
             DAT_060860AC = 0;
-            DAT_0605ceb0 = 1;
+            DAT_0605CEB0 = 1;
             if ((g_PlayableCharacter != 0) && (DAT_06086258 == 2)) {
                 DAT_0605cd70.unk0 = 0xA0;
                 DAT_06086258 = 0;
@@ -428,7 +424,7 @@ void RunMainEngine(void) {
                 DAT_0605c664 = 1;
                 DAT_060860AC = 4;
                 DAT_0605cd70.unk0 = 0xF0;
-                DAT_0605ceb0 = 0;
+                DAT_0605CEB0 = 0;
             }
         }
         break;
@@ -666,7 +662,7 @@ void RunMainEngine(void) {
                     DAT_060860AC = 4;
                     StartColorOffsetFade(0, 8);
                     DAT_0605cd70.unk0 = 0x83;
-                    DAT_0605ceb0 = 0;
+                    DAT_0605CEB0 = 0;
                     func_0601AF5C();
                 }
             }
@@ -682,15 +678,138 @@ void RunMainEngine(void) {
         func_06078120();
         if (func_060743B8(1) == 0) {
             DAT_0605cd70.unk0 = 5;
-            DAT_0605ceb0 = 1;
+            DAT_0605CEB0 = 1;
         }
         break;
     }
 }
 
-INCLUDE_ASM("asm/saturn/game/f_nonmat", f6071C3C, func_06071C3C);
+void func_0606D3FC(void);
+void InitServant(s32 mode);
+void StatusDispInit(void);
+void DestroyEntitiesFrom(s32);
 
-extern s16* DAT_0605C120[];
+void func_06071C3C(void) {
+    Primitive* prim;
+
+    ClearDebugPrintTilemap();
+    func_0606D554(0);
+    SetCanRevealMap();
+    DAT_0605C668 = 1;
+    DAT_0605CEB0 = 0;
+    if (D_8003C730 == 0) {
+        g_Tilemap.left = (D_801375BC.def - 1)->tileLayoutId;
+        g_Tilemap.top = ((D_801375BC.def - 1)->tilesetId);
+        g_Tilemap.right = (D_801375BC.def - 1)->objGfxId;
+        g_Tilemap.bottom = (D_801375BC.def - 1)->objLayoutId;
+
+        g_Tilemap.hSize = g_Tilemap.right - g_Tilemap.left + 1;
+        g_Tilemap.vSize = g_Tilemap.bottom - g_Tilemap.top + 1;
+        g_Tilemap.x =
+            ((D_801375BC.def - 1)->tileLayoutId - g_Tilemap.left) * 0x140;
+        g_Tilemap.y = ((D_801375BC.def - 1)->tilesetId - g_Tilemap.top) * 0x100;
+        g_Tilemap.width =
+            (((D_801375BC.def - 1)->objGfxId - g_Tilemap.left) + 1) * 0x140;
+        g_Tilemap.height =
+            (((D_801375BC.def - 1)->objLayoutId - g_Tilemap.top) + 1) * 0x100;
+        D_8003C708.flags = 0;
+    }
+    func_800F2404(0);
+    DestroyEntitiesFrom(0);
+    func_0600B254();
+    InitPrimBuf();
+    func_0600C1A0();
+    SetLocalPalData();
+    if ((DAT_0605cd70.unk4 != 1) && (DAT_0605cd70.unk4 != 4)) {
+        if ((g_PlayableCharacter == 1) && (g_CurrentRoom.stageID == 0x1F)) {
+            func_06064610(1);
+        } else {
+            func_06064610(0);
+        }
+        func_0606D3FC();
+        g_PlayerX = PLAYER.posX.i.hi;
+        g_PlayerY = PLAYER.posY.i.hi;
+        g_CurrentRoom.unkC = g_Tilemap.left + (g_PlayerX / 0x140);
+        g_CurrentRoom.unk10 = g_Tilemap.top + (g_PlayerY / 0x100);
+    } else {
+        if ((g_CurrentRoom.stageID == 0x41) && (g_CurrentRoom.unk6 == 0x12)) {
+            g_CurrentRoom.unkC = 2;
+            g_CurrentRoom.unk10 = 0x28;
+        }
+        if (g_Tilemap.scrollY.i.hi != 0) {
+            g_Tilemap.scrollY.i.hi += 4;
+        }
+    }
+    StatusDispInit();
+    g_Tilemap.scrollX.i.hi = (g_CurrentRoom.unkC - g_Tilemap.left) * 0x140;
+    g_Tilemap.scrollY.i.hi = (g_CurrentRoom.unk10 - g_Tilemap.top) * 0x100;
+    PLAYER.posX.i.hi %= 0x140;
+    PLAYER.posY.i.hi %= 0x100;
+    func_800F0CD8(0);
+    func_800F0CD8(0);
+    DAT_0605c680.unk4 = DAT_0605c680.unk8 = g_Tilemap.scrollX.i.hi << 0x10;
+    DAT_0605c680.unkC = DAT_0605c680.unk10 = g_Tilemap.scrollY.i.hi << 0x10;
+    DAT_0605c680.g_ScrollDeltaX = 0;
+    DAT_0605c680.g_ScrollDeltaY = 0;
+    DAT_0605c680.unk3C = DAT_0605c680.unk8;
+    DAT_0605c680.unk34 = DAT_0605c680.unk4;
+    DAT_0605c680.unk40 = DAT_0605c680.unkC;
+    DAT_0605c680.unk38 = DAT_0605c680.unk10;
+    SetDefaultSCLPriority(0);
+    func_06009510(g_CurrentRoom.unk4);
+    if (g_CurrentRoom.stageID == 0x38) {
+        DAT_0605CD90[0].width = 0x28;
+        DAT_0605CD90[0].height = 0x20;
+    }
+    D_801375B4 = 0;
+    D_801375B8 = 0;
+    func_06064604();
+    g_PlayerX = g_Tilemap.scrollX.i.hi + PLAYER.posX.i.hi;
+    g_PlayerY = g_Tilemap.scrollY.i.hi + PLAYER.posY.i.hi;
+    if (PLAYER.posX.i.hi < 0xA0) {
+        PLAYER.facingLeft = 0;
+    } else {
+        PLAYER.facingLeft = 1;
+    }
+    if (D_80097C98 == 6 || D_80097C98 == 7) {
+        PLAYER.facingLeft = 1;
+    } else if (D_80097C98 == 5) {
+        PLAYER.facingLeft = 0;
+    }
+
+    func_800F0CD8(0);
+    func_800F0CD8(0);
+    InitServant(0);
+    if (g_CastleFlags[0x13] & 0x80) {
+        g_CastleFlags[0x13] = g_RandomHighBitVariants[rand() & 0xF] - 0x80;
+    }
+    g_CurrentRoom.unkA = g_CurrentRoom.unk8;
+    InitRoomEntities(g_CurrentRoom.unk4);
+    Update();
+    Update();
+    g_unkGraphicsStruct.primIndex = AllocPrimitives(0, 0x10);
+    if (g_unkGraphicsStruct.primIndex != -1) {
+        prim = &g_PrimBuf[g_unkGraphicsStruct.primIndex];
+        while (prim != NULL) {
+            prim->drawMode = 8;
+            prim = prim->next;
+        }
+    }
+    func_06074BF4();
+    g_CurrentRoom.unk2 = g_CurrentRoom.stageID;
+    func_06009F10();
+    currentMusicId = func_060727DC(
+        g_PlayableCharacter, g_CurrentRoom.stageID, g_CurrentRoom.unk4);
+    stopMusicFlag = 0;
+    if ((g_CurrentRoom.stageID == 0x41) && (D_8003C730 == 0)) {
+        currentMusicId = 0xE000011B;
+    }
+    if ((D_8003C730 == 0) && (D_8003C708.flags & 0x20) == 0) {
+        PlaySfx(currentMusicId);
+    } else {
+        stopMusicFlag = 1;
+    }
+}
 
 // original name: INIT_ROOM
 void InitRoom(void) {
@@ -703,7 +822,7 @@ void InitRoom(void) {
         D_8003C708.flags = 0;
     }
     DAT_0605C668 = 1;
-    DAT_0605ceb0 = 0;
+    DAT_0605CEB0 = 0;
     Scl_w_reg.win1_start[0] = 0;
     Scl_w_reg.win1_start[1] = 0;
     Scl_w_reg.win1_end[0] = 0;

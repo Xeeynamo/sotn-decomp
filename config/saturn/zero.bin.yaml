@@ -72,79 +72,21 @@ segments:
       - [0x1D480, c, lib/gfs/gfs_mmc]
       - [0x1D5B8, c, lib/gfs/gfs_sfb]
 
-      # SPR_1C
-      - start: 0x1D76C
-        type: c
-        file: lib/spr/spr_1c
-        end: 0x1E0E3
-      # SPR_2C
-      - start: 0x1E0E4
-        type: c
-        file: lib/spr/spr_2c
-        end: 0x1F087
-      # SPR_SLV
-      - start: 0x1F088
-        type: c
-        file: lib/spr/spr_slv
-        end: 0x1F0CF
-      # SPR_2A.SRC
-      - start: 0x1F0D0
-        type: .text
-        file: lib/spr/spr_2a
-        end: 0x1F313
+      - [0x1D76C, c, lib/spr/spr_1c]
+      - [0x1D76C, c, lib/spr/spr_2c]
+      - [0x1F088, c, lib/spr/spr_slv]
+      - [0x1F0D0, c, lib/spr/spr_2a]
 
-      # DMA_CPUM
-      - start: 0x1F314
-        type: c
-        file: lib/dma/dma_cpum
-        end: 0x1F473
-      # DMA_SCU1
-      - start: 0x1F474
-        type: c
-        file: lib/dma/dma_scu1
-        end: 0x1F813
-      # DMA_SCU0
-      - start: 0x1F814
-        type: c
-        file: lib/dma/dma_scu0
-        end: 0x1FCDB
-      # DMA_CPU0
-      - start: 0x1FCDC
-        type: c
-        file: lib/dma/dma_cpu0
-        end: 0x20007
+      - [0x1F314, c, lib/dma/dma_cpum]
+      - [0x1F474, c, lib/dma/dma_scu1]
+      - [0x1F814, c, lib/dma/dma_scu0]
+      - [0x1FCDC, c, lib/dma/dma_cpu0]
 
-      # SEGA_SCL.A
-      - start: 0x20008
-        type: c
-        file: lib/scl
-        end: 0x26B1B
+      - [0x20008, c, lib/scl]
 
-      # after SCL
-      - start: 0x26B1C
-        type: c
-        file: lib/scl
-        end: 0x274AB
+      - [0x27934, c, lib/csh]
 
-      - start: 0x274AC
-        type: c
-        file: lib/scl
-        end: 0x27933
-
-      # SEGA_CSH.A
-      - start: 0x27934
-        type: c
-        file: lib/csh
-        end: 0x27B17
-
-      # SEGA_PER.A
       - start: 0x27B18
-        type: c
-        file: lib/per
-        end: 0x29373
-
-      # after PER
-      - start: 0x29374
         type: c
         file: lib/per
         end: 0x29423
@@ -154,7 +96,6 @@ segments:
           - [0x293F8, 0x29406]
           - [0x29408, 0x29422]
 
-      # CDC
       - [0x29424, c, lib/cdc/cdc_drv]
       - [0x2963C, c, lib/cdc/cdc_cmn]
       - [0x29C44, c, lib/cdc/cdc_reg]
