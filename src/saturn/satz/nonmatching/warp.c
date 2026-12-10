@@ -38,13 +38,11 @@ typedef struct {
 } ET_WarpSmallRock;
 
 #define PLAYER_STATUS_READY_MASK 0xC5CF3EF7
-#define WRP_UNLOCKS 0xD0
 
 extern u16 g_WarpEInitExplosion[5];
 
 extern SaturnSpriteFrameHeader* g_SaturnSharedSpriteBank3Frames[];
 extern void (*func_8010E168)(s32, s32);
-extern void (*DAT_06064588)(s32 resetAnims, s32 arg1);
 extern void* volatile SpGourTbl;
 
 s32 PlaySfxVolPan(s32 sfxId, s32 sfxVol, s16 sfxPan);
@@ -623,7 +621,7 @@ void EntityWarpRedDoor(Entity* self) {
     }
 
     if (self->step != 1) {
-        DAT_06064588(1, 1);
+        func_06064588(1, 1);
         func_8010E168(1, 32);
     }
 

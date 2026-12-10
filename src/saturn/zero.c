@@ -639,6 +639,8 @@ void func_06004F50(u16 arg0) {
     }
 }
 
+void func_06009F10(void);
+
 void func_06005208(s32 arg0) {
     u16 mode = arg0;
 
@@ -904,9 +906,9 @@ s32 func_060055C8(void) {
         }
 
         if (g_CurrentRoom.stageID & 0x20) {
-            ReadFileToAddr("RLOAD.MAP", &DAT_060937F8);
+            ReadFileToAddr("RLOAD.MAP", DAT_060937F8);
         } else {
-            ReadFileToAddr("LOAD.MAP", &DAT_060937F8);
+            ReadFileToAddr("LOAD.MAP", DAT_060937F8);
         }
 
         iVar4 = 0;

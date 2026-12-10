@@ -4,7 +4,8 @@
 s32 DAT_06085508 = 0;
 s32 DAT_0608550C = 0;
 
-u8 g_RandomHighBitVariants[16] = {
+// 0x06085510
+u8 g_NO1WeatherOptions[16] = {
     0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0,
 };
 

@@ -95,14 +95,14 @@ void func_06066B74(Primitive* prim0, Primitive* prim1, Primitive* prim2) {
 
 void PlaySfx(s32 sfxId);
 void func_06067958(void);
-void func_0606797C(char*, s16*, s32);
+void func_0606797C(char*, XyInt*, s32);
 void func_06067A04(void);
 
 s32 func_06066CE0(Entity* self) {
     Primitive* prim0;
     Primitive* prim1;
     Primitive* prim2;
-    s16 sp[2];
+    XyInt sp;
 
     s32 temp;
     s32 temp2;
@@ -119,8 +119,8 @@ s32 func_06066CE0(Entity* self) {
             PlaySfx(SFX_UI_ALERT_TINK);
         }
         func_06067958();
-        sp[0] = 0;
-        sp[1] = 0;
+        sp.x = 0;
+        sp.y = 0;
         func_06066B74(prim0, prim1, prim2);
         prim0->x0 = 0x40;
         prim1->x0 = prim1->x3 = 0x3A;
@@ -129,45 +129,45 @@ s32 func_06066CE0(Entity* self) {
         prim2->x1 = prim2->x2 = 0x106;
         switch (self->ext.save.unk4) {
         case 0x28:
-            func_0606797C(DAT_0607C114, sp, 0);
+            func_0606797C(DAT_0607C114, &sp, 0);
             prim0->x0 = 0x70;
             prim2->x0 = prim2->x3 = prim1->x0 = prim1->x3 = 0x6A;
             prim2->x1 = prim2->x2 = prim1->x1 = prim1->x2 = 0xD6;
             prim0->x3 += 2;
             break;
         case 0x29:
-            func_0606797C(DAT_0607C118, sp, 0);
+            func_0606797C(DAT_0607C118, &sp, 0);
             prim0->x3 += 2;
             break;
         case 0x2A:
-            func_0606797C(DAT_0607C0F0[1], sp, 0);
-            func_0606797C(DAT_0607C11C, sp, 0);
-            sp[0] = 0;
-            sp[1] += 0x10;
-            func_0606797C(DAT_0607C120, sp, 0);
+            func_0606797C(DAT_0607C0F0[1], &sp, 0);
+            func_0606797C(DAT_0607C11C, &sp, 0);
+            sp.x = 0;
+            sp.y += 0x10;
+            func_0606797C(DAT_0607C120, &sp, 0);
             prim0->x3 += 2;
             break;
         case 0x2B:
-            func_0606797C(DAT_0607C0F0[1], sp, 0);
-            func_0606797C(DAT_0607C124, sp, 0);
-            sp[0] = 0;
-            sp[1] += 0x10;
-            func_0606797C(DAT_0607C128, sp, 0);
+            func_0606797C(DAT_0607C0F0[1], &sp, 0);
+            func_0606797C(DAT_0607C124, &sp, 0);
+            sp.x = 0;
+            sp.y += 0x10;
+            func_0606797C(DAT_0607C128, &sp, 0);
             prim0->x3 += 2;
             break;
         case 0x2C:
-            func_0606797C(DAT_0607C12C, sp, 0);
+            func_0606797C(DAT_0607C12C, &sp, 0);
             prim0->x3 += 2;
             break;
         default:
         case 0x2D:
-            func_0606797C(DAT_0607C130, sp, 0);
+            func_0606797C(DAT_0607C130, &sp, 0);
             prim0->x3 += 2;
             break;
         }
 
         func_06067A04();
-        temp3 = sp[1] + 0x10;
+        temp3 = sp.y + 0x10;
         self->ext.save.unk1E = temp3;
         temp3 += 0x40;
         prim0->y0 = temp3;
@@ -222,7 +222,7 @@ s32 func_06067090(Entity* self) {
     Primitive* prim0;
     Primitive* prim1;
     Primitive* prim2;
-    s16 sp[2];
+    XyInt sp;
     s32 i;
 
     s32 temp;
@@ -256,10 +256,10 @@ s32 func_06067090(Entity* self) {
         prim0 = self->ext.save.unk10;
         prim1 = self->ext.save.unk14;
         prim2 = self->ext.save.unk18;
-        sp[0] = 0;
-        sp[1] = 0;
-        func_0606797C(DAT_0607C100, sp, 0x10);
-        temp2 = sp[1] + 0x10;
+        sp.x = 0;
+        sp.y = 0;
+        func_0606797C(DAT_0607C100, &sp, 0x10);
+        temp2 = sp.y + 0x10;
         self->ext.save.unk1E = temp2;
         temp2 += 0x40;
         prim0->y0 = temp2;
@@ -271,12 +271,12 @@ s32 func_06067090(Entity* self) {
             prim1 = prim1->next;
             prim2 = prim2->next;
             if (i == 0) {
-                sp[0] = 0x18;
+                sp.x = 0x18;
             } else {
-                sp[0] = 0;
+                sp.x = 0;
             }
-            sp[1] = 0;
-            func_0606797C(DAT_0607C0F0[i], sp, i + 0x11);
+            sp.y = 0;
+            func_0606797C(DAT_0607C0F0[i], &sp, i + 0x11);
             prim0->y0 = temp2;
             prim2->y0 = prim2->y1 = prim1->y0 = prim1->y1 = temp2 - 3;
             prim2->y2 = prim2->y3 = prim1->y2 = prim1->y3 = temp2 + 3;
@@ -356,7 +356,7 @@ s32 func_060674B8(Entity* self, s32 arg1) {
     Primitive* prim0;
     Primitive* prim1;
     Primitive* prim2;
-    s16 sp[2];
+    XyInt sp;
     s32 i;
 
     s32 temp;
@@ -390,23 +390,23 @@ s32 func_060674B8(Entity* self, s32 arg1) {
         prim0 = self->ext.save.unk10;
         prim1 = self->ext.save.unk14;
         prim2 = self->ext.save.unk18;
-        sp[0] = 0;
-        sp[1] = 0;
+        sp.x = 0;
+        sp.y = 0;
         if (arg1 == 2) {
-            func_0606797C(DAT_0607C0F0[1], sp, 0x20);
-            func_0606797C(DAT_0607C104, sp, 0x20);
-            sp[0] = 0;
-            sp[1] += 0x10;
-            func_0606797C(DAT_0607C108, sp, 0x20);
+            func_0606797C(DAT_0607C0F0[1], &sp, 0x20);
+            func_0606797C(DAT_0607C104, &sp, 0x20);
+            sp.x = 0;
+            sp.y += 0x10;
+            func_0606797C(DAT_0607C108, &sp, 0x20);
             self->ext.save.unk1C = 1;
         } else if (arg1 == 3) {
-            func_0606797C(DAT_0607C10C, sp, 0x20);
+            func_0606797C(DAT_0607C10C, &sp, 0x20);
             self->ext.save.unk1C = 0;
         } else if (arg1 == 4) {
-            func_0606797C(DAT_0607C110, sp, 0x20);
+            func_0606797C(DAT_0607C110, &sp, 0x20);
             self->ext.save.unk1C = 0;
         }
-        temp2 = sp[1] + 0x10;
+        temp2 = sp.y + 0x10;
         self->ext.save.unk1E = temp2;
         temp2 += 0x40;
         prim0->y0 = temp2;
@@ -418,12 +418,12 @@ s32 func_060674B8(Entity* self, s32 arg1) {
             prim1 = prim1->next;
             prim2 = prim2->next;
             if (i == 0) {
-                sp[0] = 8;
+                sp.x = 8;
             } else {
-                sp[0] = 0;
+                sp.x = 0;
             }
-            sp[1] = 0;
-            func_0606797C(DAT_0607C0F8[i], sp, i + 0x21);
+            sp.y = 0;
+            func_0606797C(DAT_0607C0F8[i], &sp, i + 0x21);
             prim0->y0 = temp2;
             prim2->y0 = prim2->y1 = prim1->y0 = prim1->y1 = temp2 - 3;
             prim2->y2 = prim2->y3 = prim1->y2 = prim1->y3 = temp2 + 3;
@@ -493,34 +493,34 @@ s32 func_060674B8(Entity* self, s32 arg1) {
 
 void func_06067958(void) { memset(g_WorkBuffer.stage.vram, 0, 0x1800); }
 
-void func_0606797C(char* str, s16* arg1, s32 arg2) {
+void func_0606797C(char* str, XyInt* arg1, s32 arg2) {
     s32 temp_r0;
     u32 temp_r2;
     u8* dst;
-    s16 sp[2];
+    XyInt sp;
 
     dst = &g_WorkBuffer.stage.vram[0];
-    sp[0] = 0xC0;
-    sp[1] = 0x40;
+    sp.x = 0xC0;
+    sp.y = 0x40;
     temp_r2 = arg2 & 0xF;
     temp_r0 = arg2 >> 4;
     if (temp_r0 == 1) {
         if (temp_r2 == 0) {
-            sp[1] = 0x20;
+            sp.y = 0x20;
         } else {
-            sp[1] = 0x10;
+            sp.y = 0x10;
             dst = &g_WorkBuffer.stage.vram[(temp_r2 + 1) * 0x600];
         }
     } else if (temp_r0 == 2) {
         if (temp_r2 == 0) {
-            sp[1] = 0x30;
+            sp.y = 0x30;
         } else {
-            sp[0] = 0x60;
-            sp[1] = 0x10;
+            sp.x = 0x60;
+            sp.y = 0x10;
             dst = &g_WorkBuffer.stage.vram[(temp_r2 + 5) * 0x300];
         }
     }
-    func_0601960C(str, dst, sp, arg1, 1);
+    func_0601960C(str, dst, &sp, arg1, 1);
 }
 
 void func_06067A04(void) {

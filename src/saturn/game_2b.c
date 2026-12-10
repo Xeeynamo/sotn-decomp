@@ -117,13 +117,10 @@ void func_06078684(s32 arg0, s32 num, XyInt* pos) {
 }
 
 void func_06078700(u8* arg0, s8* arg1, s32 arg2) {
-    s16 sp[4];
+    XyInt sp0 = {arg2 * 0xC, 0x10};
+    XyInt sp2 = {0, 0};
 
-    sp[0] = arg2 * 0xC;
-    sp[1] = 0x10;
-    sp[2] = 0;
-    sp[3] = 0;
-    func_0601960C(arg1, arg0, sp, sp + 2, 0);
+    func_0601960C(arg1, arg0, &sp0, &sp2, 0);
 }
 
 // func_06078748
@@ -412,7 +409,7 @@ s32 func_06079AF0(void) {
         !(g_pads[0].tapped & PAD_START)) {
         return 0;
     }
-    if (DAT_0605C668 != 0 && DAT_0605ceb0 != 0) {
+    if (DAT_0605C668 != 0 && DAT_0605CEB0 != 0) {
         if (g_PlayableCharacter == 0) {
             return 1;
         }
@@ -1458,7 +1455,7 @@ s32 Random(void) {
 void CreateEntityFromCurrentEntity(u16 entityId, Entity* entity) {
     DestroyEntity(entity);
     entity->entityId = entityId;
-    entity->pfnUpdate = (*PfnEntityUpdates)[entityId - 1]->func;
+    entity->pfnUpdate = PfnEntityUpdates[entityId - 1]->func;
     entity->posX.i.hi = g_CurrentEntity->posX.i.hi;
     entity->posY.i.hi = g_CurrentEntity->posY.i.hi;
 }
@@ -1466,7 +1463,7 @@ void CreateEntityFromCurrentEntity(u16 entityId, Entity* entity) {
 void CreateEntityFromEntity(u16 entityId, Entity* source, Entity* entity) {
     DestroyEntity(entity);
     entity->entityId = entityId;
-    entity->pfnUpdate = (*PfnEntityUpdates)[entityId - 1]->func;
+    entity->pfnUpdate = PfnEntityUpdates[entityId - 1]->func;
     entity->posX.i.hi = source->posX.i.hi;
     entity->posY.i.hi = source->posY.i.hi;
 }
@@ -1487,13 +1484,13 @@ void ChangeCurrentEntityType(u16 entityId) {
         entity->flags &= ~FLAG_HAS_PRIMS;
     }
     entity->entityId = entityId;
-    entity->pfnUpdate = (*PfnEntityUpdates)[entityId - 1]->func;
+    entity->pfnUpdate = PfnEntityUpdates[entityId - 1]->func;
 }
 
 // func_0607B448
 void ChangeEntityType(u16 entityId, Entity* entity) {
     entity->entityId = entityId;
-    entity->pfnUpdate = (*PfnEntityUpdates)[entityId - 1]->func;
+    entity->pfnUpdate = PfnEntityUpdates[entityId - 1]->func;
     if (entity->flags & FLAG_HAS_PRIMS) {
         FreePrimitives(entity->primIndex);
         entity->flags &= ~FLAG_HAS_PRIMS;

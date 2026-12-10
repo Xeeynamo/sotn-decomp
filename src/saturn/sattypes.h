@@ -918,6 +918,7 @@ typedef struct {
 
 extern void (*func_06064580)();
 extern void (*func_06064584)();
+extern void (*func_06064588)();
 extern void (*func_0606458C)();
 extern void (*func_06064590)();
 extern void (*func_06064594)();
@@ -934,11 +935,13 @@ extern void (*func_8010E168)(s32, s32);
 extern s32 (*func_060645DC)();
 extern void (*func_060645E0)();
 extern void (*func_060645E8)();
+extern void (*func_060645F0)();
 extern void (*func_060645FC)();
 extern void (*func_06064600)();
 extern void (*func_06064604)();
 extern void (*func_06064608)();
 extern void (*func_0606460C)();
+extern void (*func_06064610)(s32);
 extern void (*func_06064614)();
 extern void (*func_06064618)();
 extern void (*func_0606461C)(s32);
@@ -1357,20 +1360,20 @@ typedef struct {
 } Pad; // size = 0x8
 
 typedef struct {
-    SotnFixed32 scrollX;
-    SotnFixed32 scrollY;
-    s32 unk8;
-    s32 hSize;
-    s32 vSize;
-    s32 unk14;
-    s32 left;
-    s32 top;
-    s32 right;
-    s32 bottom;
-    s32 x;
-    s32 y;
-    s32 width;
-    s32 height;
+    /* 0x00 */ SotnFixed32 scrollX;
+    /* 0x04 */ SotnFixed32 scrollY;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 hSize;
+    /* 0x10 */ s32 vSize;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 left;
+    /* 0x1C */ s32 top;
+    /* 0x20 */ s32 right;
+    /* 0x24 */ s32 bottom;
+    /* 0x28 */ s32 x;
+    /* 0x2C */ s32 y;
+    /* 0x30 */ s32 width;
+    /* 0x34 */ s32 height;
 } Tilemap;
 
 typedef struct {
