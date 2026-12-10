@@ -6,7 +6,7 @@
 #include "zero.h"
 #include "sattypes.h"
 #include <saturn_sprite.h>
-#include "inc_asm.h"
+#include "../../include/castle_flags.h"
 
 #define DAMAGE_FLAG_NORMAL 0x0000
 #define DAMAGE_FLAG_CRITICAL 0x4000
@@ -128,7 +128,7 @@ extern s32 g_NewAttackLeftHand;
 extern s32 g_NewAttackRightHand;
 extern s32 g_NewPlayerStatsTotal[];
 extern s32 g_MenuPageScrollActive;
-extern u8 g_RandomHighBitVariants[16];
+extern u8 g_NO1WeatherOptions[16];
 void SetVdp2DisplayMode(s32);
 extern s16 DAT_06086220[];
 extern s16 DAT_060862A4;

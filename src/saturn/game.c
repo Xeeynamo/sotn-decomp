@@ -780,8 +780,8 @@ void func_06071C3C(void) {
     func_800F0CD8(0);
     func_800F0CD8(0);
     InitServant(0);
-    if (g_CastleFlags[0x13] & 0x80) {
-        g_CastleFlags[0x13] = g_RandomHighBitVariants[rand() & 0xF] - 0x80;
+    if (g_CastleFlags[NO1_WEATHER] & 0x80) {
+        g_CastleFlags[NO1_WEATHER] = g_NO1WeatherOptions[rand() & 0xF] - 0x80;
     }
     g_CurrentRoom.unkA = g_CurrentRoom.unk8;
     InitRoomEntities(g_CurrentRoom.unk4);

@@ -38,7 +38,6 @@ typedef struct {
 } ET_WarpSmallRock;
 
 #define PLAYER_STATUS_READY_MASK 0xC5CF3EF7
-#define WRP_UNLOCKS 0xD0
 
 extern u16 g_WarpEInitExplosion[5];
 
