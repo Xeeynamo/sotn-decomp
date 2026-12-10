@@ -10,7 +10,7 @@ static void CreateEntityFromLayout(Entity* entity, LayoutEntity* initDesc) {
     DestroyEntity(entity);
     entity->entityId = initDesc->entityId & 0x3FF;
     entityId = entity->entityId - 1;
-    entity->pfnUpdate = (*PfnEntityUpdates)[entityId]->func;
+    entity->pfnUpdate = PfnEntityUpdates[entityId]->func;
     entity->posX.i.hi = initDesc->posX - g_Tilemap.scrollX.i.hi;
     entity->posY.i.hi = initDesc->posY - g_Tilemap.scrollY.i.hi;
     entity->params = initDesc->params;

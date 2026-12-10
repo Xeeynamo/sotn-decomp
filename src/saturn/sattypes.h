@@ -918,6 +918,7 @@ typedef struct {
 
 extern void (*func_06064580)();
 extern void (*func_06064584)();
+extern void (*func_06064588)();
 extern void (*func_0606458C)();
 extern void (*func_06064590)();
 extern void (*func_06064594)();
@@ -934,6 +935,7 @@ extern void (*func_8010E168)(s32, s32);
 extern s32 (*func_060645DC)();
 extern void (*func_060645E0)();
 extern void (*func_060645E8)();
+extern void (*func_060645F0)();
 extern void (*func_060645FC)();
 extern void (*func_06064600)();
 extern void (*func_06064604)();

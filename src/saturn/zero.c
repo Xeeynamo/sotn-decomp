@@ -906,9 +906,9 @@ s32 func_060055C8(void) {
         }
 
         if (g_CurrentRoom.stageID & 0x20) {
-            ReadFileToAddr("RLOAD.MAP", &DAT_060937F8);
+            ReadFileToAddr("RLOAD.MAP", DAT_060937F8);
         } else {
-            ReadFileToAddr("LOAD.MAP", &DAT_060937F8);
+            ReadFileToAddr("LOAD.MAP", DAT_060937F8);
         }
 
         iVar4 = 0;

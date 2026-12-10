@@ -120,13 +120,13 @@ s32 func_0606BB4C(void) {
     }
     func_0601AC48();
     if (D_80097C98 == 4) {
-        ReadFileToAddr(DAT_0606BB34, &DAT_060937F8);
+        ReadFileToAddr(DAT_0606BB34, DAT_060937F8);
     }
     if (D_80097C98 == 5) {
-        ReadFileToAddr(DAT_0606BB40, &DAT_060937F8);
+        ReadFileToAddr(DAT_0606BB40, DAT_060937F8);
     }
     if ((D_80097C98 == 6) && (g_CurrentRoom.unk2 & 0x20)) {
-        ReadFileToAddr(DAT_0606BB40, &DAT_060937F8);
+        ReadFileToAddr(DAT_0606BB40, DAT_060937F8);
     }
     if (func_0600607C(g_CurrentRoom.stageID)) {
         ReadFileToAddr(
@@ -427,11 +427,6 @@ void ScrollEntitiesWithCamera(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-extern s32 DAT_06096191;
-extern s32 DAT_0609619F;
-extern s32 DAT_06098E53;
-extern s32 DAT_06098E5A;
-
 void func_0606C594(s32 arg0) {
     Unk0605CD90* ptr;
     u32* var_r8;
@@ -453,11 +448,11 @@ void func_0606C594(s32 arg0) {
     }
     ptr = &DAT_0605CD90[0];
     for (i = 0; i < 2; i++, ptr++) {
-        ptr->unkC = *var_r8++ + &DAT_060937F8;
+        ptr->unkC = *var_r8++ + DAT_060937F8;
         ptr->unk18 = *var_r8++;
-        ptr->unk10 = *var_r8++ + &DAT_060937F8;
+        ptr->unk10 = *var_r8++ + DAT_060937F8;
         ptr->unk1C = *var_r8++;
-        ptr->unk14 = *var_r8++ + &DAT_060937F8;
+        ptr->unk14 = *var_r8++ + DAT_060937F8;
         ptr->unk20 = *var_r8++;
         ptr->divisorX = ptr->divisorY = 1;
         ptr->flags = 0;
@@ -482,15 +477,15 @@ void func_0606C594(s32 arg0) {
     DAT_0605c680.unk30 = 0xA0000;
     if (arg0 == 0) {
         if (g_CurrentRoom.stageID & 0x20) {
-            DecompressLZSS(&DAT_0609619F, DAT_0608FFF8, 0x14);
+            DecompressLZSS(&DAT_060937F8[0x29A7], DAT_0608FFF8, 0x14);
         } else {
-            DecompressLZSS(&DAT_06096191, DAT_0608FFF8, 0x14);
+            DecompressLZSS(&DAT_060937F8[0x2999], DAT_0608FFF8, 0x14);
         }
     } else {
         if (g_CurrentRoom.stageID & 0x20) {
-            DecompressLZSS(&DAT_06098E5A, DAT_0608FFF8, 0x30);
+            DecompressLZSS(&DAT_060937F8[0x5662], DAT_0608FFF8, 0x30);
         } else {
-            DecompressLZSS(&DAT_06098E53, DAT_0608FFF8, 0x34);
+            DecompressLZSS(&DAT_060937F8[0x565B], DAT_0608FFF8, 0x34);
         }
     }
 }

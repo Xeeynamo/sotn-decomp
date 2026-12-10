@@ -275,8 +275,7 @@ void HitDetection(void) {
                         DestroyEntity(otherEntity);
                         otherEntity->entityId = 4;
                         otherEntity->pfnUpdate =
-                            (*PfnEntityUpdates)[otherEntity->entityId - 1]
-                                ->func;
+                            PfnEntityUpdates[otherEntity->entityId - 1]->func;
                         otherEntity->posX.i.hi = x;
                         otherEntity->posY.i.hi = y;
                         otherEntity->params = miscVar1;

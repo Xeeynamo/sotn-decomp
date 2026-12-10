@@ -39,7 +39,7 @@ extern s32 DAT_00258000;
 extern u8 DAT_002B2000[];
 extern s16 DAT_002C7000[];
 extern s32 DAT_002F2000[];
-extern u8 DAT_060937F8;
+extern u8 DAT_060937F8[];
 
 extern SaturnSpriteResource** DAT_060645D0;
 
@@ -274,7 +274,7 @@ extern PlayerStatus g_Status;
 extern Entity* g_CurrentEntity;
 extern PlayerState g_Player;
 extern Unk0605D750 g_CurrentRoom;
-extern EntityEntry** PfnEntityUpdates[];
+extern EntityEntry** PfnEntityUpdates;
 extern GameApi g_api;
 extern GameSettings g_Settings;
 extern int rand(void);

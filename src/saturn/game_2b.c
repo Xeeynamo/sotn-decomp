@@ -1455,7 +1455,7 @@ s32 Random(void) {
 void CreateEntityFromCurrentEntity(u16 entityId, Entity* entity) {
     DestroyEntity(entity);
     entity->entityId = entityId;
-    entity->pfnUpdate = (*PfnEntityUpdates)[entityId - 1]->func;
+    entity->pfnUpdate = PfnEntityUpdates[entityId - 1]->func;
     entity->posX.i.hi = g_CurrentEntity->posX.i.hi;
     entity->posY.i.hi = g_CurrentEntity->posY.i.hi;
 }
@@ -1463,7 +1463,7 @@ void CreateEntityFromCurrentEntity(u16 entityId, Entity* entity) {
 void CreateEntityFromEntity(u16 entityId, Entity* source, Entity* entity) {
     DestroyEntity(entity);
     entity->entityId = entityId;
-    entity->pfnUpdate = (*PfnEntityUpdates)[entityId - 1]->func;
+    entity->pfnUpdate = PfnEntityUpdates[entityId - 1]->func;
     entity->posX.i.hi = source->posX.i.hi;
     entity->posY.i.hi = source->posY.i.hi;
 }
@@ -1484,13 +1484,13 @@ void ChangeCurrentEntityType(u16 entityId) {
         entity->flags &= ~FLAG_HAS_PRIMS;
     }
     entity->entityId = entityId;
-    entity->pfnUpdate = (*PfnEntityUpdates)[entityId - 1]->func;
+    entity->pfnUpdate = PfnEntityUpdates[entityId - 1]->func;
 }
 
 // func_0607B448
 void ChangeEntityType(u16 entityId, Entity* entity) {
     entity->entityId = entityId;
-    entity->pfnUpdate = (*PfnEntityUpdates)[entityId - 1]->func;
+    entity->pfnUpdate = PfnEntityUpdates[entityId - 1]->func;
     if (entity->flags & FLAG_HAS_PRIMS) {
         FreePrimitives(entity->primIndex);
         entity->flags &= ~FLAG_HAS_PRIMS;

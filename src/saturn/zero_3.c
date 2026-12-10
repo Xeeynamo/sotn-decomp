@@ -6,7 +6,7 @@
 
 // original name: SET_STAGE_OVERLAYADDR
 void SetStageOverlayAddress(void) {
-    PfnEntityUpdates[0] = g_StageOverlayData.entityEntries;
+    PfnEntityUpdates = g_StageOverlayData.entityEntries;
 #ifdef SATZ
     DAT_060645EC = (SaturnSpriteResource**)g_StageOverlayData.spriteBanks;
     DAT_060645E4 = g_StageOverlayData.layoutHorizontal;
@@ -30,13 +30,13 @@ void func_0601AD14(void) {
     func_060645E8 = g_PlayerOvl.reserved0C;
     func_06064684 = g_PlayerOvl.reserved10;
     GetPlayerSensor = g_PlayerOvl.getPlayerSensor;
-    DAT_06064588 = g_PlayerOvl.disableAfterImage;
+    func_06064588 = g_PlayerOvl.disableAfterImage;
     func_8010E168 = (void (*)(s32, s32))g_PlayerOvl.setInvincibilityFrames;
     func_0606458C = g_PlayerOvl.reserved20;
     func_06064658 = (void (*)(s32))g_PlayerOvl.reserved24;
     g_api.CreateEntFactoryFromEntity = g_PlayerOvl.createEntFactoryFromEntity;
     func_06064608 = g_PlayerOvl.reserved2C;
-    DAT_060645F0 = g_PlayerOvl.assignEnemyId;
+    func_060645F0 = g_PlayerOvl.assignEnemyId;
     func_060645A4 = g_PlayerOvl.reserved34;
     func_06064660 = g_PlayerOvl.reserved38;
     DAT_06064650 = (SaturnSpriteResource**)g_PlayerOvl.data3C;
@@ -48,13 +48,13 @@ void func_0601AD14(void) {
     func_060645E8 = DAT_060A500C;
     func_06064684 = DAT_060A5010;
     GetPlayerSensor = DAT_060A5014;
-    DAT_06064588 = DAT_060A5018;
+    func_06064588 = DAT_060A5018;
     func_8010E168 = DAT_060A501C;
     func_0606458C = DAT_060A5020;
     func_06064658 = DAT_060A5024;
     g_api.CreateEntFactoryFromEntity = DAT_060A5028;
     func_06064608 = DAT_060A502C;
-    DAT_060645F0 = DAT_060A5030;
+    func_060645F0 = DAT_060A5030;
     func_060645A4 = DAT_060A5034;
     func_06064660 = DAT_060A5038;
     DAT_06064650 = DAT_060A503C;

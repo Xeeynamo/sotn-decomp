@@ -699,7 +699,7 @@ void func_06071C3C(void) {
     DAT_0605CEB0 = 0;
     if (D_8003C730 == 0) {
         g_Tilemap.left = (D_801375BC.def - 1)->tileLayoutId;
-        g_Tilemap.top = ((D_801375BC.def - 1)->tilesetId);
+        g_Tilemap.top = (D_801375BC.def - 1)->tilesetId;
         g_Tilemap.right = (D_801375BC.def - 1)->objGfxId;
         g_Tilemap.bottom = (D_801375BC.def - 1)->objLayoutId;
 
