@@ -467,9 +467,9 @@ void func_0606C594(s32 arg0) {
         ptr->height = temp_r9[1];
         DAT_0605D6C0[i].tileFlags = 7;
     }
-    Scl_s_reg.dispenbl |= 6;
+    Scl_s_reg.dispenbl |= 0x0006;
     SclProcess = 1;
-    Scl_s_reg.dispenbl &= ~8;
+    Scl_s_reg.dispenbl &= ~0x0008;
     SclProcess = 1;
     DAT_0605c680.unk24 = 0;
     DAT_0605c680.unk28 = 0;

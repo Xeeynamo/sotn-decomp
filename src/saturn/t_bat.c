@@ -347,7 +347,9 @@ void UpdatePrimitives(Entity* self, s32 frameIndex) {
         break;
 
     default:
-        SetUnk(prim, DAT_0605AEC0[g_SaturnSharedSpriteBank0Resource.allocationIndex + 7]);
+        SetUnk(prim,
+               DAT_0605AEC0[g_SaturnSharedSpriteBank0Resource.allocationIndex +
+                            7]);
         prim->unk6 =
             LookupTblNoToVram(g_SaturnSharedSpriteBank0Resource.flags + 1);
         break;

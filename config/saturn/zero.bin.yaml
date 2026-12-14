@@ -138,14 +138,7 @@ segments:
         file: lib/int
         end: 0x2C363
 
-      # _bup_version
       - start: 0x2C364
-        type: data
-        file: lib/bup
-        end: 0x2C383
-
-      # _BUP_Init to _get_sr
-      - start: 0x2C384
         type: c
         file: lib/bup
         end: 0x2C9C9
@@ -157,20 +150,20 @@ segments:
         end: 0x2C9DB
 
       - start: 0x2C9DC
-        type: .text
-        file: lib/sys
-        end: 0x2CA5B
-
-      - start: 0x2CA5C
         type: c
         file: lib/sys
+        end: 0x2CC23
+
+      - start: 0x2CC24
+        type: .text
+        file: lib/sys_2
         end: 0x2CB73
 
       # rest of SEGA_SYS.A: SH-2 code, not data. ~128 functions with paired
       # pr save/restore and literal pools referencing the sys_tail bss.
       - start: 0x2CB74
         type: c
-        file: lib/sys
+        file: lib/sys_3
         end: 0x34949
 
       - start: 0x3494A

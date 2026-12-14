@@ -498,7 +498,7 @@ void HitDetection(void) {
         if (prim->drawMode != DRAW_HIDE) {
             miscVar2 = prim->x3;
             SetUnk(prim, DAT_0605AEC0[DAT_060645EC[2]->allocationIndex +
-                               g_PrimitiveUvOffsetByType[miscVar2]]);
+                                      g_PrimitiveUvOffsetByType[miscVar2]]);
             prim->unk6 = LookupTblNoToVram(DAT_060645EC[2]->flags);
             miscVar2++;
             if (miscVar2 > 6) {

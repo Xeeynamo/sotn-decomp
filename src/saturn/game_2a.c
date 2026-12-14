@@ -870,8 +870,8 @@ void UpdateCompactStatusHud(void) {
         sVar9 = 0xF;
     }
 
-    prim->unk6 = LookupTblNoToVram(DAT_06086388->flags + 10);
-    prim->unk6 = sVar9 + prim->unk6 & 0x8FFF | 0x4000;
+    prim->unk6 =
+        sVar9 + LookupTblNoToVram(DAT_06086388->flags + 10) & 0x8FFF | 0x4000;
     prim->y3 = prim->y2 = prim->y0 - sVar4;
     prim = prim->next;
     if (g_Status.hearts < 100) {
