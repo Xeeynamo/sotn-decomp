@@ -920,9 +920,6 @@
 | weapon/w_29/f_nonmat/f60D74D8.s | func_060D74D8   |       77 |          7 |       |     |
 | t_fairy2/f_nonmat/f60D3AAC.s    | func_060D3AAC   |       77 |         10 |       |     |
 | stage_15/f_nonmat/f60DE500.s    | func_060DE500   |       78 |          4 |       |     |
-| game/f_nonmat/f6072C04.s        | func_06072C04   |       79 |          2 |       |     |
-| game/f_nonmat/f607360C.s        | func_0607360C   |       79 |          4 |       |     |
-| game/f_nonmat/f6074068.s        | func_06074068   |       79 |          5 |       |     |
 | zero/f_nonmat/f60199F8.s        | func_060199F8   |       79 |          7 |       |     |
 | title/f_nonmat/f60A85B4.s       | func_060A85B4   |       80 |          0 |       |     |
 | t_fairy2/f_nonmat/f60D3968.s    | func_060D3968   |       80 |          4 |       |     |
@@ -956,7 +953,6 @@
 | alucard/f_nonmat/f60ADACC.s     | func_060ADACC   |      102 |          5 |       |     |
 | maria/f_nonmat/f60ACF8C.s       | func_060ACF8C   |      102 |          6 |       |     |
 | title/f_nonmat/f60A8AC4.s       | func_060A8AC4   |      102 |         13 |       |     |
-| game/f_nonmat/f60743B8.s        | func_060743B8   |      102 |         16 |       |     |
 | t_fairy2/f_nonmat/f60D39F8.s    | func_060D39F8   |      103 |         15 |       |     |
 | alucard/f_nonmat/f60C4DA0.s     | func_060C4DA0   |      104 |          6 |       |     |
 | maria/f_nonmat/f60B199C.s       | func_060B199C   |      104 |          6 |       |     |
@@ -1185,7 +1181,6 @@
 | alucard/f_nonmat/f60A580C.s     | func_060A580C   |      174 |         23 |       |     |
 | maria/f_nonmat/f60B7E08.s       | func_060B7E08   |      175 |         13 |       |     |
 | stage_15/f_nonmat/f60EE4B8.s    | func_060EE4B8   |      175 |         17 |       |     |
-| game/f_nonmat/f6074278.s        | func_06074278   |      175 |         20 |       |     |
 | maria/f_nonmat/f60BE854.s       | func_060BE854   |      175 |         20 |       |     |
 | richter/f_nonmat/f60BBF08.s     | func_060BBF08   |      175 |         20 |       |     |
 | sub/f_nonmat/f60D72BC.s         | func_060D72BC   |      175 |         20 |       |     |
@@ -1678,7 +1673,6 @@
 | stage_15/f_nonmat/f60E140C.s    | func_060E140C   |      447 |         22 |       |     |
 | stage_16/f_nonmat/f60DE3D4.s    | func_060DE3D4   |      447 |         22 |       |     |
 | stage_14/f_nonmat/f60E0334.s    | func_060E0334   |      449 |         22 |       |     |
-| game/f_nonmat/f60728B4.s        | func_060728B4   |      449 |         75 |       |     |
 | t_fairy2/f_nonmat/f60D0644.s    | func_060D0644   |      451 |         40 |       |     |
 | weapon/w_01/f_nonmat/f60D67CC.s | func_060D67CC   |      452 |         35 |       |     |
 | stage_15/f_nonmat/f60E95E8.s    | func_060E95E8   |      456 |         33 |       |     |
