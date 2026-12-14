@@ -639,16 +639,16 @@ void func_06004F50(u16 arg0) {
     }
 }
 
-void func_06005208(s32 arg0) {
-    u16 mode = arg0;
+void func_06009F10(void);
 
+void func_06005208(u16 arg0) {
     DAT_0605cd70.unk4 = DAT_0605cd70.unk2;
-    DAT_0605cd70.unk2 = mode;
+    DAT_0605cd70.unk2 = arg0;
     DAT_0605cd70.unk0 = 0;
     DAT_0605cd70.unk8 = 0;
     DAT_0605C110 = 0;
 
-    if (mode == 5) {
+    if (arg0 == 5) {
         Scl_s_reg.dispenbl &= ~0x0001;
         SclProcess = 1;
         DAT_0605D770.unk2 = 5;
@@ -659,7 +659,7 @@ void func_06005208(s32 arg0) {
         DAT_0605C65C = 0;
         ResetLayerColorCalc();
 
-        switch (mode) {
+        switch (arg0) {
         case 1:
             if ((g_CurrentRoom.stageID & 0xDF) == 0xD) {
                 func_06009F10();
@@ -677,7 +677,7 @@ void func_06005208(s32 arg0) {
 
         case 4:
             SetVdp2BackgroundColor();
-            DAT_06057f68 = 0;
+            DAT_06057F68 = 0;
             break;
         }
     }
@@ -904,9 +904,9 @@ s32 func_060055C8(void) {
         }
 
         if (g_CurrentRoom.stageID & 0x20) {
-            ReadFileToAddr("RLOAD.MAP", &DAT_060937F8);
+            ReadFileToAddr("RLOAD.MAP", DAT_060937F8);
         } else {
-            ReadFileToAddr("LOAD.MAP", &DAT_060937F8);
+            ReadFileToAddr("LOAD.MAP", DAT_060937F8);
         }
 
         iVar4 = 0;

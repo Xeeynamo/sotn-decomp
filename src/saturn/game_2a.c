@@ -372,6 +372,11 @@ static void SetXY(Primitive* prim, s32 x, s32 y) {
     prim->y0 = y;
 }
 
+static void SetUnk(Primitive* prim, u16* arg1) {
+    prim->unk8 = arg1[0];
+    prim->unkA = arg1[1];
+}
+
 typedef struct {
     u16 entry[4];
 } SprGourTbl;
@@ -389,21 +394,18 @@ void func_06075838(void) {
     D_80139008 = 0;
     g_PlayerHud.unk28 = 0;
     D_8003C744 = 0;
-    g_PlayerHud.unk0C = 0x190;
-    g_PlayerHud.unk10 = 0x190;
+    g_PlayerHud.unk0C = 400;
+    g_PlayerHud.unk10 = 400;
     g_PlayerHud.unk14 = 0x40;
     g_PlayerHud.unk18 = 0;
-    g_PlayerHud.unk20 = 0x64;
-    g_PlayerHud.unk1C = 0x64;
+    g_PlayerHud.unk1C = g_PlayerHud.unk20 = g_PlayerHud.unk20 =
+        g_PlayerHud.unk0C * 100 / g_PlayerHud.unk10;
     g_PlayerHud.unk24 = 0;
     g_PlayerHud.primIndex1 = AllocPrimitives(0, 9);
     prim = &g_PrimBuf[g_PlayerHud.primIndex1];
     temp2 = g_StatusHudSpriteOffsets;
     while (prim != NULL) {
-        u16* ptr;
-        ptr = DAT_0605AEC0[DAT_06086388->allocationIndex + *temp2++];
-        prim->unk8 = ptr[0];
-        prim->unkA = ptr[1];
+        SetUnk(prim, DAT_0605AEC0[DAT_06086388->allocationIndex + *temp2++]);
         prim->unk6 =
             LookupTblNoToVram(DAT_06086388->flags + *temp2++) & 0x8FFF | 0x4000;
         prim = prim->next;
@@ -493,9 +495,11 @@ void func_06075838(void) {
     temp2 += 2;
     prim->priority = 0x1BF;
     prim->drawMode = DRAW_ABSPOS;
-    for (prim = &g_PrimBuf[g_PlayerHud.primIndex1]; prim != NULL;
-         prim = prim->next) {
+
+    prim = &g_PrimBuf[g_PlayerHud.primIndex1];
+    while (prim != NULL) {
         prim->unk4 &= 0xFFC7;
+        prim = prim->next;
     }
     g_PlayerHud.primIndex2 = AllocPrimitives(2, 20);
     prim = &g_PrimBuf[g_PlayerHud.primIndex2];
@@ -503,16 +507,13 @@ void func_06075838(void) {
         SprGourTbl* temp;
         u32 texOffset;
         u16 idx;
-        u16* ptr2;
         s16* x2p;
         s16* x3p;
         s16* y0p;
         s16* y3p;
 
         texOffset = i * 0xC0;
-        ptr2 = DAT_0605AEC0[6 + DAT_06086388->allocationIndex];
-        prim->unk8 = ptr2[0];
-        prim->unkA = ptr2[1];
+        SetUnk(prim, DAT_0605AEC0[DAT_06086388->allocationIndex + 6]);
         prim->unk8 += (texOffset >> 4) & 0xFFFC;
         prim->unkA = 0xC02;
         prim->unk6 =
@@ -549,7 +550,7 @@ void func_06075D24(void) {
     s32 iVar12;
     Primitive* prim;
     Primitive* altPrim;
-    u16* ptr;
+    s32 temp;
     u8 local_38[10] = {0x0,  0x33, 0x37, 0x34, 0x38,
                        0x35, 0x36, 0x24, 0x3A, 0x39};
     u8 local_2c[10] = {0, 7, 7, 6, 6, 7, 7, 8, 7, 7};
@@ -721,11 +722,9 @@ void func_06075D24(void) {
         }
         prim->unk6 = sVar11;
         prim = prim->next;
-        ptr =
-            DAT_0605AEC0[DAT_06086388->allocationIndex +
-                         g_StatusHudSpriteOffsets[5][0] + g_Status.hearts / 10];
-        prim->unk8 = ptr[0];
-        prim->unkA = ptr[1];
+        temp = DAT_06086388->allocationIndex + g_StatusHudSpriteOffsets[5][0] +
+               g_Status.hearts / 10;
+        SetUnk(prim, DAT_0605AEC0[temp]);
 
         if (g_Player.status & PLAYER_STATUS_UNK200000) {
             if (g_Timer & 2) {
@@ -740,11 +739,10 @@ void func_06075D24(void) {
             LookupTblNoToVram(iVar12 + DAT_06086388->flags) & 0x8FFF | 0x4000;
         altPrim = prim;
         prim = prim->next;
-        ptr =
-            DAT_0605AEC0[DAT_06086388->allocationIndex +
-                         g_StatusHudSpriteOffsets[5][0] + g_Status.hearts % 10];
-        prim->unk8 = ptr[0];
-        prim->unkA = ptr[1];
+
+        temp = DAT_06086388->allocationIndex + g_StatusHudSpriteOffsets[5][0] +
+               g_Status.hearts % 10;
+        SetUnk(prim, DAT_0605AEC0[temp]);
         prim->unk6 = altPrim->unk6;
         prim->drawMode = altPrim->drawMode;
         prim = prim->next;
@@ -752,11 +750,10 @@ void func_06075D24(void) {
             prim->drawMode |= DRAW_HIDE;
         } else {
             s32 sub = g_Status.subWeapon;
-            ptr =
+            SetUnk(
+                prim,
                 DAT_0605AEC0[g_SaturnSharedSpriteBank0Resource.allocationIndex +
-                             local_38[sub]];
-            prim->unk8 = ptr[0];
-            prim->unkA = ptr[1];
+                             local_38[sub]]);
             prim->unk6 =
                 LookupTblNoToVram(DAT_06086388->flags + local_2c[sub]) &
                     0x8FFF |
@@ -769,52 +766,36 @@ void func_06075D24(void) {
             return;
         }
         if (g_PlayerHud.unk24 < 0x6) {
-            ptr = DAT_0605AEC0[DAT_06086388->allocationIndex + 1];
-            prim->unk8 = ptr[0];
-            prim->unkA = ptr[1];
+            SetUnk(prim, DAT_0605AEC0[DAT_06086388->allocationIndex + 1]);
             SetXY(prim, 0x2D, 0x19);
             g_PlayerHud.unk24++;
         } else if (g_PlayerHud.unk24 < 0xC) {
-            ptr = DAT_0605AEC0[DAT_06086388->allocationIndex + 2];
-            prim->unk8 = ptr[0];
-            prim->unkA = ptr[1];
+            SetUnk(prim, DAT_0605AEC0[DAT_06086388->allocationIndex + 2]);
             SetXY(prim, 0x2D, 0x1D);
             g_PlayerHud.unk24++;
         } else if (g_PlayerHud.unk24 < 0x11) {
-            ptr = DAT_0605AEC0[DAT_06086388->allocationIndex + 3];
-            prim->unk8 = ptr[0];
-            prim->unkA = ptr[1];
+            SetUnk(prim, DAT_0605AEC0[DAT_06086388->allocationIndex + 3]);
             SetXY(prim, 0x2D, 0x19);
             g_PlayerHud.unk24++;
         } else if (g_PlayerHud.unk24 < 0x15) {
-            ptr = DAT_0605AEC0[DAT_06086388->allocationIndex + 4];
-            prim->unk8 = ptr[0];
-            prim->unkA = ptr[1];
+            SetUnk(prim, DAT_0605AEC0[DAT_06086388->allocationIndex + 4]);
             SetXY(prim, 0x2D, 0x15);
             g_PlayerHud.unk24++;
         } else if (g_PlayerHud.unk24 == 0x15) {
         } else if (g_PlayerHud.unk24 > 0x32 && g_PlayerHud.unk24 < 0x39) {
-            ptr = DAT_0605AEC0[DAT_06086388->allocationIndex + 3];
-            prim->unk8 = ptr[0];
-            prim->unkA = ptr[1];
+            SetUnk(prim, DAT_0605AEC0[DAT_06086388->allocationIndex + 3]);
             SetXY(prim, 0x2D, 0x19);
             g_PlayerHud.unk24++;
         } else if (g_PlayerHud.unk24 < 0x3D) {
-            ptr = DAT_0605AEC0[DAT_06086388->allocationIndex + 2];
-            prim->unk8 = ptr[0];
-            prim->unkA = ptr[1];
+            SetUnk(prim, DAT_0605AEC0[DAT_06086388->allocationIndex + 2]);
             SetXY(prim, 0x2D, 0x1D);
             g_PlayerHud.unk24++;
         } else if (g_PlayerHud.unk24 < 0x42) {
-            ptr = DAT_0605AEC0[DAT_06086388->allocationIndex + 1];
-            prim->unk8 = ptr[0];
-            prim->unkA = ptr[1];
+            SetUnk(prim, DAT_0605AEC0[DAT_06086388->allocationIndex + 1]);
             SetXY(prim, 0x2D, 0x19);
             g_PlayerHud.unk24++;
         } else if (g_PlayerHud.unk24 < 0x47) {
-            ptr = DAT_0605AEC0[DAT_06086388->allocationIndex];
-            prim->unk8 = ptr[0];
-            prim->unkA = ptr[1];
+            SetUnk(prim, DAT_0605AEC0[DAT_06086388->allocationIndex + 0]);
             SetXY(prim, 0x2D, 0x15);
             g_PlayerHud.unk24++;
         } else if (g_PlayerHud.unk24 == 0x47) {
@@ -851,7 +832,7 @@ void UpdateCompactStatusHud(void) {
     u16 sVar9;
     s32 iVar10;
     Primitive* prim;
-    u16* ptr;
+    s32 temp;
 
     u8 local_30[10] = {0x0,  0x33, 0x37, 0x34, 0x38,
                        0x35, 0x36, 0x24, 0x3A, 0x39};
@@ -889,50 +870,44 @@ void UpdateCompactStatusHud(void) {
         sVar9 = 0xF;
     }
 
-    prim->unk6 = LookupTblNoToVram(DAT_06086388->flags + 10);
-    prim->unk6 = sVar9 + prim->unk6 & 0x8FFF | 0x4000;
+    prim->unk6 =
+        sVar9 + LookupTblNoToVram(DAT_06086388->flags + 10) & 0x8FFF | 0x4000;
     prim->y3 = prim->y2 = prim->y0 - sVar4;
     prim = prim->next;
     if (g_Status.hearts < 100) {
         prim->drawMode |= DRAW_HIDE;
     } else {
         prim->drawMode &= ~DRAW_HIDE;
-        ptr = DAT_0605AEC0[DAT_06086388->allocationIndex +
-                           g_AlternateStatusHudSpriteOffsets[3][0] +
-                           (g_Status.hearts / 100)];
-        prim->unk8 = ptr[0];
-        prim->unkA = ptr[1];
+        temp = DAT_06086388->allocationIndex +
+               g_AlternateStatusHudSpriteOffsets[3][0] + g_Status.hearts / 100;
+        SetUnk(prim, DAT_0605AEC0[temp]);
     }
     prim = prim->next;
     if (g_Status.hearts < 10) {
         prim->drawMode |= DRAW_HIDE;
     } else {
         prim->drawMode &= ~DRAW_HIDE;
-        ptr = DAT_0605AEC0[DAT_06086388->allocationIndex +
-                           g_AlternateStatusHudSpriteOffsets[4][0] +
-                           ((g_Status.hearts / 10) % 10)];
-        prim->unk8 = ptr[0];
-        prim->unkA = ptr[1];
+        temp = DAT_06086388->allocationIndex +
+               g_AlternateStatusHudSpriteOffsets[4][0] +
+               (g_Status.hearts / 10) % 10;
+        SetUnk(prim, DAT_0605AEC0[temp]);
     }
     prim = prim->next;
-    ptr = DAT_0605AEC0[DAT_06086388->allocationIndex +
-                       g_AlternateStatusHudSpriteOffsets[5][0] +
-                       (g_Status.hearts % 10)];
-    prim->unk8 = ptr[0];
-    prim->unkA = ptr[1];
+    temp = DAT_06086388->allocationIndex +
+           g_AlternateStatusHudSpriteOffsets[5][0] + (g_Status.hearts % 10);
+    SetUnk(prim, DAT_0605AEC0[temp]);
     prim = prim->next;
     if (g_Status.subWeapon == 0) {
         prim->drawMode |= DRAW_HIDE;
     } else {
         s32 sub = g_Status.subWeapon;
-        ptr = DAT_0605AEC0[g_SaturnSharedSpriteBank0Resource.allocationIndex +
-                           local_30[sub]];
-        prim->unk8 = ptr[0];
-        prim->unkA = ptr[1];
+        SetUnk(prim,
+               DAT_0605AEC0[g_SaturnSharedSpriteBank0Resource.allocationIndex +
+                            local_30[sub]]);
         prim->unk6 =
             LookupTblNoToVram(DAT_06086388->flags + local_31[sub]) & 0x8FFF |
             0x4000;
-        SetXY(prim, DAT_06085d3c[sub * 2], DAT_06085d3c[sub * 2 + 1]);
+        SetXY(prim, DAT_06085D3C[sub * 2], DAT_06085D3C[sub * 2 + 1]);
         prim->drawMode &= ~DRAW_HIDE;
     }
     prim = prim->next;
@@ -958,52 +933,36 @@ void UpdateCompactStatusHud(void) {
             }
         }
     } else if (g_PlayerHud.unk24 != 0x0 && g_PlayerHud.unk24 < 0x6) {
-        ptr = DAT_0605AEC0[DAT_06086388->allocationIndex + 1];
-        prim->unk8 = ptr[0];
-        prim->unkA = ptr[1];
+        SetUnk(prim, DAT_0605AEC0[DAT_06086388->allocationIndex + 1]);
         SetXY(prim, 0x2D, 0x19);
         g_PlayerHud.unk24++;
     } else if (g_PlayerHud.unk24 < 0xC) {
-        ptr = DAT_0605AEC0[DAT_06086388->allocationIndex + 2];
-        prim->unk8 = ptr[0];
-        prim->unkA = ptr[1];
+        SetUnk(prim, DAT_0605AEC0[DAT_06086388->allocationIndex + 2]);
         SetXY(prim, 0x2D, 0x1D);
         g_PlayerHud.unk24++;
     } else if (g_PlayerHud.unk24 < 0x11) {
-        ptr = DAT_0605AEC0[DAT_06086388->allocationIndex + 3];
-        prim->unk8 = ptr[0];
-        prim->unkA = ptr[1];
+        SetUnk(prim, DAT_0605AEC0[DAT_06086388->allocationIndex + 3]);
         SetXY(prim, 0x2D, 0x19);
         g_PlayerHud.unk24++;
     } else if (g_PlayerHud.unk24 < 0x15) {
-        ptr = DAT_0605AEC0[DAT_06086388->allocationIndex + 4];
-        prim->unk8 = ptr[0];
-        prim->unkA = ptr[1];
+        SetUnk(prim, DAT_0605AEC0[DAT_06086388->allocationIndex + 4]);
         SetXY(prim, 0x2D, 0x15);
         g_PlayerHud.unk24++;
     } else if (g_PlayerHud.unk24 == 0x15) {
     } else if (g_PlayerHud.unk24 > 0x32 && g_PlayerHud.unk24 < 0x39) {
-        ptr = DAT_0605AEC0[DAT_06086388->allocationIndex + 3];
-        prim->unk8 = ptr[0];
-        prim->unkA = ptr[1];
+        SetUnk(prim, DAT_0605AEC0[DAT_06086388->allocationIndex + 3]);
         SetXY(prim, 0x2D, 0x19);
         g_PlayerHud.unk24++;
     } else if (g_PlayerHud.unk24 < 0x3D) {
-        ptr = DAT_0605AEC0[DAT_06086388->allocationIndex + 2];
-        prim->unk8 = ptr[0];
-        prim->unkA = ptr[1];
+        SetUnk(prim, DAT_0605AEC0[DAT_06086388->allocationIndex + 2]);
         SetXY(prim, 0x2D, 0x1D);
         g_PlayerHud.unk24++;
     } else if (g_PlayerHud.unk24 < 0x42) {
-        ptr = DAT_0605AEC0[DAT_06086388->allocationIndex + 1];
-        prim->unk8 = ptr[0];
-        prim->unkA = ptr[1];
+        SetUnk(prim, DAT_0605AEC0[DAT_06086388->allocationIndex + 1]);
         SetXY(prim, 0x2D, 0x19);
         g_PlayerHud.unk24++;
     } else if (g_PlayerHud.unk24 < 0x47) {
-        ptr = DAT_0605AEC0[DAT_06086388->allocationIndex];
-        prim->unk8 = ptr[0];
-        prim->unkA = ptr[1];
+        SetUnk(prim, DAT_0605AEC0[DAT_06086388->allocationIndex + 0]);
         SetXY(prim, 0x2D, 0x15);
         g_PlayerHud.unk24++;
     } else if (g_PlayerHud.unk24 == 0x47) {
@@ -1027,11 +986,6 @@ void SetXW(Primitive* prim, s32 x, s32 w) {
 void SetYH(Primitive* prim, s32 y, s32 h) {
     prim->y0 = prim->y1 = y;
     prim->y2 = prim->y3 = y + h - 1;
-}
-
-static void SetUnk(Primitive* prim, u16* arg1) {
-    prim->unk8 = arg1[0];
-    prim->unkA = arg1[1];
 }
 
 // func_060771D4
@@ -1069,6 +1023,7 @@ void UpdateMpBarPrim(Primitive* prim) {
     prim->unk6 = sVar6 + prim->unk6 & 0x8FFF | 0x4000;
 }
 
+// func_06077354
 // original name: set_heart_num
 void SetHeartsNum(Primitive* prim) {
     u32 digit;
@@ -1163,6 +1118,7 @@ void SetHeartsNum(Primitive* prim) {
     SetXW(prim, g_HudSpriteX[i], g_HudSpriteW[i]);
 }
 
+// func_06077764
 // original name: set_life_num
 void SetLifeNum(Primitive* prim) {
     s32 digit;
@@ -1243,6 +1199,7 @@ void SetLifeNum(Primitive* prim) {
     prim->y0 = g_HudSpriteY[6];
 }
 
+// func_06077B20
 // original name: status_disp_init
 void StatusDispInit(void) {
     Primitive* prim;

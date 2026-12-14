@@ -636,7 +636,7 @@ void DrawRichterHud(void) {
     D_8003C744 = 0;
     g_PlayerHud.unk0C = 400;
     g_PlayerHud.unk10 = 400;
-    g_PlayerHud.unk14 = 48;
+    g_PlayerHud.unk14 = 0x30;
     g_PlayerHud.unk18 = 0;
     g_PlayerHud.unk1C = g_PlayerHud.unk20 =
         g_PlayerHud.unk0C * 100 / g_PlayerHud.unk10;

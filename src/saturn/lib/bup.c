@@ -1,5 +1,4 @@
 #include "sattypes.h"
-#include "inc_asm.h"
 
 #include "bup.h"
 #include "machine.h"

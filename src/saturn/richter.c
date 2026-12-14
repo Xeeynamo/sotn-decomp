@@ -407,7 +407,6 @@ void func_060BC7A8(u32 arg0) {
 }
 INCLUDE_ASM("asm/saturn/richter/f_nonmat", f60BC834, func_060BC834);
 
-extern u32 D_06085534;
 s32 func_060732E4(u16 arg0);
 
 void func_060BCA10(void) {
@@ -421,9 +420,9 @@ void func_060BCA10(void) {
         DAT_0605cd70.unk8++;
     }
 after:
-    if ((DAT_06057f68 == 0) && (g_pads[0].tapped & PAD_CROSS)) {
-        D_06085534 = 6;
-        DAT_06057f68 = 4;
+    if ((DAT_06057F68 == 0) && (g_pads[0].tapped & PAD_CROSS)) {
+        DAT_06085534 = 6;
+        DAT_06057F68 = 4;
     }
     func_060BC834();
 }
@@ -437,14 +436,14 @@ void func_060BCDB8(void) {
         DAT_0605cd70.unk8++;
         /* fall through */
     case 1:
-        if (DAT_06057f68 == 0 && (g_pads[0].tapped & PAD_CROSS)) {
-            D_06085534 = 6;
-            DAT_06057f68 = 4;
+        if (DAT_06057F68 == 0 && (g_pads[0].tapped & PAD_CROSS)) {
+            DAT_06085534 = 6;
+            DAT_06057F68 = 4;
         }
-        if (DAT_06057f68 == 3) {
-            DAT_06057f68 = 0;
+        if (DAT_06057F68 == 3) {
+            DAT_06057F68 = 0;
         }
-        if (DAT_06057f68 == 6) {
+        if (DAT_06057F68 == 6) {
             DAT_0605cd70.unk0 = 6;
             DAT_0605cd70.unk8 = 0;
             Scl_s_reg.dispenbl &= ~0x003F;
