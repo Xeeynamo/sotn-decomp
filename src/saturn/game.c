@@ -1055,7 +1055,7 @@ void func_060728B4(void) {
     case 0:
         if (func_80133950() != 0 && func_06012DD0() == 0) {
             ((s32(*)(s32))PlaySfx)(0xFF000000);
-            ((s32(*)(s32))PlaySfx)(0xF000000B);
+            ((s32(*)(s32))PlaySfx)(SET_UNK_0B);
             DAT_0605cd70.unk0++;
         }
         break;
@@ -1840,7 +1840,32 @@ void SetVdp2DisplayMode(s32 arg0) {
     SCL_DisplayFrame();
 }
 
-INCLUDE_ASM("asm/saturn/game/f_nonmat", f60743B8, func_060743B8);
+s32 func_060743B8(s32 arg0) {
+    switch (arg0) {
+    case 0:
+        if (g_CurrentRoom.unk4 != 0x50 && g_CurrentRoom.unk4 != 0x60) {
+            if (CdSoundCommandQueueEmpty() == 0) {
+                return 1;
+            }
+            if (stopMusicFlag != 0) {
+                if ((g_CurrentRoom.stageID & 0xDF) ||
+                    (g_CurrentRoom.unk4 != 0x19)) {
+                    PlaySfx(SET_XA_PLAYBACK);
+                    stopMusicFlag = 0;
+                }
+            }
+        }
+        return 0;
+
+    case 1:
+        if (g_CurrentRoom.unk4 != 0x50 && g_CurrentRoom.unk4 != 0x60) {
+            if (func_80133950() == 0) {
+                return 1;
+            }
+        }
+        return 0;
+    }
+}
 
 s32 func_06074470(void) {
     SclConfig scfg;

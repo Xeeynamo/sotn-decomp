@@ -1779,7 +1779,7 @@ s32 func_0601476C(s32 arg0) {
         err = GFS_NwExecOne(DAT_06062290[DAT_06062268]);
         DAT_060642E0 = err;
         if (DAT_060642E0 == GFS_ERR_CDRD) {
-            PlaySfx(0xF000000A);
+            PlaySfx(SET_STOP_MUSIC);
             return -1;
         }
         if (DAT_060642E0 != GFS_SVR_COMPLETED) {
@@ -1947,7 +1947,7 @@ s32 func_06014D44(s32 arg0) {
         err = GFS_NwExecOne(DAT_06062280);
         DAT_060642E0 = err;
         if (DAT_060642E0 == GFS_ERR_CDRD) {
-            PlaySfx(0xF000000A);
+            PlaySfx(SET_STOP_MUSIC);
             return -1;
         }
         if (DAT_060642E0 != GFS_SVR_COMPLETED) {
@@ -2014,7 +2014,7 @@ s32 func_06014F3C(s32 arg0) {
         err = GFS_NwExecOne(DAT_06062290[DAT_06062268]);
         DAT_060642E0 = err;
         if (DAT_060642E0 == GFS_ERR_CDRD) {
-            PlaySfx(0xF000000A);
+            PlaySfx(SET_STOP_MUSIC);
             return -1;
         }
         if (DAT_060642E0 != GFS_SVR_COMPLETED) {
@@ -2033,7 +2033,7 @@ s32 func_06014F3C(s32 arg0) {
         err = GFS_NwExecOne(DAT_06062290[DAT_06062268]);
         DAT_060642E0 = err;
         if (DAT_060642E0 == GFS_ERR_CDRD) {
-            PlaySfx(0xF000000A);
+            PlaySfx(SET_STOP_MUSIC);
             return -1;
         }
         if (DAT_060642E0 != GFS_SVR_COMPLETED) {
@@ -2093,7 +2093,7 @@ s32 func_060155CC(s32 arg0) {
         err = GFS_NwExecOne(DAT_06062280);
         DAT_060642E0 = err;
         if (DAT_060642E0 == GFS_ERR_CDRD) {
-            PlaySfx(0xF000000A);
+            PlaySfx(SET_STOP_MUSIC);
             return -1;
         }
         if (DAT_060642E0 != GFS_SVR_COMPLETED) {
@@ -2111,7 +2111,7 @@ s32 func_060155CC(s32 arg0) {
         err = GFS_NwExecOne(DAT_06062280);
         DAT_060642E0 = err;
         if (DAT_060642E0 == GFS_ERR_CDRD) {
-            PlaySfx(0xF000000A);
+            PlaySfx(SET_STOP_MUSIC);
             return -1;
         }
         if (DAT_060642E0 != GFS_SVR_COMPLETED) {
