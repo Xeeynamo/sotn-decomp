@@ -1082,7 +1082,7 @@ void func_060728B4(void) {
         Scl_w_reg.win1_start[1] = 0;
         Scl_w_reg.win1_end[0] = 0;
         Scl_w_reg.win1_end[1] = 0;
-        Scl_w_reg.wincontrl[0] = -0x7C7D;
+        Scl_w_reg.wincontrl[0] = 0x8383;
         SclProcess = 1;
         DAT_0605cd70.unk0++;
         break;
@@ -1790,7 +1790,56 @@ void func_06074068(u8 arg0) {
 }
 
 INCLUDE_ASM("asm/saturn/game/f_nonmat", f60740F8, func_060740F8);
-INCLUDE_ASM("asm/saturn/game/f_nonmat", f6074278, SetVdp2DisplayMode);
+
+void SetVdp2DisplayMode(s32 arg0) {
+    switch (arg0) {
+    case 0:
+        SCL_SetDisplayMode(SCL_NON_INTER, SCL_240LINE, SCL_NORMAL_A);
+        Scl_w_reg.win0_start[0] = 4;
+        Scl_w_reg.win0_start[1] = 0x15;
+        Scl_w_reg.win0_end[0] = 0x280;
+        Scl_w_reg.win0_end[1] = 0xF0;
+        Scl_w_reg.wincontrl[0] = 0x8383;
+        Scl_w_reg.wincontrl[1] = 0x8383;
+        Scl_w_reg.wincontrl[2] = 0x8383;
+        SclProcess = 1;
+        break;
+    case 1:
+        SCL_SetDisplayMode(SCL_DOUBLE_INTER, SCL_240LINE, SCL_HIRESO_A);
+        Scl_w_reg.win0_start[0] = 0;
+        Scl_w_reg.win0_start[1] = 0xC;
+        Scl_w_reg.win0_end[0] = 0x280;
+        Scl_w_reg.win0_end[1] = 0x1E0;
+        Scl_w_reg.wincontrl[0] = 0x8383;
+        Scl_w_reg.wincontrl[1] = 0x8383;
+        Scl_w_reg.wincontrl[2] = 0x0083;
+        SclProcess = 1;
+        Scl_s_reg.dispenbl |= 1;
+        SclProcess = 1;
+        break;
+    case 2:
+        SCL_SetDisplayMode(SCL_NON_INTER, SCL_240LINE, SCL_HIRESO_A);
+        Scl_w_reg.win0_start[0] = 0;
+        Scl_w_reg.win0_start[1] = 0xC;
+        Scl_w_reg.win0_end[0] = 0x280;
+        Scl_w_reg.win0_end[1] = 0xF0;
+        Scl_w_reg.wincontrl[0] = 0x0383;
+        Scl_w_reg.wincontrl[1] = 0x8383;
+        Scl_w_reg.wincontrl[2] = 0x0083;
+        SclProcess = 1;
+        break;
+    }
+    SCL_DisplayFrame();
+    SCL_DisplayFrame();
+    SCL_DisplayFrame();
+    SCL_DisplayFrame();
+    SCL_DisplayFrame();
+    SCL_DisplayFrame();
+    SCL_DisplayFrame();
+    SCL_DisplayFrame();
+    SCL_DisplayFrame();
+}
+
 INCLUDE_ASM("asm/saturn/game/f_nonmat", f60743B8, func_060743B8);
 
 s32 func_06074470(void) {
