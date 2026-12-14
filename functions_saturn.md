@@ -902,7 +902,6 @@
 | zero/f_nonmat/f6012C4C.s        | func_06012C4C   |       57 |          5 |       |     |
 | title/f_nonmat/f60A8A58.s       | func_060A8A58   |       60 |          2 |       |     |
 | alucard/f_nonmat/f60ADD74.s     | func_060ADD74   |       60 |          3 |       |     |
-| game/f_nonmat/f607284C.s        | func_0607284C   |       61 |          7 |       |     |
 | title/f_nonmat/f60AADF4.s       | func_060AADF4   |       63 |          9 |       |     |
 | sub/f_nonmat/f60D7DC4.s         | func_060D7DC4   |       66 |          7 |       |     |
 | alucard/f_nonmat/f60A6688.s     | func_060A6688   |       68 |          3 |       |     |
@@ -1435,7 +1434,6 @@
 | alucard/f_nonmat/f60B5634.s     | func_060B5634   |      250 |         12 |       |     |
 | stage_16/f_nonmat/f60E86BC.s    | func_060E86BC   |      250 |         21 |       |     |
 | weapon/w_45/f_nonmat/f60D61E4.s | func_060D61E4   |      250 |         32 |       |     |
-| game/f_nonmat/f606C594.s        | func_0606C594   |      252 |         15 |       |     |
 | weapon/w_07/f_nonmat/f60D6128.s | func_060D6128   |      252 |         17 |       |     |
 | alucard/f_nonmat/f60ADB80.s     | func_060ADB80   |      255 |         23 |       |     |
 | weapon/w_20/f_nonmat/f60D6B8C.s | func_060D6B8C   |      256 |         14 |       |     |
@@ -1570,7 +1568,6 @@
 | weapon/w_48/f_nonmat/f60D6128.s | func_060D6128   |      340 |         28 |       |     |
 | stage_02/f_nonmat/f60DCA54.s    | func_060DCA54   |      344 |         21 |       |     |
 | weapon/w_32/f_nonmat/f60D6128.s | func_060D6128   |      345 |         25 |       |     |
-| game/f_nonmat/f606C774.s        | func_0606C774   |      346 |         20 |       |     |
 | weapon/w_62/f_nonmat/f60D6128.s | func_060D6128   |      346 |         25 |       |     |
 | weapon/w_51/f_nonmat/f60D62A0.s | func_060D62A0   |      347 |         25 |       |     |
 | alucard/f_nonmat/f60C3214.s     | func_060C3214   |      347 |         34 |       |     |
@@ -1816,7 +1813,6 @@
 | stage_15/f_nonmat/f60EB2B8.s    | func_060EB2B8   |      625 |         42 |       |     |
 | alucard/f_nonmat/f60B3024.s     | func_060B3024   |      626 |         72 |       |     |
 | stage_02/f_nonmat/f60E2420.s    | func_060E2420   |      628 |         78 |       |     |
-| game/f_nonmat/f6071C3C.s        | func_06071C3C   |      632 |         60 |       |     |
 | stage_15/f_nonmat/f60DECE0.s    | func_060DECE0   |      632 |         63 |       |     |
 | weapon/w_12/f_nonmat/f60D665C.s | func_060D665C   |      634 |         51 |       |     |
 | zero/f_nonmat/f600B4C4.s        | func_0600B4C4   |      636 |         50 |       |     |
