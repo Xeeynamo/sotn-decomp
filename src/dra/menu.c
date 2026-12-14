@@ -3095,8 +3095,10 @@ static bool func_800FB1EC(s32 arg0) {
         if (arg0 == 0) {
             return true;
         }
-    } else if (arg0 == 0x1A || arg0 == 0 || arg0 == 0x30 || arg0 == 0x39) {
-        return true;
+    } else {
+        if (arg0 == 0x1A || arg0 == 0 || arg0 == 0x30 || arg0 == 0x39) {
+            return true;
+        }
     }
     return false;
 }

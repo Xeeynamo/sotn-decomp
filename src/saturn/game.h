@@ -71,6 +71,17 @@ typedef enum {
     NUM_BODY_ITEMS = 92,
 } BodyItems;
 
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+} UNK060862B0;
+
+extern UNK060862B0 DAT_060862B0[];
+
 /* Declarations moved here by tools/saturn/move_declarations.py */
 void func_0606F1C8(Entity* entity);
 void func_0606C594(s32 arg0);
@@ -130,7 +141,7 @@ extern s32 g_NewPlayerStatsTotal[];
 extern s32 g_MenuPageScrollActive;
 extern u8 g_NO1WeatherOptions[16];
 void SetVdp2DisplayMode(s32);
-extern s16 DAT_06086220[];
+extern s16 DAT_06086220[10];
 extern s16 DAT_060862A4;
 extern s16 g_ButtonMask[];
 void CheckWeaponCombo(void);
@@ -235,6 +246,8 @@ s32 func_800FD6C4(EquipKind equipTypeFilter);
 
 extern s32 DAT_0605D7F4;
 extern s32 DAT_0605D7FC;
+extern s32 DAT_06085534;
+extern s32 DAT_060860C4;
 extern s32 DAT_06086298;
 void func_06009DB0(void);
 typedef struct {
