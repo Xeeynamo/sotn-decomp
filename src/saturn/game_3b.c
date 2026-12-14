@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include "inc_asm.h"
 #include "sattypes.h"
 #include "game.h"
 
@@ -224,7 +223,7 @@ void HitDetection(void) {
         if (miscVar1) {
             miscVar1--;
             miscVar3 = 1 << (miscVar1 & 7);
-            g_CastleFlags[(miscVar1 >> 3) + 0x190] |= miscVar3;
+            g_CastleFlags[(miscVar1 >> 3) + ENEMY_LIST_190] |= miscVar3;
         }
         if ((g_Status.relics[0xF] & 2) &&
             ((entityHit->flags & FLAG_NOT_AN_ENEMY) == 0)) {
@@ -275,8 +274,7 @@ void HitDetection(void) {
                         DestroyEntity(otherEntity);
                         otherEntity->entityId = 4;
                         otherEntity->pfnUpdate =
-                            (*PfnEntityUpdates)[otherEntity->entityId - 1]
-                                ->func;
+                            PfnEntityUpdates[otherEntity->entityId - 1]->func;
                         otherEntity->posX.i.hi = x;
                         otherEntity->posY.i.hi = y;
                         otherEntity->params = miscVar1;
@@ -577,15 +575,15 @@ void ResetNewGameSettings(void) {
     for (i = 0; i < 0x300; i++) {
         g_CastleFlags[i] = 0;
     }
-    g_CastleFlags[0xB9] = 1;
-    g_CastleFlags[0x9B] = 1;
+    g_CastleFlags[RARE_ELEVATOR_ACTIVATED] = 1;
+    g_CastleFlags[RTOP_SECRET_STAIRS] = 1;
     if (g_PlayableCharacter != 0) {
-        g_CastleFlags[0x35] = 1;
-        g_CastleFlags[0x62] = 1;
-        g_CastleFlags[0x63] = 1;
-        g_CastleFlags[0x85] = 1;
-        g_CastleFlags[0x95] = 1;
-        g_CastleFlags[0x96] = 1;
+        g_CastleFlags[IVE_BEEN_ROBBED] = 1;
+        g_CastleFlags[MET_MARIA_AFTER_HIPPOGRYPH] = 1;
+        g_CastleFlags[MET_MARIA_IN_DAI] = 1;
+        g_CastleFlags[MET_MARIA_IN_NZ0] = 1;
+        g_CastleFlags[SHAFT_ORB_DEFEATED] = 1;
+        g_CastleFlags[INVERTED_CASTLE_UNLOCKED] = 1;
     }
     for (i = 0, ptr = (u8*)&g_MenuNavigation; i < sizeof(MenuNavigation); i++) {
         *ptr++ = 0;

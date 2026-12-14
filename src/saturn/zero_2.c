@@ -205,9 +205,6 @@ INCLUDE_ASM("asm/saturn/zero/f_nonmat", f601960C, func_0601960C);
     x & 1;                                                                     \
     x >>= 1
 
-u16* func_060199F8();
-u16* func_0601992C();
-
 // very similar to func_80106A28
 u16* func_0601972C(u16 ch) {
     u16* srcPtr;

@@ -1069,6 +1069,7 @@ void UpdateMpBarPrim(Primitive* prim) {
     prim->unk6 = sVar6 + prim->unk6 & 0x8FFF | 0x4000;
 }
 
+// func_06077354
 // original name: set_heart_num
 void SetHeartsNum(Primitive* prim) {
     u32 digit;
@@ -1163,6 +1164,7 @@ void SetHeartsNum(Primitive* prim) {
     SetXW(prim, g_HudSpriteX[i], g_HudSpriteW[i]);
 }
 
+// func_06077764
 // original name: set_life_num
 void SetLifeNum(Primitive* prim) {
     s32 digit;
@@ -1243,6 +1245,7 @@ void SetLifeNum(Primitive* prim) {
     prim->y0 = g_HudSpriteY[6];
 }
 
+// func_06077B20
 // original name: status_disp_init
 void StatusDispInit(void) {
     Primitive* prim;
