@@ -1580,7 +1580,8 @@ bool func_800FB1EC(s32 arg0) {
             return true;
         }
     } else {
-        if (arg0 == 0x1A || arg0 == 0 || arg0 == 0x30 || arg0 == 0x3A) { // 3A instead of 39
+        if (arg0 == 0x1A || arg0 == 0 || arg0 == 0x30 ||
+            arg0 == 0x3A) { // 3A instead of 39
             return true;
         }
     }
