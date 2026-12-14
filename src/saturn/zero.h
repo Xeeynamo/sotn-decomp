@@ -157,7 +157,7 @@ void func_0600E0C4(Primitive* prim, s16 x, s16 y);
 /* Declarations moved here by tools/saturn/move_declarations.py */
 extern s32 DAT_0605CD5C;
 void func_0600971C(void);
-void func_06005208(s32);
+void func_06005208(u16);
 extern bool DAT_0605D7F0;
 extern s32 DAT_0605C6E4;
 extern s32 DAT_0605c664;
@@ -167,7 +167,7 @@ extern u32 DAT_0605BEC4;
 extern u16 DAT_0605BEC8;
 extern u16 DAT_0605BECA;
 extern u16 DAT_0605BECC;
-extern u8 DAT_06057f68;
+extern u8 DAT_06057F68;
 extern u8* DAT_060645B8;
 void func_06009510(u16);
 void SetCanRevealMap(void);

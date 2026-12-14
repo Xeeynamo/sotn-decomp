@@ -303,10 +303,14 @@ static u16 LookupTblNoToVram(u16 arg0) {
     }
 }
 
+static void SetUnk(Primitive* prim, u16* arg1) {
+    prim->unk8 = arg1[0];
+    prim->unkA = arg1[1];
+}
+
 void UpdatePrimitives(Entity* self, s32 frameIndex) {
     Primitive* prim;
     s32 x, y;
-    u16* ptr;
     SaturnSpriteImage* image;
     s32 index;
 
@@ -332,6 +336,7 @@ void UpdatePrimitives(Entity* self, s32 frameIndex) {
             (image->storedWidth >> 2) << 8 | (image->storedHeight) << 1;
         prim->unk6 = LookupTblNoToVram(g_BatTextureResource.flags + 3);
         break;
+
     case 2:
         image = &g_BatTextureResource.images[23];
         prim->unk8 = DAT_0605AEC0[g_BatTextureResource.allocationIndex][0] +
@@ -340,11 +345,11 @@ void UpdatePrimitives(Entity* self, s32 frameIndex) {
             (image->storedWidth >> 2) << 8 | (image->storedHeight) << 1;
         prim->unk6 = LookupTblNoToVram(g_BatTextureResource.flags + 3);
         break;
+
     default:
-        ptr =
-            DAT_0605AEC0[g_SaturnSharedSpriteBank0Resource.allocationIndex + 7];
-        prim->unk8 = ptr[0];
-        prim->unkA = ptr[1];
+        SetUnk(prim,
+               DAT_0605AEC0[g_SaturnSharedSpriteBank0Resource.allocationIndex +
+                            7]);
         prim->unk6 =
             LookupTblNoToVram(g_SaturnSharedSpriteBank0Resource.flags + 1);
         break;

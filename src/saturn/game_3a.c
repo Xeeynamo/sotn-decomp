@@ -467,9 +467,9 @@ void func_0606C594(s32 arg0) {
         ptr->height = temp_r9[1];
         DAT_0605D6C0[i].tileFlags = 7;
     }
-    Scl_s_reg.dispenbl |= 6;
+    Scl_s_reg.dispenbl |= 0x0006;
     SclProcess = 1;
-    Scl_s_reg.dispenbl &= ~8;
+    Scl_s_reg.dispenbl &= ~0x0008;
     SclProcess = 1;
     DAT_0605c680.unk24 = 0;
     DAT_0605c680.unk28 = 0;
@@ -1097,6 +1097,7 @@ void UpdateEquipStatBonuses(void) {
     }
 }
 
+// func_0606DAE8
 s32 CalcAttack(s32 equipId, s32 otherEquipId) {
     s32 i;
     s16 equipmentAttackBonus;
@@ -1178,6 +1179,7 @@ s32 CalcAttack(s32 equipId, s32 otherEquipId) {
     return totalAttack;
 }
 
+// func_0606DC8C
 void make_att(void) {
     s32 i;
 
@@ -1188,6 +1190,7 @@ void make_att(void) {
     }
 }
 
+// func_0606DCF0
 void CalcDefense(void) {
     Accessory* acc;
     s32 thisHandItem;
@@ -1270,12 +1273,14 @@ void CalcDefense(void) {
     g_Status.defenseEquip = totalDefense;
 }
 
+// func_0606DF2C
 void make_all(void) {
     UpdateEquipStatBonuses();
     make_att();
     CalcDefense();
 }
 
+// func_0606DFA0
 void CheckWeaponCombo(void) {
     s32 i;
 
@@ -1303,6 +1308,7 @@ void CheckWeaponCombo(void) {
     D_8013AEE4 = 0;
 }
 
+// func_0606E020
 // original name: servant_work_clear
 void ServantWorkClear(void) {
     s32 i;

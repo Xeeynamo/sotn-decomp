@@ -1046,9 +1046,136 @@ s32 func_0607284C(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/saturn/game/f_nonmat", f60728B4, func_060728B4);
+void DrawScreenWaveEffect(void);
+void InitScreenWaveEffect(void);
+void func_06072BCC(void);
 
-// _INIT_GAME_OVER
+void func_060728B4(void) {
+    switch (DAT_0605cd70.unk0) {
+    case 0:
+        if (func_80133950() != 0 && func_06012DD0() == 0) {
+            ((s32(*)(s32))PlaySfx)(0xFF000000);
+            ((s32(*)(s32))PlaySfx)(SET_UNK_0B);
+            DAT_0605cd70.unk0++;
+        }
+        break;
+
+    case 1:
+        DAT_0605cd70.unk0++;
+        break;
+
+    case 2:
+        if (DAT_0605BECC == 0) {
+            func_06005328();
+            currentMusicId = 0;
+            DAT_0605cd70.unk0++;
+        }
+        break;
+
+    case 3:
+        func_06072BCC();
+        DAT_0605cd70.unk0++;
+        break;
+
+    case 4:
+        Scl_w_reg.win1_start[0] = 0;
+        Scl_w_reg.win1_start[1] = 0;
+        Scl_w_reg.win1_end[0] = 0;
+        Scl_w_reg.win1_end[1] = 0;
+        Scl_w_reg.wincontrl[0] = 0x8383;
+        SclProcess = 1;
+        DAT_0605cd70.unk0++;
+        break;
+
+    case 5:
+        if (DAT_0605BECC == 0) {
+            DAT_0605cd70.unk0++;
+            Scl_s_reg.dispenbl &= ~0x003F;
+            SclProcess = 1;
+            DAT_0605cd70.unk8 = 0;
+            if (g_PlayableCharacter != 0) {
+                ((s32(*)(s32))PlaySfx)(0xE000011F);
+                break;
+            }
+            if (g_CurrentRoom.stageID == 0x18) {
+                switch (rand() % 3) {
+                case 0:
+                    ((s32(*)(s32))PlaySfx)(0x3DA);
+                    break;
+                case 1:
+                    ((s32(*)(s32))PlaySfx)(0x3DB);
+                    break;
+                case 2:
+                    ((s32(*)(s32))PlaySfx)(0x3DC);
+                    break;
+                }
+            } else if (g_CurrentRoom.stageID == 0x12) {
+                ((s32(*)(s32))PlaySfx)(0x391);
+            } else if (g_CurrentRoom.stageID == 0x3C) {
+                switch (rand() % 3) {
+                case 0:
+                    ((s32(*)(s32))PlaySfx)(0x52E);
+                    break;
+                case 1:
+                    ((s32(*)(s32))PlaySfx)(0x52F);
+                    break;
+                case 2:
+                    ((s32(*)(s32))PlaySfx)(0x530);
+                    break;
+                }
+            } else {
+                if ((TimeAttackController(27, 0) != 0) && !(rand() % 8)) {
+                    ((s32(*)(s32))PlaySfx)(0x3CE);
+                } else {
+                    ((s32(*)(s32))PlaySfx)(0xE000011F);
+                }
+            }
+        }
+        break;
+
+    case 6:
+        DAT_0605cd70.unk0++;
+        DAT_0605cd70.unk8 = 0;
+        Scl_s_reg.dispenbl |= 0x0001;
+        SclProcess = 1;
+        StartColorOffsetFade(3, 0xF0);
+        InitScreenWaveEffect();
+        break;
+
+    case 7:
+        if (DAT_0605BECC == 0) {
+            DAT_0605cd70.unk0++;
+        }
+        break;
+
+    case 8:
+        if (g_pads[0].tapped & 0xE00) {
+            ((s32(*)(s32))PlaySfx)(0xF0000081);
+            DAT_0605cd70.unk0++;
+        }
+        if (func_06012DD0() == 0) {
+            DAT_0605cd70.unk0++;
+        }
+        break;
+
+    case 9:
+        StartColorOffsetFade(0, 0x78);
+        DAT_0605cd70.unk0++;
+        break;
+
+    case 10:
+        if (DAT_0605BECC == 0) {
+            func_8011A9D8();
+            func_06004F50(0x30);
+        }
+        break;
+    }
+    if (DAT_0605cd70.unk0 > 7 && DAT_0605cd70.unk0 < 11) {
+        DrawScreenWaveEffect();
+    }
+}
+
+// original name: INIT_GAME_OVER
 void func_06072BCC(void) {
     DAT_0605cd70.unk8 = 0;
     DAT_0605c680.unk4 = 0;
@@ -1058,31 +1185,42 @@ void func_06072BCC(void) {
     func_06009DB0();
 }
 
-const u16 DAT_06072C00 = 0xAAAA;
-const u16 DAT_06072C02 = 0xAAAB;
+// original name: GAMEOVER_FADEIN
+s32 func_06072C04(void) {
+    s32 ret;
 
-// _GAMEOVER_FADEIN
-INCLUDE_ASM("asm/saturn/game/f_nonmat", f6072C04, func_06072C04);
-
-extern s32 D_06085534;
+    DAT_0605cd70.unk8++;
+    ret = 0;
+    if ((DAT_0605cd70.unk8 % 6) == 0) {
+        DAT_0605cd70.unk8 = 0;
+        if (DAT_060860C4-- == 0) {
+            ret = 1;
+            DAT_060860C4 = 0x20;
+            Scl_s_reg.dispenbl &= ~0x000E;
+            SclProcess = 1;
+        }
+    }
+    SCL_SET_N0CCRT(DAT_060860C4);
+    return ret;
+}
 
 void UpdateCapePalette(void);
 void make_all(void);
 
 // original name: SUB_DISP
 void SubDisp(void) {
-    switch (DAT_06057f68) {
+    switch (DAT_06057F68) {
     case 1:
         if (DAT_0605cd70.unk0 == 0x14) {
             StartColorOffsetFade(1, 0x28);
         } else {
             StartColorOffsetFade(1, 0xF);
         }
-        DAT_06057f68++;
+        DAT_06057F68++;
         break;
     case 2:
         if (DAT_0605BECC == 0) {
-            DAT_06057f68++;
+            DAT_06057F68++;
         }
         break;
     case 4:
@@ -1091,11 +1229,11 @@ void SubDisp(void) {
         } else {
             StartColorOffsetFade(0, 0xF);
         }
-        DAT_06057f68++;
+        DAT_06057F68++;
         break;
     case 5:
         if (DAT_0605BECC == 0) {
-            DAT_06057f68++;
+            DAT_06057F68++;
         }
         break;
     }
@@ -1104,17 +1242,17 @@ void SubDisp(void) {
         if ((g_pads[0].tapped & PAD_START) && (DAT_06086270 == 0) &&
             (DAT_0605cd70.unk0 < 0x14)) {
             if (CheckIfAllButtonsAreAssigned()) {
-                D_06085534 = 0x70;
-                DAT_06057f68 = 4;
+                DAT_06085534 = 0x70;
+                DAT_06057F68 = 4;
                 DAT_06086270 = 1;
             } else {
                 goto LAB_06072d9e;
             }
         }
-        if ((DAT_06086270 == 1) && (DAT_06057f68 == 6)) {
+        if ((DAT_06086270 == 1) && (DAT_06057F68 == 6)) {
             DAT_06086270 = 2;
             DAT_0605cd70.unk8 = 0;
-            DAT_06057f68 = 0;
+            DAT_06057F68 = 0;
             func_06073280();
             DAT_0605cd70.unk0 = 0x70;
             DAT_0605D7F0 = true;
@@ -1158,51 +1296,51 @@ LAB_06072d9e:
         func_060645A0();
         break;
     case 20:
-        if (DAT_06057f68 == 0) {
+        if (DAT_06057F68 == 0) {
             func_06064594();
-            DAT_06057f68 = 1;
+            DAT_06057F68 = 1;
         } else {
             func_060645B4();
-            if (DAT_06057f68 == 3) {
+            if (DAT_06057F68 == 3) {
                 DAT_0605cd70.unk0++;
-                DAT_06057f68 = 0;
+                DAT_06057F68 = 0;
             }
         }
         break;
     case 21:
         func_060645B4();
         if (DAT_0605cd70.unk0 == 0x16) {
-            D_06085534 = 0x70;
+            DAT_06085534 = 0x70;
             DAT_0605D7F0 = true;
-            DAT_06057f68 = 4;
+            DAT_06057F68 = 4;
             if (g_PlayableCharacter != 0) {
                 DAT_06086258 = 1;
             }
         } else if (DAT_0605cd70.unk0 == 0x17) {
             if (g_PlayableCharacter == 0) {
-                D_06085534 = 6;
-                DAT_06057f68 = 4;
+                DAT_06085534 = 6;
+                DAT_06057F68 = 4;
                 DAT_0605cd70.unk8 = 0;
             } else {
-                D_06085534 = 0x70;
+                DAT_06085534 = 0x70;
                 DAT_0605D7F0 = true;
-                DAT_06057f68 = 4;
+                DAT_06057F68 = 4;
                 DAT_06086258 = 2;
             }
         }
         break;
     case 22:
-        if (DAT_06057f68 == 6) {
-            DAT_06057f68 = 0;
-            DAT_0605cd70.unk0 = D_06085534;
+        if (DAT_06057F68 == 6) {
+            DAT_06057F68 = 0;
+            DAT_0605cd70.unk0 = DAT_06085534;
             func_06073280();
         } else {
             func_060645B4();
         }
         break;
     case 23:
-        if (DAT_06057f68 == 6) {
-            DAT_0605cd70.unk0 = D_06085534;
+        if (DAT_06057F68 == 6) {
+            DAT_0605cd70.unk0 = DAT_06085534;
             DAT_0605cd70.unk8 = 0;
             if (g_PlayableCharacter != 0) {
                 func_06073280();
@@ -1243,7 +1381,7 @@ LAB_06072d9e:
         DAT_0605C6E4 = 0;
         DAT_0605C110 = 0;
         DAT_06086270 = 0;
-        DAT_06057f68 = 0;
+        DAT_06057F68 = 0;
         DAT_0605c664 = 0;
         break;
     }
@@ -1300,7 +1438,6 @@ void func_06073280(void) {
 
 // original name: INIT_SUB_GAMEN
 void func_060732E4(s32 arg0) {
-    s16 sVar3;
     s32 i;
 
     switch (arg0) {
@@ -1330,7 +1467,7 @@ void func_060732E4(s32 arg0) {
         SetVdp2DisplayMode(1);
         break;
     }
-    DAT_06057f68 = 1;
+    DAT_06057F68 = 1;
 }
 
 // original name: PSX_cursor_up_down
@@ -1441,11 +1578,12 @@ bool func_800FB1EC(s32 arg0) {
         if (arg0 == 0) {
             return true;
         }
-    } else if ((arg0 == 0x1A) || (arg0 == 0) || (arg0 == 0x30) ||
-               (arg0 == 0x3A)) { // 3A instead of 39
-        return true;
+    } else {
+        if (arg0 == 0x1A || arg0 == 0 || arg0 == 0x30 ||
+            arg0 == 0x3A) { // 3A instead of 39
+            return true;
+        }
     }
-
     return false;
 }
 
@@ -1462,7 +1600,34 @@ void func_800F7244(void) {
     }
 }
 
-INCLUDE_ASM("asm/saturn/game/f_nonmat", f607360C, func_0607360C);
+void func_0607360C(s32 arg0, s32 arg1, EquipKind kind) {
+    u8* order;
+    u8 swap;
+    s32 offset;
+
+    order = GetEquipOrder(kind);
+    switch (D_801375CC) {
+    case EQUIP_HAND:
+        offset = 0;
+        break;
+    case EQUIP_HEAD:
+        offset = 0;
+        break;
+    case EQUIP_ARMOR:
+        offset = 0;
+        break;
+    case EQUIP_CAPE:
+        offset = 0;
+        break;
+    case EQUIP_ACCESSORY:
+        func_800FD6C4(EQUIP_CAPE);
+        offset = 0;
+        break;
+    }
+    swap = order[D_801375D8[arg0 + offset]];
+    order[D_801375D8[arg0 + offset]] = order[D_801375D8[arg1 + offset]];
+    order[D_801375D8[arg1 + offset]] = swap;
+}
 
 void func_0607369C(s32 arg0, s32 arg1) {
     u8* order;
@@ -1492,25 +1657,22 @@ void func_800FB0FC(void) {
 }
 
 void func_0607371C(void) {
-    if (g_MenuNavigation.cursorEquip > 1) {
+    if (g_MenuNavigation.cursorEquip < 2) {
         func_06074048(1);
     } else {
         func_06074048(1);
     }
 }
+
 void func_06073740(u8 arg0) {
     DAT_06086298 = 0;
     func_06074048(arg0);
     DAT_0605cd70.unk8++;
 }
 
-// _goto_equip
+// original name: goto_equip
 void func_06073770(void) {
-    if (((volatile MenuNavigation*)&g_MenuNavigation)->cursorEquip > 1) {
-        func_06074048(1);
-    } else {
-        func_06074048(1);
-    }
+    func_0607371C();
     DAT_0605cd70.unk0 = 7;
     DAT_0605cd70.unk8 = 1;
 }
@@ -1519,7 +1681,7 @@ INCLUDE_ASM("asm/saturn/game/f_nonmat", f60737A0, func_060737A0);
 
 void func_06073E58(s32 arg0) {
     s32* var_r8;
-    s32 temp_r3;
+    s32 nItems;
     volatile s32 stack_temp;
 
     if (D_801375CC == 0) {
@@ -1528,7 +1690,7 @@ void func_06073E58(s32 arg0) {
         var_r8 = &g_MenuNavigation.cursorEquipType[D_801375D4];
     }
 
-    temp_r3 = func_800FD6C4(D_801375CC);
+    nItems = func_800FD6C4(D_801375CC);
 
     if (arg0 != 0) {
         if (g_pads[0].repeat & PAD_L1) {
@@ -1540,10 +1702,10 @@ void func_06073E58(s32 arg0) {
         }
 
         if (g_pads[0].repeat & PAD_R1) {
-            if (*var_r8 < temp_r3 - 10) {
+            if (*var_r8 < nItems - 10) {
                 *var_r8 += 10;
             } else {
-                *var_r8 = temp_r3 - 1;
+                *var_r8 = nItems - 1;
             }
         }
     }
@@ -1612,10 +1774,97 @@ void func_06074048(u8 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/saturn/game/f_nonmat", f6074068, func_06074068);
+void func_06074068(u8 arg0) {
+    UNK060862B0* ptr;
+    s32 i;
+
+    ptr = &DAT_060862B0[arg0];
+    ptr->unk2 = ptr->unk0;
+    ptr->unk4 = (0x7E - (ptr->unk0 * 14)) * 0x100;
+    ptr->unk8 = ptr->unk4;
+    ptr->unkC = (ptr->unk8 / 0x100) + (ptr->unk0 * 14);
+    for (i = 0; i < 10; i++) {
+        DAT_06086220[i] = (ptr->unk8 / 0x100) + i * 14;
+    }
+}
+
 INCLUDE_ASM("asm/saturn/game/f_nonmat", f60740F8, func_060740F8);
-INCLUDE_ASM("asm/saturn/game/f_nonmat", f6074278, SetVdp2DisplayMode);
-INCLUDE_ASM("asm/saturn/game/f_nonmat", f60743B8, func_060743B8);
+
+void SetVdp2DisplayMode(s32 arg0) {
+    switch (arg0) {
+    case 0:
+        SCL_SetDisplayMode(SCL_NON_INTER, SCL_240LINE, SCL_NORMAL_A);
+        Scl_w_reg.win0_start[0] = 4;
+        Scl_w_reg.win0_start[1] = 21;
+        Scl_w_reg.win0_end[0] = 640;
+        Scl_w_reg.win0_end[1] = 240;
+        Scl_w_reg.wincontrl[0] = 0x8383;
+        Scl_w_reg.wincontrl[1] = 0x8383;
+        Scl_w_reg.wincontrl[2] = 0x8383;
+        SclProcess = 1;
+        break;
+    case 1:
+        SCL_SetDisplayMode(SCL_DOUBLE_INTER, SCL_240LINE, SCL_HIRESO_A);
+        Scl_w_reg.win0_start[0] = 0;
+        Scl_w_reg.win0_start[1] = 12;
+        Scl_w_reg.win0_end[0] = 640;
+        Scl_w_reg.win0_end[1] = 480;
+        Scl_w_reg.wincontrl[0] = 0x8383;
+        Scl_w_reg.wincontrl[1] = 0x8383;
+        Scl_w_reg.wincontrl[2] = 0x0083;
+        SclProcess = 1;
+        Scl_s_reg.dispenbl |= 0x0001;
+        SclProcess = 1;
+        break;
+    case 2:
+        SCL_SetDisplayMode(SCL_NON_INTER, SCL_240LINE, SCL_HIRESO_A);
+        Scl_w_reg.win0_start[0] = 0;
+        Scl_w_reg.win0_start[1] = 12;
+        Scl_w_reg.win0_end[0] = 640;
+        Scl_w_reg.win0_end[1] = 240;
+        Scl_w_reg.wincontrl[0] = 0x0383;
+        Scl_w_reg.wincontrl[1] = 0x8383;
+        Scl_w_reg.wincontrl[2] = 0x0083;
+        SclProcess = 1;
+        break;
+    }
+    SCL_DisplayFrame();
+    SCL_DisplayFrame();
+    SCL_DisplayFrame();
+    SCL_DisplayFrame();
+    SCL_DisplayFrame();
+    SCL_DisplayFrame();
+    SCL_DisplayFrame();
+    SCL_DisplayFrame();
+    SCL_DisplayFrame();
+}
+
+s32 func_060743B8(s32 arg0) {
+    switch (arg0) {
+    case 0:
+        if (g_CurrentRoom.unk4 != 0x50 && g_CurrentRoom.unk4 != 0x60) {
+            if (CdSoundCommandQueueEmpty() == 0) {
+                return 1;
+            }
+            if (stopMusicFlag != 0) {
+                if ((g_CurrentRoom.stageID & 0xDF) ||
+                    (g_CurrentRoom.unk4 != 0x19)) {
+                    PlaySfx(SET_XA_PLAYBACK);
+                    stopMusicFlag = 0;
+                }
+            }
+        }
+        return 0;
+
+    case 1:
+        if (g_CurrentRoom.unk4 != 0x50 && g_CurrentRoom.unk4 != 0x60) {
+            if (func_80133950() == 0) {
+                return 1;
+            }
+        }
+        return 0;
+    }
+}
 
 s32 func_06074470(void) {
     SclConfig scfg;
@@ -1673,7 +1922,7 @@ void func_060744F8(s32 arg0) {
     }
 }
 
-// _SS_MOJI_SET
+// original name: SS_MOJI_SET
 void func_060745A0(Point16u* arg0, u16 arg1, s32 arg2) {
     u16* dst;
     u16* src;

@@ -1147,7 +1147,7 @@ void func_06008AB4(void) {
     if (DAT_0605cd70.unk2 != 4 &&
         (DAT_0605cd70.unk0 != 0x91 || DAT_0605cd70.unk2 != 1) &&
         DAT_0605D770.unk2 != 4) {
-        if (DAT_0605cd70.unk2 != 5 || DAT_0605cd70.unk0 <= 2) {
+        if (DAT_0605cd70.unk2 != 5 || DAT_0605cd70.unk0 < 3) {
             func_0600BD68();
         }
         func_0600DE38();

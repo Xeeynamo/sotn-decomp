@@ -71,7 +71,7 @@ void func_06066B74(Primitive* prim0, Primitive* prim1, Primitive* prim2) {
     prim0->unkA = 0x1840;
     prim0->unk6 =
         LookupTblNoToVram(g_SaturnSharedSpriteBank12Resource.flags + 1);
-    prim0->unk4 = prim0->unk4 & 0xFFC7;
+    prim0->unk4 &= 0xFFC7;
     prim0->unk6 = prim0->unk6 & 0x8FFF | 0x4000;
     prim0->priority = 0x1C0;
     prim0->drawMode = DRAW_HIDE;

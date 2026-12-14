@@ -1968,8 +1968,7 @@ void func_060BF0F4(u32 param_1) {
 
 INCLUDE_ASM("asm/saturn/maria/f_nonmat", f60BF180, func_060BF180);
 
-u32 D_06085534;
-u8 DAT_06057f68;
+u8 DAT_06057F68;
 
 s32 func_060732E4(u16);
 
@@ -1984,9 +1983,9 @@ void func_060BF35C(void) {
         DAT_0605cd70.unk8 += 1;
     }
 after:
-    if ((DAT_06057f68 == 0) && (g_pads[0].tapped & PAD_CROSS)) {
-        D_06085534 = 6;
-        DAT_06057f68 = 4;
+    if ((DAT_06057F68 == 0) && (g_pads[0].tapped & PAD_CROSS)) {
+        DAT_06085534 = 6;
+        DAT_06057F68 = 4;
     }
     func_060BF180();
 }
@@ -2000,14 +1999,14 @@ void func_060BF704(void) {
         DAT_0605cd70.unk8++;
         /* fall through */
     case 1:
-        if (DAT_06057f68 == 0 && (g_pads[0].tapped & PAD_CROSS)) {
-            D_06085534 = 6;
-            DAT_06057f68 = 4;
+        if (DAT_06057F68 == 0 && (g_pads[0].tapped & PAD_CROSS)) {
+            DAT_06085534 = 6;
+            DAT_06057F68 = 4;
         }
-        if (DAT_06057f68 == 3) {
-            DAT_06057f68 = 0;
+        if (DAT_06057F68 == 3) {
+            DAT_06057F68 = 0;
         }
-        if (DAT_06057f68 == 6) {
+        if (DAT_06057F68 == 6) {
             DAT_0605cd70.unk0 = 6;
             DAT_0605cd70.unk8 = 0;
             Scl_s_reg.dispenbl &= ~0x003F;

@@ -791,6 +791,7 @@ void func_800E5498(void) {
 }
 
 void func_psp_091040A0(u_long** gfxBank);
+
 void HandleGameOver(void) {
     Primitive* prim;
     s32 i;

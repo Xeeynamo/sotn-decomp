@@ -599,7 +599,6 @@ _g_SaturnSharedSpriteBank13Resource = 0x06047614;
 _g_EntitySpriteBank14 = 0x06047694;
 _g_Stage02SpriteBank14 = 0x06047694;
 _DAT_06057F60 = 0x06057F60;
-_DAT_06057f68 = 0x06057F68;
 _D_8006BB00 = 0x0605CEB4;
 _D_8013AEE4 = 0x0605CEB8;
 _g_randomNext = 0x0605D748;
