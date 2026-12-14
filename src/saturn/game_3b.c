@@ -31,6 +31,11 @@ static u16 LookupTblNoToVram(u16 arg0) {
     }
 }
 
+static void SetUnk(Primitive* prim, u16* arg1) {
+    prim->unk8 = arg1[0];
+    prim->unkA = arg1[1];
+}
+
 // SAT: func_0606E0D0
 void HitDetection(void) {
     Entity* otherEntity;
@@ -51,7 +56,6 @@ void HitDetection(void) {
     EnemyDef* enemyDef;
     u8 miscVar2;
     u16 miscVar3;
-    u16* ptr;
 
     spHitboxState = &g_WorkBuffer.hit.state[0];
     spHitbox = &g_WorkBuffer.hit.box[0];
@@ -493,10 +497,8 @@ void HitDetection(void) {
     while (prim != NULL) {
         if (prim->drawMode != DRAW_HIDE) {
             miscVar2 = prim->x3;
-            ptr = DAT_0605AEC0[DAT_060645EC[2]->allocationIndex +
-                               g_PrimitiveUvOffsetByType[miscVar2]];
-            prim->unk8 = ptr[0];
-            prim->unkA = ptr[1];
+            SetUnk(prim, DAT_0605AEC0[DAT_060645EC[2]->allocationIndex +
+                               g_PrimitiveUvOffsetByType[miscVar2]]);
             prim->unk6 = LookupTblNoToVram(DAT_060645EC[2]->flags);
             miscVar2++;
             if (miscVar2 > 6) {

@@ -177,7 +177,7 @@ extern u8 g_HudSpriteH[];
 extern u8 g_HudSpriteW[];
 extern u8 g_HudSpriteY[];
 extern u8 g_HudSpriteX[];
-extern u8 DAT_06085d3c[];
+extern u8 DAT_06085D3C[];
 extern SaturnSpriteResource* DAT_06086388;
 void func_0607672C(void);
 void func_06075838(void);

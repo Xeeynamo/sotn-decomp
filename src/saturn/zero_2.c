@@ -22,6 +22,11 @@ static u16 LookupTblNoToVram(u16 arg0) {
     }
 }
 
+static void SetUnk(Primitive* prim, u16* arg1) {
+    prim->unk8 = arg1[0];
+    prim->unkA = arg1[1];
+}
+
 void BottomCornerText(char* str, u8 leftAlign) {
     u8 toPrint[0x40];
     s32 textWidth;
@@ -75,9 +80,7 @@ void func_060190D8(s32 textWidth, u8* arg1, u8 leftAlign) {
     prim->drawMode = 0x11;
     prim = prim->next;
 
-    ptr = DAT_0605AEC0[temp_r12->allocationIndex];
-    prim->unk8 = ptr[0];
-    prim->unkA = ptr[1];
+    SetUnk(prim, DAT_0605AEC0[temp_r12->allocationIndex + 0]);
     prim->unk6 = LookupTblNoToVram(temp_r12->flags) & 0x8FFF | 0x4000;
     prim->unk4 &= 0xFFC7;
     prim->x0 = xPos - 8;
@@ -85,9 +88,7 @@ void func_060190D8(s32 textWidth, u8* arg1, u8 leftAlign) {
     prim->priority = 0x1EF;
     prim = prim->next;
 
-    ptr = DAT_0605AEC0[temp_r12->allocationIndex + 1];
-    prim->unk8 = ptr[0];
-    prim->unkA = ptr[1];
+    SetUnk(prim, DAT_0605AEC0[temp_r12->allocationIndex + 1]);
     prim->unk6 = LookupTblNoToVram(temp_r12->flags) & 0x8FFF | 0x4000;
     prim->unk4 &= 0xFFC7;
     prim->x0 = xPos + textWidth + 0xE;
@@ -97,9 +98,7 @@ void func_060190D8(s32 textWidth, u8* arg1, u8 leftAlign) {
 
     prim->type = 0x1001;
     prim->unk4 = 0x1488;
-    ptr = DAT_0605AEC0[temp_r12->allocationIndex + 2];
-    prim->unk8 = ptr[0];
-    prim->unkA = ptr[1];
+    SetUnk(prim, DAT_0605AEC0[temp_r12->allocationIndex + 2]);
     prim->unk6 = LookupTblNoToVram(temp_r12->flags) & 0x8FFF | 0x4000;
     prim->unk4 &= 0xFFC7;
     prim->x0 = prim->x3 = xPos + 0xE;
