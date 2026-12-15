@@ -1086,7 +1086,7 @@ lib_srcs = [
     'src/saturn/lib/spr/spr_2c.c',
     'src/saturn/lib/spr/spr_slv.c',
     'src/saturn/lib/sys.c',
-    'src/saturn/lib/sys_2.c',
+    
     'src/saturn/lib/sys_3.c',
     'src/saturn/lib/sound_driver.c',
     'src/saturn/zero/workbuf.c',
@@ -1100,6 +1100,7 @@ asm_srcs = [
     'src/saturn/lib/mth/mth_tri.s',
     'src/saturn/lib/spr/spr_2a.s',
     'src/saturn/lib/sys/sys_mac1.s',
+    'src/saturn/lib/sys_2.s',
 ]
 
 # O0 srcs
