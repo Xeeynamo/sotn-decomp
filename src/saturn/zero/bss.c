@@ -746,4 +746,8 @@ Uint8 per_time_out_flg BSS = 0;
 // lib/bup
 void* DAT_06065D50 BSS = NULL;
 void* DAT_06065D54 BSS = NULL;
-u8 D_06065D58_pad[0x2A8] BSS = {0};
+u8 D_06065D58_pad[0x8] BSS = {0};
+
+// lib/sys
+interrupt_t DAT_06065D60[0x20] BSS = {0};
+u8 D_06065DE0_pad[0x220] BSS = {0};
