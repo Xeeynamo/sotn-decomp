@@ -750,7 +750,7 @@ void func_us_801B385C(Entity* self) {
 
 #include "../bo2/e_werewolf_attack_hitbox.h"
 
-INCLUDE_ASM("boss/bo2_psp/nonmatchings/bo2_psp/unk_15900", func_us_801B503C);
+#include "../bo2/e_werewolf_energy_wave.h"
 
 #include "../bo2/e_werewolf_after_image.h"
 
