@@ -241,6 +241,7 @@ extern SaturnStageFileRecord g_StageFileRecords[];
 extern Unk0605cd70 DAT_0605cea0;
 extern SaturnSpriteResource g_EntitySpriteBank14;
 extern SaturnSpriteFrameHeader* g_SaturnSharedSpriteBank1Frames[];
+extern SaturnSpriteFrameHeader* g_SaturnSharedSpriteBank5Frames[];
 extern EntityEntry g_EntityNoopEntry;
 extern SaturnSpriteFrameHeader* g_SaturnSharedOpaquePuffFrames1[15];
 extern SaturnSpriteFrameHeader* g_SaturnSharedOpaquePuffFrames0[14];

@@ -27,7 +27,7 @@ void EntityGreyPuff(Entity* self);
 // D_80181378: explosionVariantSizes
 // func_801A52AC: EntityExplosionVariantsSpawner
 // func_801A53DC: EntityGreyPuffSpawner
-// D_80181388: greyPuff_rot
+// D_80181388: greyPuff_scale
 // D_80181398: greyPuff_yVel
 // D_801813B0: explode_yVel
 // D_801813C8: explode_startFrame

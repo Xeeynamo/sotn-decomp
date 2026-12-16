@@ -1,44 +1,35 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-void SpawnDestructAnim(
+void EntityExplosionVariantsSpawner(
     Entity* self, u8 count, u8 params, s16 x, s16 y, u8 variant, s16 xStep) {
-    s32 i;
-    s16 initialX;
-    s32 currentX;
-    s16 currentY;
-    s16* clut;
-    SaturnSpriteResource* resource;
-    Entity* entity;
+    Entity* newEntity;
     SpriteObject* sprite;
+    s16 newX, newY;
+    s32 i;
 
-    i = 0;
-    initialX = x + self->posX.i.hi;
-    currentY = y + self->posY.i.hi;
-    if (i < count) {
-        resource = &g_SaturnSharedSpriteBank1Resource;
-        currentX = initialX;
-        do {
-            entity = AllocEntity(&g_Entities[0xA0], &g_Entities[0xC0]);
-            if (entity != NULL) {
-                entity->entityId = SPAWN_DESTRUCT_ANIM_ID;
-                entity->pfnUpdate = EntityDestructAnim;
-                entity->params = params;
-                entity->posX.i.hi = currentX;
-                entity->posY.i.hi = currentY;
-                entity->ext.destructAnim.index = variant + i;
-                entity->drawFlags = 3;
-                entity->scaleY = entity->scaleX =
-                    g_ExplosionVariantSizes[variant + i];
-                clut = (s16*)&g_SaturnSharedSpriteBank1Resource.allocationIndex;
-                sprite = CreateSpriteObject(
-                    (u16)*clut, (u16)(s16)resource->flags, resource->images, 5);
-                entity->unk0 = sprite;
-                if (self->unk0 != NULL) {
-                    sprite->zPriority = self->unk0->zPriority + 1;
-                }
+    newX = x + self->posX.i.hi;
+    newY = y + self->posY.i.hi;
+
+    for (i = 0; i < count; i++) {
+        newEntity = AllocEntity(&g_Entities[0xA0], &g_Entities[0xC0]);
+        if (newEntity != NULL) {
+            newEntity->entityId = E_EXPLOSION_VARIANTS;
+            newEntity->pfnUpdate = EntityExplosionVariants;
+            newEntity->params = params;
+            newEntity->posX.i.hi = newX + i * xStep;
+            newEntity->posY.i.hi = newY;
+            newEntity->ext.destructAnim.index = variant + i;
+            newEntity->drawFlags = 3;
+            newEntity->scaleY = newEntity->scaleX =
+                g_ExplosionVariantSizes[variant + i];
+            sprite = CreateSpriteObject(
+                g_SaturnSharedSpriteBank1Resource.allocationIndex,
+                g_SaturnSharedSpriteBank1Resource.flags,
+                g_SaturnSharedSpriteBank1Resource.images, 5);
+            newEntity->unk0 = sprite;
+            if (self->unk0 != NULL) {
+                sprite->zPriority = self->unk0->zPriority + 1;
             }
-            currentX += xStep;
-            i++;
-        } while (i < count);
+        }
     }
 }
-#undef SPAWN_DESTRUCT_ANIM_ID
+#undef E_EXPLOSION_VARIANTS

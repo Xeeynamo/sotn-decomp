@@ -810,7 +810,7 @@ typedef struct Entity {
     /* 0x16 */ s16 hitboxOffY;
     /* 0x18 */ u16 facingLeft;
     /* 0x1A */ u16 palette;
-    /* 0x1C */ u8 unk1C;
+    /* 0x1C */ u8 blendMode;
     /* 0x1D */ u8 drawFlags; // refer to enum EntityDrawFlags
     /* 0x1E */ s16 rotate;   // 0x1000: 360 degrees, enabled with ENTITY_ROTATE
     /* 0x20 */ s16 scaleX;   // 0x100: 1.0, enabled with ENTITY_SCALEX

@@ -111,5 +111,5 @@ _g_RStage15LayoutVertical04 = 0x060EDFB2;
 _SetEntityCollisionTiles = 0x060E11F4;
 _InitSolidProp = 0x060E296C;
 _SaveDeviceProbe = 0x060E375C;
-_SpawnDestructAnim = 0x060E1FAC;
-_EntityDestructAnim = 0x060E1D0C;
+_EntityExplosionVariantsSpawner = 0x060E1FAC;
+_EntityExplosionVariants = 0x060E1D0C;

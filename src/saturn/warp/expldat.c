@@ -8,7 +8,7 @@ EntityEntry g_WarpDamageDisplayEntry = {
     EntityWarpDamageDisplay,
 };
 
-s32 g_WarpExplosionYVelocities[5] = {
+s32 g_ExplosionYVelocities[5] = {
     -0x10000, -0x18000, -0x18000, -0x18000, -0x30000,
 };
 
@@ -36,7 +36,7 @@ u8 g_WarpExplosionAnimBig[] = {
 
 u8 g_WarpExplosionAnimUnused[] = {1, 0x43, 0, 0};
 
-u8* g_WarpExplosionAnimations[5] = {
+u8* g_ExplosionAnimations[5] = {
     g_WarpExplosionAnimSmall,         g_WarpExplosionAnimFireball,
     g_WarpExplosionAnimSmallMultiple, g_WarpExplosionAnimBig,
     g_WarpExplosionAnimUnused,

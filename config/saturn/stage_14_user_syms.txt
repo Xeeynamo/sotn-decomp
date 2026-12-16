@@ -207,5 +207,5 @@ _g_Stage14SpriteBank22Palette = 0x060EB3A8;
 _g_Stage14SpriteBank22Frames = 0x060EB700;
 _g_Stage14SpriteBank22Images = 0x060EB7B4;
 _SetEntityCollisionTiles = 0x060E1708;
-_SpawnDestructAnim = 0x060E24C0;
-_EntityDestructAnim = 0x060E2220;
+_EntityExplosionVariantsSpawner = 0x060E24C0;
+_EntityExplosionVariants = 0x060E2220;

@@ -22,11 +22,11 @@ typedef struct {
 /* Declarations moved here by tools/saturn/move_declarations.py */
 void EntityWarpEnemyBlood(Entity* self);
 void EntityWarpSoulStealOrb(Entity* self);
-void EntityWarpGreyPuff(Entity* self);
-void EntityDestructAnim(Entity* self);
+void EntityGreyPuff(Entity* self);
+void EntityExplosionVariants(Entity* self);
 void EntityUnkId13(Entity* self);
-void EntityWarpIntenseExplosion(Entity* self);
-void EntityWarpExplosion(Entity* self);
+void EntityIntenseExplosion(Entity* self);
+void EntityExplosion(Entity* self);
 void EntityWarpMessageBox(Entity* self);
 void EntityPersistentItemDrop(Entity* self);
 void EntityWarpRelicOrb(Entity* self);

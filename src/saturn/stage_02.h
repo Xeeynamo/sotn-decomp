@@ -119,7 +119,7 @@ void func_060E37C8(Entity* self);
 void func_060E32DC(Entity* self);
 void func_060E2A80(Entity* self);
 void func_060E600C(Entity* self);
-void EntityDestructAnim(Entity* self);
+void EntityExplosionVariants(Entity* self);
 void func_060E5DB4(Entity* self);
 void func_060E5C4C(Entity* self);
 void func_060E5AE4(Entity* self);

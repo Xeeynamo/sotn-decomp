@@ -234,9 +234,9 @@ void RicEntityHitByDark(Entity* entity) {
         entity->animSet = 14;
         entity->palette = 0x819F;
         if (D_80174FFC & 1) {
-            entity->unk1C = 0x70;
+            entity->blendMode = 0x70;
         } else {
-            entity->unk1C = 0x10;
+            entity->blendMode = 0x10;
         }
         D_80174FFC++;
         entity->opacity = 0xFF;
@@ -737,13 +737,13 @@ void func_80161C2C(Entity* self) {
         self->posY.val += self->velocityY;
         self->posX.val += self->velocityX;
         if ((self->pose == 8) && (self->anim != anim_smoke_puff)) {
-            self->unk1C = 0x10;
+            self->blendMode = 0x10;
             if (!(paramsLo & 1) && self->poseTimer == 1) {
                 RicCreateEntFactoryFromEntity(self, FACTORY(BP_EMBERS, 4), 0);
             }
         }
         if (self->pose == 16 && self->anim == anim_smoke_puff) {
-            self->unk1C = 0x10;
+            self->blendMode = 0x10;
         }
         if (self->poseTimer < 0) {
             DestroyEntity(self);

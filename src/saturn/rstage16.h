@@ -102,7 +102,7 @@ SpriteObject* CreateSpriteObject(
     u16 charBase, u16 clutBase, SaturnSpriteImage* images, s32 maxParts);
 /* End moved declarations */
 
-void EntityDestructAnim(Entity* self);
+void EntityExplosionVariants(Entity* self);
 extern s16 g_ExplosionVariantSizes[];
 
 typedef struct {

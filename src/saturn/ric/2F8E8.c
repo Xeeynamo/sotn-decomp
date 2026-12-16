@@ -75,7 +75,7 @@ void RicEntityVibhutiCrashCloud(Entity* entity) {
         entity->animSet = 14;
         entity->palette = 0x819E;
         entity->anim = D_80155EA8;
-        entity->unk1C = 0x30;
+        entity->blendMode = 0x30;
         entity->drawFlags = ENTITY_OPACITY;
         entity->opacity = 0x60;
         entity->hitboxWidth = 10;

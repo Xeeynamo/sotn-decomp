@@ -30,7 +30,7 @@ typedef struct {
     u16 fade;
     u16 fadeOut;
     Primitive* primClip;
-} ET_WarpRoom;
+} ET_WarpRoom2;
 
 typedef struct {
     s32 unk78[3];
@@ -152,7 +152,7 @@ static void HoldPlayer(s32 timer, s32 zPriority) {
 }
 
 void func_060DC040(Entity* self) {
-    ET_WarpRoom* ext = (ET_WarpRoom*)&self->ext;
+    ET_WarpRoom2* ext = (ET_WarpRoom2*)&self->ext;
     Entity* entity;
     s32 primIndex, i, moveX, moveY, room;
     u16 c;
@@ -277,7 +277,7 @@ void func_060DC040(Entity* self) {
 }
 
 void func_060DC4D4(Entity* self) {
-    ET_WarpRoom* ext = (ET_WarpRoom*)&self->ext;
+    ET_WarpRoom2* ext = (ET_WarpRoom2*)&self->ext;
     Primitive* prim = &g_PrimBuf[self->primIndex];
     u16* gour;
     s32 x = self->posX.i.hi;
@@ -573,23 +573,6 @@ void EntityWarpRedDoor(Entity* self) {
         self->unk0->posX = self->posX.val;
         self->unk0->posY = self->posY.val;
     }
-}
-
-s32 func_060DF528(Entity* entity) {
-    Entity* player = &g_Entities[0];
-    s16 distance;
-
-    distance = (s16)(player->posX.i.hi - entity->posX.i.hi);
-    distance = ABS(distance);
-    if (distance > 22) {
-        return 0;
-    }
-    distance = (s16)(player->posY.i.hi - entity->posY.i.hi);
-    distance = ABS(distance);
-    if (distance > 32) {
-        return 0;
-    }
-    return 1;
 }
 
 s32 func_060DF580(Entity* self) {

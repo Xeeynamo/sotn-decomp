@@ -96,7 +96,7 @@ void func_060D6128(Entity* self) {
         self->palette = 0x110 + WEAPON_HAND_PALETTE + anim->palette;
         self->unk56 = 0x64 + WEAPON_HAND_UNK56;
         self->flags = 0x60000;
-        self->unk1C = 0x30;
+        self->blendMode = 0x30;
         func_060D6060(self, 0);
         self->step++;
     }

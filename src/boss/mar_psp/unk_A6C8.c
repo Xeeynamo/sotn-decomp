@@ -44,7 +44,7 @@ void EntityUnkId13(Entity* self) {
     }
 }
 
-static s16 greyPuff_rot[] = {
+static s16 greyPuff_scale[] = {
     0x030, 0x050, 0x080, 0x0B0, 0x0D0, 0x100, 0x100, 0x000,
 };
 
@@ -94,7 +94,7 @@ void EntityGreyPuff(Entity* self) {
         self->animCurFrame = 1;
         self->blendMode = BLEND_TRANSP;
         self->drawFlags = ENTITY_SCALEX | ENTITY_SCALEY;
-        self->scaleX = greyPuff_rot[self->params];
+        self->scaleX = greyPuff_scale[self->params];
         self->scaleY = self->scaleX;
         self->velocityY = greyPuff_yVel[self->params];
         self->step++;

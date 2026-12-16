@@ -127,9 +127,9 @@ void func_060E01D4(Entity* self) {
         break;
     }
 }
-INCLUDE_ASM("asm/saturn/stage_16/f_nonmat", f60E02C0, EntityDestructAnim);
+INCLUDE_ASM("asm/saturn/stage_16/f_nonmat", f60E02C0, EntityExplosionVariants);
 INCLUDE_ASM("asm/saturn/stage_16/f_nonmat", f60E042C, func_060E042C);
-#define SPAWN_DESTRUCT_ANIM_ID 19
+#define E_EXPLOSION_VARIANTS 19
 #include "spawn_destruct_anim.h"
 INCLUDE_ASM("asm/saturn/stage_16/f_nonmat", f60E067C, func_060E067C);
 INCLUDE_ASM("asm/saturn/stage_16/f_nonmat", f60E075C, func_060E075C);

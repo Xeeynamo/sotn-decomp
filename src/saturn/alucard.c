@@ -902,7 +902,7 @@ void func_060AF550(void) {
         }
     }
     entity = &PLAYER;
-    entity->unk1C = 0;
+    entity->blendMode = 0;
     addr2 = (u16*)&entity->unk24;
     addr4 = (u16*)&entity->unk26;
     *addr4 = 0;
