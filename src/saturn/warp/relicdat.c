@@ -2,6 +2,8 @@
 #include "sattypes.h"
 #include "warp.h"
 
+extern char g_WarpObtainedText[];
+
 char* g_WarpRelicOrbTexts[] = {g_WarpObtainedText};
 
 s16 g_WarpRelicOrbTextBg1EndY[8] = {

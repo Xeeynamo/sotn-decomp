@@ -12,6 +12,7 @@ extern s32 DAT_060E2490;
 extern s32 DAT_060E2494;
 extern s32 DAT_060E2498;
 
+void WarpRoomAnimateBg(Entity* self);
 s32 AllocPrimitives(s32 type, s32 count);
 void CreateEntityFromCurrentEntity(u16 entityId, Entity* entity);
 void PlaySfxPositional(s32 sfxId);
@@ -20,7 +21,6 @@ s32 rcos(s32 angle);
 s32 rsin(s32 angle);
 u16 SPR_2LookupTblNoToVram(u16 tableNo);
 void func_060DC4D4(Entity* self);
-void func_060DC7D8(Entity* self);
 
 typedef struct {
     Primitive* primBg;
@@ -130,7 +130,6 @@ _Static_assert(sizeof(ET_WarpEnemyBlood) <= sizeof(Ext), "ext size");
 static u16 Gray15(u32 c);
 
 static void HoldPlayer(s32 timer, s32 zPriority);
-static s32 BgComponent(s32 k);
 
 static u16 FlagsToVram(u16 flags);
 
@@ -274,7 +273,7 @@ void func_060DC040(Entity* self) {
         }
         break;
     }
-    func_060DC7D8(self);
+    WarpRoomAnimateBg(self);
 }
 
 void func_060DC4D4(Entity* self) {
@@ -345,138 +344,6 @@ void func_060DC4D4(Entity* self) {
     prim->y0 = 0x6C;
     prim->priority = 31;
     prim->drawMode = 0;
-}
-
-static s32 BgComponent(s32 k) {
-    s32 v =
-        ((rsin(g_WarpBackgroundAngles[k % 16]) + 0x1000) >> 6) * DAT_060E2490;
-
-    if (v < 0) {
-        v += 0x7FF;
-    }
-    return v >> 11;
-}
-
-void func_060DC7D8(Entity* self) {
-    Primitive* prim;
-    u16* gour;
-    s32 i, b;
-
-    g_WarpBackgroundPhase += 0x10;
-    DAT_060E2494 = (rsin(g_WarpBackgroundPhase) >> 8) + 0xD0;
-    if (DAT_060E2494 < 0) {
-        DAT_060E2494 = 0;
-    } else if (DAT_060E2494 > 0xFF) {
-        DAT_060E2494 = 0xFF;
-    }
-    DAT_060E2490 = (rcos(g_WarpBackgroundPhase) >> 8) + 0xD0;
-    prim = ((ET_WarpRoom*)&self->ext)->primBg;
-    for (i = 0; i < 16; i++, prim = prim->next) {
-        gour = (u16*)SpGourTbl + prim->unk1C * 4;
-        gour[0] = (BgComponent(i + 10) << 10) + (BgComponent(i + 5) << 5) +
-                  BgComponent(i) + 0x8000;
-        gour[1] = (BgComponent(i + 11) << 10) + (BgComponent(i + 6) << 5) +
-                  BgComponent(i + 1) + 0x8000;
-        b = DAT_060E2494 / 8;
-        gour[2] = gour[3] = Gray15(b);
-        g_WarpBackgroundAngles[i] += 0x20;
-    }
-}
-
-void func_060DCAFC(Entity* self) {
-    ET_WarpSmallRock* ext = (ET_WarpSmallRock*)&self->ext;
-    SaturnSpriteResource* res = &g_WarpSpriteBank16;
-    SpriteObject* sprite;
-    s32 dx, dy, r, y;
-    s16 angle;
-
-    switch (self->step) {
-    case 0:
-        TekiInit(self, 5);
-        self->step++;
-        sprite = CreateSpriteObject(
-            res->allocationIndex, res->flags, res->images, 1);
-        self->unk0 = sprite;
-        self->drawFlags = 4;
-        self->rotate = (u8)Random() << 4;
-        self->animCurFrame = (u8)Random() % 5 + 1;
-        sprite->flags |= 0x40;
-        func_0600AFA8(sprite, g_WarpSpriteBank16Frames[self->animCurFrame]);
-        if (g_WarpActive) {
-            self->posY.i.hi = (Random() & 0x1F) + 0x90;
-            self->step = 4;
-            break;
-        }
-    case 1:
-        if (!g_WarpActive) {
-            break;
-        }
-        ext->timer = Random() & 0x3F;
-        self->velocityY = FIX(-4);
-        self->step++;
-        break;
-    case 2:
-        if (ext->timer) {
-            ext->timer--;
-            break;
-        }
-        MoveEntity(self);
-        self->velocityY += FIX(0.25);
-        if (self->velocityY > FIX(-1)) {
-            self->drawFlags = 3;
-            self->scaleX = self->scaleY = 0x100;
-            self->step++;
-        }
-        break;
-    case 3:
-        dx = 0xA0 - self->posX.i.hi;
-        dy = 0xA0 - self->posY.i.hi;
-        angle = ratan2(dy, dx);
-        self->velocityX = rcos(angle) * 32;
-        self->velocityY = rsin(angle) * 32;
-        MoveEntity(self);
-        r = SquareRoot0(dx * dx + dy * dy) * 2;
-        if (r > 0x100) {
-            r = 0x100;
-        }
-        self->scaleX = self->scaleY = r;
-        if (r <= 7) {
-            DestroyEntity(self);
-            return;
-        }
-        break;
-    case 4:
-        self->rotate += 0x20;
-        self->velocityY = rsin(self->rotate) << 2;
-        if (!g_WarpActive) {
-            ext->timer = 16;
-            self->step++;
-        }
-        break;
-    case 5:
-        if (--ext->timer == 0) {
-            PlaySfxPositional(0x644);
-        }
-        MoveEntity(self);
-        self->velocityY += FIX(0.1875);
-        y = self->posY.i.hi + g_Tilemap.scrollY.i.hi + 5;
-        if (y > 0xD0) {
-            self->posY.i.hi = 0xCB - g_Tilemap.scrollY.i.hi;
-            self->step = 1;
-        }
-        break;
-    }
-    sprite = self->unk0;
-    if (sprite != NULL) {
-        sprite->posX = self->posX.val;
-        sprite->posY = self->posY.val;
-        if (self->drawFlags & 3) {
-            sprite->scaleX = sprite->scaleY = self->scaleX / 4;
-        } else {
-            sprite->scaleX = sprite->scaleY = 64;
-        }
-        sprite->rotate = (self->drawFlags & 4) ? self->rotate : 0;
-    }
 }
 
 static u16 FlagsToVram(u16 flags) {
@@ -701,7 +568,7 @@ void EntityWarpRedDoor(Entity* self) {
         }
     }
 
-    func_060DF938(self);
+    SetEntityCollisionTiles(self);
     if (self->unk0 != NULL) {
         self->unk0->posX = self->posX.val;
         self->unk0->posY = self->posY.val;

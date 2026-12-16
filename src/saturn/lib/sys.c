@@ -68,7 +68,7 @@ const interrupt_t g_SysUintMacSaveStubs[0x20] = {
 };
 
 const char* sys_version = "SYS Version 2.50 1997-06-10";
-const Uint32 pad_06030af8 = 0x00000000;
+const Uint32 DAT_06030AF8 = 0x00000000;
 
 extern interrupt_t DAT_06065D60[];
 

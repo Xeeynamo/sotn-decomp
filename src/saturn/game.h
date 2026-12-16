@@ -95,6 +95,7 @@ void LoadSubDisplayFiles(void);
 void func_8011A9D8(void);
 void ModeGame(void);
 void EntityOlroxDrool(Entity* self);
+void InitializeServant(s32 mode);
 extern const char g_StatusMenuUnknown[];
 extern const char g_StatusMenuButtonAssignment[];
 extern const char g_StatusMenuReversibleCloak[];

@@ -685,7 +685,6 @@ void RunMainEngine(void) {
 }
 
 void func_0606D3FC(void);
-void InitServant(s32 mode);
 void StatusDispInit(void);
 void DestroyEntitiesFrom(s32);
 
@@ -779,7 +778,7 @@ void func_06071C3C(void) {
 
     func_800F0CD8(0);
     func_800F0CD8(0);
-    InitServant(0);
+    InitializeServant(0);
     if (g_CastleFlags[NO1_WEATHER] & 0x80) {
         g_CastleFlags[NO1_WEATHER] = g_NO1WeatherOptions[rand() & 0xF] + 0x80;
     }
