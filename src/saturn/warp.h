@@ -26,7 +26,7 @@ void EntityGreyPuff(Entity* self);
 void EntityExplosionVariants(Entity* self);
 void EntityUnkId13(Entity* self);
 void EntityIntenseExplosion(Entity* self);
-void EntityWarpExplosion(Entity* self);
+void EntityExplosion(Entity* self);
 void EntityWarpMessageBox(Entity* self);
 void EntityPersistentItemDrop(Entity* self);
 void EntityWarpRelicOrb(Entity* self);

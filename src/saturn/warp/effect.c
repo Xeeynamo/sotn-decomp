@@ -7,7 +7,7 @@ u16 g_WarpEInitExplosion[5] = {1, 2, 4, 5, 1};
 
 EntityEntry g_WarpExplosionEntry = {
     &g_SaturnSharedSpriteBank1Resource,
-    EntityWarpExplosion,
+    EntityExplosion,
 };
 
 EntityEntry g_WarpIntenseExplosionEntry = {

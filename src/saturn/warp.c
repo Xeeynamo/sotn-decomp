@@ -342,7 +342,61 @@ const u32 DAT_060DF9BC = 0xCCCCCCCD;
 
 INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60DF9C0, EntityWarpDamageDisplay);
 
-INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60E0094, EntityWarpExplosion);
+extern s32 g_ExplosionYVelocities[];
+extern u8* g_ExplosionAnimations[];
+extern u16 g_WarpEInitExplosion[];
+
+void EntityExplosion(Entity* self) {
+    SpriteObject* sprite;
+    SpriteObject* sprite2;
+    s32 params;
+    s32 params2;
+
+    params = self->params;
+    params2 = params & 0xF;
+    if (self->step == 0) {
+        TekiInit(self, 2);
+        sprite = CreateSpriteObject(
+            g_SaturnSharedSpriteBank1Resource.allocationIndex,
+            g_SaturnSharedSpriteBank1Resource.flags,
+            g_SaturnSharedSpriteBank1Resource.images,
+            g_WarpEInitExplosion[params2]);
+        self->unk0 = sprite;
+        self->step++;
+        self->pose = 0;
+        self->poseTimer = 0;
+        self->animSet = 2;
+        self->blendMode = 0x30;
+        if (params & 0xF0) {
+            sprite->clutBase = g_SaturnSharedSpriteBank5Resource.flags | 0x8000;
+            self->blendMode = 0x10;
+        }
+        if (params & 0xFF00) {
+            sprite->zPriority = (params & 0xFF00) >> 8;
+        }
+        if (self->scaleX != 0) {
+            sprite->flags |= 0x40;
+            sprite->scaleX = self->scaleX >> 2;
+        }
+        if (self->scaleY != 0) {
+            sprite->flags |= 0x40;
+            sprite->scaleY = self->scaleY >> 2;
+        }
+        self->params &= 0xF;
+        self->velocityY = g_ExplosionYVelocities[params2];
+    } else {
+        self->posY.val += self->velocityY;
+        if (AnimateEntityWithSpriteData(self, g_ExplosionAnimations[params2],
+                                        g_SaturnSharedSpriteBank1Frames) == 0) {
+            DestroyEntity(self);
+        }
+    }
+    sprite2 = self->unk0;
+    if (sprite2 != NULL) {
+        sprite2->posX = self->posX.val;
+        sprite2->posY = self->posY.val;
+    }
+}
 
 void EntityIntenseExplosion(Entity* self) {
     SpriteObject* sprite;
@@ -405,7 +459,7 @@ void EntityUnkId13(Entity* self) {
             if (newEntity != NULL) {
                 CreateEntityFromEntity(E_EXPLOSION, self, newEntity);
                 newEntity->entityId = E_EXPLOSION;
-                newEntity->pfnUpdate = EntityWarpExplosion;
+                newEntity->pfnUpdate = EntityExplosion;
                 newEntity->params = self->params;
             }
             self->ext.ent13.fiveFrameCounter = 0;
