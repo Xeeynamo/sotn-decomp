@@ -420,7 +420,7 @@ void EntityUnkId13(Entity* self) {
     }
 }
 
-INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60E0450, EntityDestructAnim);
+INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60E0450, EntityExplosionVariants);
 
 extern s32 greyPuff_yVel[];
 extern s16 greyPuff_scale[];
@@ -465,7 +465,7 @@ void EntityGreyPuff(Entity* self) {
     SyncSpriteObjectPos(self);
 }
 
-#define SPAWN_DESTRUCT_ANIM_ID 20
+#define E_EXPLOSION_VARIANTS 20
 
 #include "spawn_destruct_anim.h"
 

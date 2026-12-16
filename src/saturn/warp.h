@@ -23,7 +23,7 @@ typedef struct {
 void EntityWarpEnemyBlood(Entity* self);
 void EntityWarpSoulStealOrb(Entity* self);
 void EntityGreyPuff(Entity* self);
-void EntityDestructAnim(Entity* self);
+void EntityExplosionVariants(Entity* self);
 void EntityUnkId13(Entity* self);
 void EntityIntenseExplosion(Entity* self);
 void EntityWarpExplosion(Entity* self);

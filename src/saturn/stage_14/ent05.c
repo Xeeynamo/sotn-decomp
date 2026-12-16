@@ -9,7 +9,7 @@ EntityEntry g_Stage14EntityEntry05 = {
     &g_SaturnSharedSpriteBank5Resource, func_060E1FCC};
 EntityEntry g_Stage14EntityEntry18 = {NULL, func_060E2134};
 EntityEntry g_Stage14EntityEntry19 = {
-    &g_SaturnSharedSpriteBank1Resource, EntityDestructAnim};
+    &g_SaturnSharedSpriteBank1Resource, EntityExplosionVariants};
 EntityEntry g_Stage14EntityEntry20 = {
     &g_SaturnSharedSpriteBank5Resource, func_060E238C};
 

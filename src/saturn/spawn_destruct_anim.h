@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-void SpawnDestructAnim(
+void EntityExplosionVariantsSpawner(
     Entity* self, u8 count, u8 params, s16 x, s16 y, u8 variant, s16 xStep) {
     Entity* newEntity;
     SpriteObject* sprite;
@@ -12,8 +12,8 @@ void SpawnDestructAnim(
     for (i = 0; i < count; i++) {
         newEntity = AllocEntity(&g_Entities[0xA0], &g_Entities[0xC0]);
         if (newEntity != NULL) {
-            newEntity->entityId = SPAWN_DESTRUCT_ANIM_ID;
-            newEntity->pfnUpdate = EntityDestructAnim;
+            newEntity->entityId = E_EXPLOSION_VARIANTS;
+            newEntity->pfnUpdate = EntityExplosionVariants;
             newEntity->params = params;
             newEntity->posX.i.hi = newX + i * xStep;
             newEntity->posY.i.hi = newY;
@@ -32,4 +32,4 @@ void SpawnDestructAnim(
         }
     }
 }
-#undef SPAWN_DESTRUCT_ANIM_ID
+#undef E_EXPLOSION_VARIANTS

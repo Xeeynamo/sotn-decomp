@@ -42,7 +42,7 @@ void func_060E1790(Entity* self);
 void func_060E1E64(Entity* self);
 void func_060E1FCC(Entity* self);
 void func_060E2134(Entity* self);
-void EntityDestructAnim(Entity* self);
+void EntityExplosionVariants(Entity* self);
 void func_060E238C(Entity* self);
 void func_060E26BC(Entity* self);
 void func_060E29A8(Entity* self);
@@ -163,8 +163,8 @@ extern char g_Stage14GoldText2000[];
 extern char g_Stage14GoldText5000[];
 
 void SetEntityCollisionTiles(Entity* arg0);
-void EntityDestructAnim(Entity* self);
-void SpawnDestructAnim(
+void EntityExplosionVariants(Entity* self);
+void EntityExplosionVariantsSpawner(
     Entity* self, u8 count, u8 params, s16 x, s16 y, u8 variant, s16 xStep);
 extern s16 g_ExplosionVariantSizes[];
 extern u16 g_Stage14AlucardSubweaponIds[];

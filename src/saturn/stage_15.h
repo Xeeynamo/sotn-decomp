@@ -34,7 +34,7 @@ void func_060E0C18(Entity* self);
 void func_060E072C(Entity* self);
 void func_060DFED0(Entity* self);
 void func_060E3464(Entity* self);
-void EntityDestructAnim(Entity* self);
+void EntityExplosionVariants(Entity* self);
 void func_060E320C(Entity* self);
 void func_060E30A4(Entity* self);
 void func_060E2F3C(Entity* self);

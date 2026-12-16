@@ -22,7 +22,7 @@ EntityEntry g_WarpUnkId13Entry = {
 
 EntityEntry g_WarpExplosionVariantsEntry = {
     &g_SaturnSharedSpriteBank1Resource,
-    EntityDestructAnim,
+    EntityExplosionVariants,
 };
 
 EntityEntry g_WarpGreyPuffEntry = {
