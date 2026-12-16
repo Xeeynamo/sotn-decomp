@@ -24,6 +24,7 @@ _EntityUnkId13 = 0x060E0364;
 _EntityDestructAnim = 0x060E0450;
 _EntityGreyPuff = 0x060E05BC;
 _SpawnDestructAnim = 0x060E06F0;
+_EntityGreyPuffSpawner = 0x060E080C;
 _EntityWarpSoulStealOrb = 0x060E08EC;
 _EntityWarpEnemyBlood = 0x060E0BD8;
 _InitSolidProp = 0x060E10B0;

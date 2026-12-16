@@ -469,7 +469,6 @@ void EntityGreyPuff(Entity* self) {
 
 #include "spawn_destruct_anim.h"
 
-// func_060E080C
 void EntityGreyPuffSpawner(
     Entity* self, u8 count, u8 params, s16 x, s16 y, u8 index, s16 xGap) {
     Entity* newEntity;
