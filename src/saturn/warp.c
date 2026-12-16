@@ -469,7 +469,36 @@ void EntityGreyPuff(Entity* self) {
 
 #include "spawn_destruct_anim.h"
 
-INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60E080C, func_060E080C);
+// func_060E080C
+void EntityGreyPuffSpawner(
+    Entity* self, u8 count, u8 params, s16 x, s16 y, u8 index, s16 xGap) {
+    Entity* newEntity;
+    SpriteObject* sprite;
+    s16 newX, newY;
+    s32 i;
+
+    newX = x + self->posX.i.hi;
+    newY = y + self->posY.i.hi;
+
+    for (i = 0; i < count; i++) {
+        newEntity = AllocEntity(&g_Entities[160], &g_Entities[192]);
+        if (newEntity != NULL) {
+            newEntity->entityId = 0x15;
+            newEntity->pfnUpdate = EntityGreyPuff;
+            newEntity->posX.i.hi = newX + i * xGap;
+            newEntity->posY.i.hi = newY;
+            newEntity->params = i;
+            sprite = CreateSpriteObject(
+                g_SaturnSharedSpriteBank5Resource.allocationIndex,
+                g_SaturnSharedSpriteBank5Resource.flags,
+                g_SaturnSharedSpriteBank5Resource.images, 1);
+            newEntity->unk0 = sprite;
+            if (self->unk0 != NULL) {
+                sprite->zPriority = self->unk0->zPriority + 1;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60E08EC, EntityWarpSoulStealOrb);
 
