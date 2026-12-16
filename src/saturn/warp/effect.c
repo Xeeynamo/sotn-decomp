@@ -17,7 +17,7 @@ EntityEntry g_WarpIntenseExplosionEntry = {
 
 EntityEntry g_WarpUnkId13Entry = {
     NULL,
-    EntityWarpUnkId13,
+    EntityUnkId13,
 };
 
 EntityEntry g_WarpExplosionVariantsEntry = {

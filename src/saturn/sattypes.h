@@ -391,7 +391,7 @@ typedef struct {
     s32 : 32;
     s32 fallSpeed;
     s16 gravity;
-    s16 : 16;
+    u16 sparkleTimer;
     s32 : 32;
     s32 : 32;
     s32 castleFlag;
@@ -648,24 +648,9 @@ typedef struct {
 } ET_060EB7EC;
 
 typedef struct {
-    /* 0x78 */ s32 : 32;
-    /* 0x7C */ s32 : 32;
-    /* 0x80 */ s32 swayVelocity;
-    /* 0x84 */ s16 swayStep;
-} ET_060DCE50;
-
-typedef struct {
-    /* 0x78 */ s32 : 32;
-    /* 0x7C */ s32 : 32;
-    /* 0x80 */ s32 : 32;
-    /* 0x84 */ u16 : 16;
-    /* 0x86 */ u16 timer;
-} ET_060DCF5C;
-
-typedef struct {
     /* 0x78 */ u8 pad78[0x38];
-    /* 0xB0 */ s16 savedParams;
-} ET_060DE8B4;
+    /* 0xB0 */ s16 unkB4;
+} ET_PersistentDrop;
 
 typedef struct {
     /* 0x78 */ u8 pad78[8];
@@ -676,14 +661,14 @@ typedef struct {
 } ET_060DEC48;
 
 typedef struct {
-    /* 0x78 */ u8 timer;
+    /* 0x78 */ u8 fiveFrameCounter;
     /* 0x79 */ u8 : 8;
     /* 0x7A */ u16 : 16;
-    /* 0x7C */ struct Entity* target;
+    /* 0x7C */ struct Entity* parent;
     /* 0x80 */ s32 : 32;
     /* 0x84 */ s32 : 32;
-    /* 0x88 */ u16 targetEntityId;
-} ET_060E0364;
+    /* 0x88 */ u16 parentId;
+} ET_Entity13;
 
 typedef struct {
     /* 0x78 */ u8 timer;
@@ -742,6 +727,13 @@ typedef struct {
     /* 0x7A */ s16 size;
 } ET_stopwatchCircle;
 
+typedef struct {
+    /* 0x78 */ Primitive* primBg;
+    /* 0x7C */ s32 : 32;
+    /* 0x80 */ Primitive* primFade;
+    /* 0x84 */ s32 unk88;
+} ET_WarpRoom;
+
 typedef union { // offset=0x78
     ET_Placeholder ILLEGAL;
     ET_AfterImage afterImage; // g_Entities[1], not entityID 1
@@ -782,18 +774,17 @@ typedef union { // offset=0x78
         u16 unkA0;
     } whip;
     ET_060BD150 et_060BD150;
-    ET_060DCE50 et_060DCE50;
-    ET_060DCF5C et_060DCF5C;
     ET_060DDFB0 et_060DDFB0;
     ET_060DE40C et_060DE40C;
-    ET_060DE8B4 et_060DE8B4;
+    ET_PersistentDrop persistentDrop;
     ET_060DEC48 et_060DEC48;
     ET_060E7ED0 et_060E7ED0;
     ET_060E9D38 et_060E9D38;
     ET_060EB7EC et_060EB7EC;
-    ET_060E0364 et_060E0364;
+    ET_Entity13 ent13;
     ET_060E401C et_060E401C;
     ET_060E411C et_060E411C;
+    ET_WarpRoom warpRoom;
 } Ext;
 
 // Flags for entity->drawFlags

@@ -318,51 +318,50 @@ void EntityWarpRoom(Entity* self) {
     }
 }
 
-void EntityWarpSmallRocks(Entity* entity) {
-    s32 x;
-    s32 y;
+void EntityWarpSmallRocks(Entity* self) {
+    s32 x, y;
     s32 rotation;
     s16 angle;
 
-    switch (entity->step) {
+    switch (self->step) {
     case 0:
         InitializeEntity(g_EInitSmallRocks);
-        entity->drawFlags = ENTITY_ROTATE;
-        entity->rotate = Random() * 0x10;
-        entity->animCurFrame = (Random() % 5) + 1;
+        self->drawFlags = ENTITY_ROTATE;
+        self->rotate = Random() * 0x10;
+        self->animCurFrame = (Random() % 5) + 1;
         if (D_80180648) {
-            entity->posY.i.hi = (Random() & 0x1F) + 0x90;
-            entity->step = 4;
+            self->posY.i.hi = (Random() & 0x1F) + 0x90;
+            self->step = 4;
             break;
         }
     case 1:
         if (D_80180648) {
-            entity->ext.warpRoom.unk88 = Random() & 0x3F;
-            entity->velocityY = FIX(-4);
-            entity->step++;
+            self->ext.warpRoom.unk88 = Random() & 0x3F;
+            self->velocityY = FIX(-4);
+            self->step++;
         }
         break;
 
     case 2:
-        if (entity->ext.warpRoom.unk88) {
-            entity->ext.warpRoom.unk88--;
+        if (self->ext.warpRoom.unk88) {
+            self->ext.warpRoom.unk88--;
         } else {
             MoveEntity();
-            entity->velocityY += FIX(0.25);
-            if (entity->velocityY > FIX(-1.0f)) {
-                entity->drawFlags = ENTITY_SCALEX | ENTITY_SCALEY;
-                entity->scaleX = entity->scaleY = 0x100;
-                entity->step++;
+            self->velocityY += FIX(0.25);
+            if (self->velocityY > FIX(-1.0)) {
+                self->drawFlags = ENTITY_SCALEX | ENTITY_SCALEY;
+                self->scaleX = self->scaleY = 0x100;
+                self->step++;
             }
         }
         break;
 
     case 3:
-        x = 0x80 - entity->posX.i.hi;
-        y = 0x80 - entity->posY.i.hi;
+        x = 0x80 - self->posX.i.hi;
+        y = 0x80 - self->posY.i.hi;
         angle = ratan2(y, x);
-        entity->velocityX = rcos(angle) << 5;
-        entity->velocityY = rsin(angle) << 5;
+        self->velocityX = rcos(angle) << 5;
+        self->velocityY = rsin(angle) << 5;
         MoveEntity();
         rotation = x * x + y * y;
         rotation = SquareRoot0(rotation);
@@ -370,31 +369,31 @@ void EntityWarpSmallRocks(Entity* entity) {
         if (rotation > 0x100) {
             rotation = 0x100;
         }
-        entity->scaleX = entity->scaleY = rotation;
+        self->scaleX = self->scaleY = rotation;
         if (rotation < 8) {
-            DestroyEntity(entity);
+            DestroyEntity(self);
         }
         break;
 
     case 4:
-        angle = entity->rotate += ROT(2.8125);
-        entity->velocityY = rsin(angle) * 4;
+        angle = self->rotate += ROT(2.8125);
+        self->velocityY = rsin(angle) * 4;
         if (D_80180648 == 0) {
-            entity->ext.warpRoom.unk88 = 0x10;
-            entity->step++;
+            self->ext.warpRoom.unk88 = 0x10;
+            self->step++;
         }
         break;
 
     case 5:
-        if (--entity->ext.warpRoom.unk88 == 0) {
+        if (--self->ext.warpRoom.unk88 == 0) {
             PlaySfxPositional(SFX_WALL_DEBRIS_B);
         }
         MoveEntity();
-        entity->velocityY += FIX(0.1875);
-        y = entity->posY.i.hi + g_Tilemap.scrollY.i.hi + 5;
+        self->velocityY += FIX(0.1875);
+        y = self->posY.i.hi + g_Tilemap.scrollY.i.hi + 5;
         if (y > 208) {
-            entity->posY.i.hi = 203 - g_Tilemap.scrollY.i.hi;
-            entity->step = 1;
+            self->posY.i.hi = 203 - g_Tilemap.scrollY.i.hi;
+            self->step = 1;
         }
         break;
     }

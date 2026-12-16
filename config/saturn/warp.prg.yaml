@@ -24,12 +24,12 @@ segments:
         file: warp
         end: 0x1D74
       - start: 0x1D74
-        type: .data
-        file: warp/obtain
+        type: .text
+        file: warp
         end: 0x1D80
       - start: 0x1D80
         type: c
-        file: warp/warpmid
+        file: warp
         end: 0x51E0
         function_ranges:
           - [0x1D80, 0x2573]

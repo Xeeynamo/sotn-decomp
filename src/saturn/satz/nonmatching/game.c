@@ -3,20 +3,8 @@
 #include "../../game.h"
 #include "../../zero/overlay.h"
 
-void func_0600C1A0(void);
-s32 func_800F0CD8(u16);
-void InitServant(s32 mode);
-void func_06074BF4(void);
-void PlaySfx(s32 sfxId);
-
-extern s32 DAT_0608550C;
 extern s16 g_AlternateStatusHudSpriteOffsets[];
 extern u16 g_AlternateStatusHudPrimitiveLayout[16];
-s32 func_06012F7C(void);
-
-s32 GetEnemyPlayerCharaAddr(void);
-void func_060097B4(Unk0605CD90* arg0, s32 arg1);
-void SCL_DisplayFrame(void);
 
 extern s32 g_GameDataEnd;
 

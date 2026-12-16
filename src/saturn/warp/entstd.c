@@ -20,7 +20,7 @@ EntityEntry g_WarpRelicOrbEntry = {
 
 EntityEntry g_WarpHeartDropEntry = {
     &g_SaturnSharedSpriteBank0Resource,
-    EntityWarpHeartDrop,
+    EntityPersistentItemDrop,
 };
 
 EntityEntry g_WarpMessageBoxEntry = {

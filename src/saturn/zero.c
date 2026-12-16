@@ -819,7 +819,7 @@ void func_06019FA0(s32);
 void func_06019FE4(s32);
 
 s32 func_060055C8(void) {
-    s32 iVar4;
+    s32 base;
 
     if (DAT_0605D770.unk0 == 0x0) {
         func_06019FA0(0);
@@ -909,12 +909,12 @@ s32 func_060055C8(void) {
             ReadFileToAddr("LOAD.MAP", DAT_060937F8);
         }
 
-        iVar4 = 0;
+        base = 0;
         if (g_CurrentRoom.stageID == 0x1A || g_CurrentRoom.stageID == 0x18 ||
             g_CurrentRoom.stageID == 0x39) {
-            iVar4 = GetEnemyPlayerCharaAddr();
+            base = GetEnemyPlayerCharaAddr();
         }
-        DAT_0605D7DC = DAT_00252000 + iVar4;
+        DAT_0605D7DC = DAT_00252000 + base;
         DAT_0605D770.unk8 = 10;
         break;
 

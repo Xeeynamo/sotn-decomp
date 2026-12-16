@@ -978,8 +978,6 @@ snd_srcs = [
     'src/saturn/title/header.c',
     'src/saturn/title/data.c',
     'src/saturn/warp.c',
-    'src/saturn/warp/obtain.c',
-    'src/saturn/warp/warpmid.c',
     'src/saturn/warp/rockspr.c',
     'src/saturn/warp/roomspr.c',
     'src/saturn/warp/header.c',
@@ -1784,8 +1782,6 @@ multi_objs = {
         'build/saturn/title/data.o',
     ],
     'build/saturn/warp.o' : [
-        'build/saturn/warp/obtain.o',
-        'build/saturn/warp/warpmid.o',
         'build/saturn/warp/rockspr.o',
         'build/saturn/warp/roomspr.o',
         'build/saturn/warp/header.o',

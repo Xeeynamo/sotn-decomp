@@ -155,16 +155,7 @@ static s32 GfsStep(s32 result);
 static s32 GfsStepBegin(s32 kind);
 void func_06006C00(char* path);
 
-static void LoadListStart(s32 index);
-static char* PlayerFile(s32 k);
-static const char* StageMapFile(void);
-
 u16 AllocSpriteCharVram(u16 colorMode, s32 unused, u16* size, void* data);
-
-static void FadeColors(
-    s16 fromR, s16 fromG, s16 fromB, s16 toR, s16 toG, s16 toB);
-
-static void ColorOffsetSet(s16 value);
 
 s16 func_0600AEE4(u16* palettes);
 static void sotn_satz_cmd_offset_vertex(SprSpCmd* cmd, s32 i, s16 dx, s16 dy);
@@ -656,70 +647,6 @@ void func_06006C00(char* path) {
         }
     }
     func_06006E4C(path, (char*)DAT_0605060C);
-}
-
-static void LoadListStart(s32 index) {
-    DAT_0605AE90.unk8 = DAT_06038BCC[index];
-    DAT_0605AE90.unk4 = 0;
-}
-
-static char* PlayerFile(s32 k) {
-    if (DAT_0605CEAC != 0 && g_PlayableCharacter == 1) {
-        return DAT_06038BF4[9 + k];
-    }
-    return DAT_06038BF4[g_PlayableCharacter * 3 + k];
-}
-
-static const char* StageMapFile(void) {
-    u16 stage = g_CurrentRoom.stageID;
-    s32 reverse = stage & 0x20;
-
-    if (D_8003C730 == 0) {
-        g_CurrentRoom.unk8 = 0;
-        if ((stage & 0xDF) == 9) {
-            if ((u32)D_8006C374 > 11) {
-                g_CurrentRoom.unk8 = 1;
-            }
-            return DAT_06048178[(reverse ? 13 : 4) + g_CurrentRoom.unk8];
-        }
-        if ((stage & 0xDF) == 6) {
-            if (D_8006C374 == 6 || D_8006C374 == 0x29) {
-                g_CurrentRoom.unk8 = 1;
-            }
-            return DAT_06048178[(reverse ? 9 : 0) + g_CurrentRoom.unk8];
-        }
-    } else {
-        if ((stage & 0xDF) == 9) {
-            return DAT_06048178[(reverse ? 13 : 4) + g_CurrentRoom.unk8];
-        }
-        if ((stage & 0xDF) == 6) {
-            return DAT_06048178[(reverse ? 9 : 0) + g_CurrentRoom.unk8];
-        }
-        if ((stage & 0xDF) == 3) {
-            return DAT_06048178[(reverse ? 16 : 7) + g_CurrentRoom.unk8];
-        }
-    }
-    if ((u32)(D_8006C374 - 0xA8) <= 1) {
-        g_CurrentRoom.unk8 = 1;
-        return DAT_06048178[3];
-    }
-    return g_StageFileRecords[stage].map;
-}
-
-static void FadeColors(
-    s16 fromR, s16 fromG, s16 fromB, s16 toR, s16 toG, s16 toB) {
-    DAT_06057774[0] = fromR;
-    DAT_06057774[1] = fromG;
-    DAT_06057774[2] = fromB;
-    DAT_06057774[3] = toR;
-    DAT_06057774[4] = toG;
-    DAT_06057774[5] = toB;
-}
-
-static void ColorOffsetSet(s16 value) {
-    DAT_0605778C = value;
-    DAT_0605778A = value;
-    DAT_06057788 = value;
 }
 
 u16 func_0600A77C(u16 frame, u16 mode, SaturnSpriteImage* images) {

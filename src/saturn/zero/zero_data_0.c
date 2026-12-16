@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "sattypes.h"
-#include "inc_asm.h"
-#include "zero.h"
-#include "zero/overlay.h"
 
 u16 DAT_060389CC[] = {
     /* 0x060389CC */ 0x0000,
