@@ -58,7 +58,7 @@ void func_060B9300(Entity* self) {
         self->animSet = 0x8011;
         self->unk56 = 0x66;
         self->palette = 0x81B0;
-        self->unk1C = 0x10;
+        self->blendMode = 0x10;
         self->facingLeft = PLAYER.facingLeft;
         self->zPriority = PLAYER.zPriority;
         self->drawFlags = ENTITY_ROTATE;

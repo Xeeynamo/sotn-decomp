@@ -186,12 +186,10 @@ static void PrizeDropFall(void) {
     Entity* self = g_CurrentEntity;
 
     if (self->velocityY >= 0) {
-        self->ext.equipItemDrop.fallSpeed +=
-            self->ext.equipItemDrop.gravity;
+        self->ext.equipItemDrop.fallSpeed += self->ext.equipItemDrop.gravity;
         self->velocityX = self->ext.equipItemDrop.fallSpeed;
         if (self->velocityX == FIX(1) || self->velocityX == FIX(-1)) {
-            self->ext.equipItemDrop.gravity =
-                -self->ext.equipItemDrop.gravity;
+            self->ext.equipItemDrop.gravity = -self->ext.equipItemDrop.gravity;
         }
     }
     if (self->velocityY < FIX(0.25)) {
@@ -319,19 +317,81 @@ INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60DE9A4, EntityWarpMessageBox);
 
 INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60DEEB8, EntityWarpRedDoor);
 
-INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60DF528, func_060DF528);
+// EntityIsNearPlayer
+s32 func_060DF528(Entity* self) {
+    s16 diff;
+
+    diff = PLAYER.posX.i.hi - self->posX.i.hi;
+    diff = ABS(diff);
+    if (diff > 0x16) {
+        return 0;
+    }
+    diff = PLAYER.posY.i.hi - self->posY.i.hi;
+    diff = ABS(diff);
+    if (diff > 0x20) {
+        return 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60DF580, func_060DF580);
 
 #include "set_entity_collision_tiles.h"
 
-const u16 pad_060DF9BC[] = {0xCCCC, 0xCCCD};
+const u32 DAT_060DF9BC = 0xCCCCCCCD;
 
 INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60DF9C0, EntityWarpDamageDisplay);
 
 INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60E0094, EntityWarpExplosion);
 
-INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60E01FC, EntityWarpIntenseExplosion);
+void EntityIntenseExplosion(Entity* self) {
+    SpriteObject* sprite;
+
+    if (self->step == 0) {
+        TekiInit(self, 2);
+        self->step++;
+        sprite = CreateSpriteObject(
+            g_SaturnSharedSpriteBank5Resource.allocationIndex,
+            g_SaturnSharedSpriteBank1Resource.flags,
+            g_SaturnSharedSpriteBank5Resource.images, 1);
+        self->unk0 = sprite;
+        func_0600B004(sprite, g_SaturnSharedSpriteBank5Frames[1]);
+        self->animCurFrame = 1;
+        self->blendMode = 0x30;
+        if (self->scaleX != 0) {
+            sprite->flags |= 0x40;
+            sprite->scaleX = self->scaleX >> 2;
+        }
+        if (self->scaleY != 0) {
+            sprite->flags |= 0x40;
+            sprite->scaleY = self->scaleY >> 2;
+        }
+        if (self->drawFlags & ENTITY_ROTATE) {
+            sprite->flags |= 0x40;
+            sprite->rotate = self->rotate;
+        }
+        if (self->params & 0xF0) {
+            sprite->clutBase = g_SaturnSharedSpriteBank5Resource.flags | 0x8000;
+            self->blendMode = 0x10;
+        }
+        if ((self->params & 0xFF00) != 0) {
+            sprite->zPriority = (self->params & 0xFF00) >> 8;
+        }
+        sprite->zPriority += 8;
+    } else {
+        self->poseTimer++;
+        self->posY.val -= FIX(0.25);
+        if ((self->poseTimer % 2) == 0) {
+            self->animCurFrame++;
+            func_0600B004(self->unk0,
+                          g_SaturnSharedSpriteBank5Frames[self->animCurFrame]);
+        }
+        if (self->poseTimer > 0x24) {
+            DestroyEntity(self);
+        }
+    }
+    SyncSpriteObjectPos(self);
+}
 
 void EntityUnkId13(Entity* self) {
     switch (self->step) {
@@ -362,7 +422,48 @@ void EntityUnkId13(Entity* self) {
 
 INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60E0450, EntityDestructAnim);
 
-INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60E05BC, EntityWarpGreyPuff);
+extern s32 greyPuff_yVel[];
+extern s16 greyPuff_scale[];
+
+void EntityGreyPuff(Entity* self) {
+    SpriteObject* sprite;
+    s32 params;
+
+    params = self->params & 0xF;
+    if (self->step == 0) {
+        if (self->unk0 != NULL) {
+            sprite = self->unk0;
+        } else {
+            sprite = CreateSpriteObject(
+                g_SaturnSharedSpriteBank5Resource.allocationIndex,
+                g_SaturnSharedSpriteBank5Resource.flags,
+                g_SaturnSharedSpriteBank5Resource.images, 1);
+        }
+        self->unk0 = sprite;
+        sprite->clutBase = g_SaturnSharedSpriteBank5Resource.flags | 0x8000;
+        self->animCurFrame = 1;
+        func_0600AFA8(sprite, g_SaturnSharedSpriteBank5Frames[1]);
+        sprite->flags |= 0x40;
+        sprite->scaleX = sprite->scaleY = greyPuff_scale[params];
+        self->flags = 0x0C002000;
+        self->blendMode = 0x10;
+        self->drawFlags = ENTITY_SCALEX | ENTITY_SCALEY;
+        self->velocityY = greyPuff_yVel[params];
+        self->step++;
+    } else {
+        self->posY.val -= self->velocityY;
+        self->poseTimer++;
+        if ((self->poseTimer % 2) == 0) {
+            self->animCurFrame++;
+            func_0600B004(self->unk0,
+                          g_SaturnSharedSpriteBank5Frames[self->animCurFrame]);
+        }
+        if (self->poseTimer > 0x24) {
+            DestroyEntity(self);
+        }
+    }
+    SyncSpriteObjectPos(self);
+}
 
 #define SPAWN_DESTRUCT_ANIM_ID 20
 

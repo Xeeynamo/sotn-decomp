@@ -12,7 +12,7 @@ EntityEntry g_WarpExplosionEntry = {
 
 EntityEntry g_WarpIntenseExplosionEntry = {
     &g_SaturnSharedSpriteBank5Resource,
-    EntityWarpIntenseExplosion,
+    EntityIntenseExplosion,
 };
 
 EntityEntry g_WarpUnkId13Entry = {
@@ -27,7 +27,7 @@ EntityEntry g_WarpExplosionVariantsEntry = {
 
 EntityEntry g_WarpGreyPuffEntry = {
     &g_SaturnSharedSpriteBank5Resource,
-    EntityWarpGreyPuff,
+    EntityGreyPuff,
 };
 
 s32 g_WarpExplosionVariantYVelocities[6] = {
@@ -38,11 +38,11 @@ u8 g_WarpExplosionVariantStartFrames[4] = {1, 9, 21, 43};
 
 u16 g_WarpExplosionVariantLifetimes[4] = {16, 24, 42, 47};
 
-s32 g_WarpGreyPuffYVelocities[6] = {
+s32 greyPuff_yVel[6] = {
     0x400, 0x2400, 0x3C00, 0x6000, 0x7800, 0xC000,
 };
 
-s16 g_WarpGreyPuffRotations[7] = {
+s16 greyPuff_scale[7] = {
     0x0C, 0x14, 0x20, 0x2C, 0x34, 0x40, 0x40,
 };
 

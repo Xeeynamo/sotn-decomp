@@ -44,7 +44,7 @@ void EntityUnkId13(Entity* self) {
     }
 }
 
-static s16 greyPuff_rot[] = {
+static s16 greyPuff_scale[] = {
     0x030, 0x050, 0x080, 0x0B0, 0x0D0, 0x100, 0x100, 0x000,
 };
 

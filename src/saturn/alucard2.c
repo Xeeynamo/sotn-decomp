@@ -168,8 +168,8 @@ s32 func_060B79B8(s16 arg0) {
     result = func_0607003C(sp, 2, arg0 / 2, 1);
     func_060B9610Internal(sp[2], 0);
     if (result == 4) {
-        s16 step = g_Entities->step;
-        s16 step_s = g_Entities->step_s;
+        s16 step = PLAYER.step;
+        s16 step_s = PLAYER.step_s;
 
         sp[0] = 0;
         sp[1] = 0;
@@ -186,14 +186,14 @@ void func_060B7A6C(void) {
     u8* playerFlags;
 
     g_Player.anim = g_Player.pose = g_Player.poseTimer = 0;
-    g_Entities->pose = g_Entities->poseTimer = 0;
-    g_Entities->animSet = 1;
-    g_Entities->entityId = 0;
-    g_Entities->unk1C = 0;
+    PLAYER.pose = PLAYER.poseTimer = 0;
+    PLAYER.animSet = 1;
+    PLAYER.entityId = 0;
+    PLAYER.blendMode = 0;
     g_Player.unk44 = 0;
     g_Player.unk46 = 0;
-    g_Entities->drawFlags &= 0xF3;
-    g_Entities->rotate = 0;
+    PLAYER.drawFlags &= 0xF3;
+    PLAYER.rotate = 0;
     playerFlags = &g_Player.unk39D;
     *playerFlags &= 0xFC;
     if (g_Entities[0x10].entityId == 0x22) {

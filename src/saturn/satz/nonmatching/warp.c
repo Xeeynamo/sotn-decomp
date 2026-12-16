@@ -575,23 +575,6 @@ void EntityWarpRedDoor(Entity* self) {
     }
 }
 
-s32 func_060DF528(Entity* entity) {
-    Entity* player = &g_Entities[0];
-    s16 distance;
-
-    distance = (s16)(player->posX.i.hi - entity->posX.i.hi);
-    distance = ABS(distance);
-    if (distance > 22) {
-        return 0;
-    }
-    distance = (s16)(player->posY.i.hi - entity->posY.i.hi);
-    distance = ABS(distance);
-    if (distance > 32) {
-        return 0;
-    }
-    return 1;
-}
-
 s32 func_060DF580(Entity* self) {
     ET_WarpDoor* ext = DOOR(self);
     SpriteObject* sprite;

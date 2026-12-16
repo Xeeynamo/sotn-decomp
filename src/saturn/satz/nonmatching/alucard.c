@@ -4676,7 +4676,7 @@ void func_060BB968(Entity* self) {
         self->anim = g_AlucardSubweaponAnim0;
         self->flags = 0x08110000;
         self->palette = 0x8195;
-        self->unk1C = 0x10;
+        self->blendMode = 0x10;
         self->drawFlags = 3;
         x = g_AlucardEffectPositionOffsets[lo];
         if (hi == 0) {
@@ -5403,7 +5403,7 @@ void func_060BE620(Entity* self) {
         self->unk56 = 0x79;
         self->animSet = 0xE;
         self->palette = 0x819F;
-        self->unk1C = (DAT_060CE5B0 & 1) ? 0x70 : 0x10;
+        self->blendMode = (DAT_060CE5B0 & 1) ? 0x70 : 0x10;
         DAT_060CE5B0++;
         self->opacity = 0xFF;
         self->drawFlags = 0x33;

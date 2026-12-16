@@ -15,14 +15,12 @@ static u8 g_eRedDoorUV[][8] = {
     {0xA8, 0x88, 0xA8, 0x88, 0x21, 0x21, 0x5F, 0x5F},
 };
 
-static int EntityIsNearPlayer(Entity* self) {
-    s16 distanceX;
-    s16 diffX;
-    s16 distanceY;
-    s16 diffY;
+static s32 EntityIsNearPlayer(Entity* self) {
+    s16 dx, dy;
+    s16 distanceX, distanceY;
 
-    diffX = PLAYER.posX.i.hi - self->posX.i.hi;
-    distanceX = abs(diffX);
+    dx = PLAYER.posX.i.hi - self->posX.i.hi;
+    distanceX = abs(dx);
 #if VERSION < VER_BETA_MAD
     if (distanceX > 24) {
 #else
@@ -31,8 +29,8 @@ static int EntityIsNearPlayer(Entity* self) {
         return 0;
     }
 
-    diffY = PLAYER.posY.i.hi - self->posY.i.hi;
-    distanceY = abs(diffY);
+    dy = PLAYER.posY.i.hi - self->posY.i.hi;
+    distanceY = abs(dy);
     if (distanceY > 32) {
         return 0;
     }
