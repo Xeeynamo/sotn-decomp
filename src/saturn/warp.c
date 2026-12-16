@@ -182,11 +182,27 @@ const char g_WarpGoldText50[] = _S("$50");
 const char g_WarpGoldText25[] = _S("$25");
 const char g_WarpGoldText1[] = _S("$1");
 
+static void PrizeDropFall(void) {
+    Entity* self = g_CurrentEntity;
+
+    if (self->velocityY >= 0) {
+        self->ext.equipItemDrop.fallSpeed +=
+            self->ext.equipItemDrop.gravity;
+        self->velocityX = self->ext.equipItemDrop.fallSpeed;
+        if (self->velocityX == FIX(1) || self->velocityX == FIX(-1)) {
+            self->ext.equipItemDrop.gravity =
+                -self->ext.equipItemDrop.gravity;
+        }
+    }
+    if (self->velocityY < FIX(0.25)) {
+        self->velocityY += FIX(0.125);
+    }
+}
+
 // PrizeDropFall2
 void func_060DCE50(u16 arg0) {
     Collider collider;
     Entity* self;
-    Entity* entity;
 
     self = g_CurrentEntity;
     if (self->velocityY < 0) {
@@ -215,19 +231,7 @@ void func_060DCE50(u16 arg0) {
         self->posY.i.lo = 0;
     } else if (!(collider.effects & 5)) {
         MoveEntity(self);
-        entity = g_CurrentEntity;
-        if (entity->velocityY >= 0) {
-            entity->ext.equipItemDrop.fallSpeed +=
-                entity->ext.equipItemDrop.gravity;
-            entity->velocityX = entity->ext.equipItemDrop.fallSpeed;
-            if (entity->velocityX == FIX(1) || entity->velocityX == FIX(-1)) {
-                entity->ext.equipItemDrop.gravity =
-                    -entity->ext.equipItemDrop.gravity;
-            }
-        }
-        if (entity->velocityY < FIX(0.25)) {
-            entity->velocityY += FIX(0.125);
-        }
+        PrizeDropFall();
     }
 }
 
