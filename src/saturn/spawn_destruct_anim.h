@@ -22,7 +22,9 @@ void SpawnDestructAnim(
             newEntity->scaleY = newEntity->scaleX =
                 g_ExplosionVariantSizes[variant + i];
             sprite = CreateSpriteObject(
-                g_SaturnSharedSpriteBank1Resource.allocationIndex, g_SaturnSharedSpriteBank1Resource.flags, g_SaturnSharedSpriteBank1Resource.images, 5);
+                g_SaturnSharedSpriteBank1Resource.allocationIndex,
+                g_SaturnSharedSpriteBank1Resource.flags,
+                g_SaturnSharedSpriteBank1Resource.images, 5);
             newEntity->unk0 = sprite;
             if (self->unk0 != NULL) {
                 sprite->zPriority = self->unk0->zPriority + 1;
