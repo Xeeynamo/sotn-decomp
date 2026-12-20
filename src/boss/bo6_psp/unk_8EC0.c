@@ -94,7 +94,7 @@ void EntityGreyPuff(Entity* self) {
         self->animCurFrame = 1;
         self->blendMode = BLEND_TRANSP;
         self->drawFlags = ENTITY_SCALEX | ENTITY_SCALEY;
-        self->scaleX = greyPuff_rot[self->params];
+        self->scaleX = greyPuff_scale[self->params];
         self->scaleY = self->scaleX;
         self->velocityY = greyPuff_yVel[self->params];
         self->step++;

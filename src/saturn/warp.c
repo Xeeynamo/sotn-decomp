@@ -14,7 +14,7 @@ typedef struct {
 } SprGourTbl;
 
 extern SprGourTbl* SpGourTbl;
-extern s32 DAT_060E128C[];
+extern SaturnSpriteFrameHeader* DAT_060E128C[];
 extern SaturnSpriteResource DAT_060E12A8;
 extern s32 DAT_060E1F9C;
 extern s32 DAT_060E1FA0;

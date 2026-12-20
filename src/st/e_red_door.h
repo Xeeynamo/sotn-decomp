@@ -16,8 +16,10 @@ static u8 g_eRedDoorUV[][8] = {
 };
 
 static s32 EntityIsNearPlayer(Entity* self) {
-    s16 dx, dy;
-    s16 distanceX, distanceY;
+    s16 distanceX;
+    s16 dx;
+    s16 distanceY;
+    s16 dy;
 
     dx = PLAYER.posX.i.hi - self->posX.i.hi;
     distanceX = abs(dx);
