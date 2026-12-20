@@ -1204,9 +1204,7 @@ typedef struct {
     /* 0x3BC */ u32 padSim;
     /* 0x3C0 */ u32 D_80072EF8;
     /* 0x3C4 */ s32 demo_timer;
-    /* 0x3C8 */ s16 timers[16]; // the array is bigger than PSX
-    u16 unk3E8;
-    char pad3EA[2];
+    /* 0x3C8 */ s16 timers[18]; // the array is bigger than PSX
     /* 0x3EC */ s32 vram_flag;
     /* 0x3F0 */ s32 unk04; // copy of the previous field
     /* 0x3F4 */ s32 unk08;
