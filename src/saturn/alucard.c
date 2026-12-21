@@ -519,7 +519,7 @@ void func_060A96A0(void) {
         arg = 0;
         goto call;
     }
-    g_Player.unk3E8 = 8;
+    g_Player.timers[16] = 8;
     if (func_060A50E0(0x4301C) == 0) {
         arg = FIX(0.15625);
         fn = func_060A55B4;
