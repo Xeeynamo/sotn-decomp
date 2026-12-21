@@ -734,6 +734,13 @@ typedef struct {
     /* 0x84 */ s32 unk88;
 } ET_WarpRoom;
 
+typedef struct {
+    /* 0x78 */ u16 angle;
+    /* 0x7A */ u16 unk7E;
+    /* 0x7C */ u16 unk80;
+    /* 0x80 */ s16 unk82;
+} ET_SoulStealOrb;
+
 typedef union { // offset=0x78
     ET_Placeholder ILLEGAL;
     ET_AfterImage afterImage; // g_Entities[1], not entityID 1
@@ -785,6 +792,7 @@ typedef union { // offset=0x78
     ET_060E401C et_060E401C;
     ET_060E411C et_060E411C;
     ET_WarpRoom warpRoom;
+    ET_SoulStealOrb soulStealOrb;
 } Ext;
 
 // Flags for entity->drawFlags

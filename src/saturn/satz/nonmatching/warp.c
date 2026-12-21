@@ -4,10 +4,10 @@
 
 extern void* volatile SpGourTbl;
 extern SaturnSpriteFrameHeader* g_WarpSpriteBank16Frames[];
-extern s32 g_WarpBackgroundPhase;
+extern s32 WarpBackgroundPhase;
 extern s32 g_WarpActive;
 extern Point16 g_WarpRoomCoords[6];
-extern s32 g_WarpBackgroundAngles[16];
+extern s32 bg_color_angle[16];
 extern s32 DAT_060E2490;
 extern s32 DAT_060E2494;
 extern s32 DAT_060E2498;
