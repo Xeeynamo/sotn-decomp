@@ -4,7 +4,7 @@
 
 EntityEntry g_WarpRoomEntry = {
     &g_WarpSpriteBank16,
-    func_060DC040,
+    EntityWarpRoom,
 };
 
 EntityEntry g_WarpSmallRocksEntry = {

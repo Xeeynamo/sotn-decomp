@@ -732,7 +732,16 @@ typedef struct {
     /* 0x7C */ s32 : 32;
     /* 0x80 */ Primitive* primFade;
     /* 0x84 */ s32 unk88;
+    /* 0x88 */ u16 unk88_2;
+    /* 0x8A */ u16 unk8A;
 } ET_WarpRoom;
+
+typedef struct {
+    /* 0x78 */ u16 angle;
+    /* 0x7A */ u16 unk7E;
+    /* 0x7C */ u16 unk80;
+    /* 0x80 */ s16 unk82;
+} ET_SoulStealOrb;
 
 typedef union { // offset=0x78
     ET_Placeholder ILLEGAL;
@@ -785,6 +794,7 @@ typedef union { // offset=0x78
     ET_060E401C et_060E401C;
     ET_060E411C et_060E411C;
     ET_WarpRoom warpRoom;
+    ET_SoulStealOrb soulStealOrb;
 } Ext;
 
 // Flags for entity->drawFlags
@@ -1254,7 +1264,7 @@ typedef struct {
     s32 D_800973FC;
     s32 pauseEnemies;
     s32 : 32;
-    s32 : 32;
+    s32 g_zEntityCenter;
     s32 unk14;
     s32 BottomCornerTextTimer;
     s32 BottomCornerTextPrims;

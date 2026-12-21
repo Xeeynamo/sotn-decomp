@@ -4,7 +4,190 @@
 
 #include "warp.h"
 
-INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60DC040, func_060DC040);
+static u16 LookupTblNoToVram(u16 arg0) {
+    if (arg0 & 0x4000) {
+        return LocalLookupTblNoToVram(arg0 & 0xFFF);
+    } else {
+        return SPR_2LookupTblNoToVram(arg0 & 0xFFF);
+    }
+}
+
+static void SetUnk(Primitive* prim, u16* arg1) {
+    prim->unk8 = arg1[0];
+    prim->unkA = arg1[1];
+}
+
+extern s32 g_WarpActive;
+extern Point16 WarpRoomCoords[];
+extern s32 WarpBackgroundAmplitiude;
+extern s32 WarpBackgroundBrightness;
+extern s32 DestinationWarpRoom;
+
+void func_060DC4D4(Entity* self);
+void WarpRoomAnimateBg(Entity* self);
+void StartColorOffsetFade(s32, u16);
+
+#define PLAYER_STATUS_READY_MASK 0xC5CF3EF7
+
+void EntityWarpRoom(Entity* self) {
+    Primitive* prim;
+    s32 i;
+    Entity* entity;
+    s32 move_room;
+    s32 moveX, moveY;
+    Point16* warpCoords;
+    s32 primIndex;
+    u16 c;
+
+    switch (self->step) {
+    case 0:
+        TekiInit(self, 5);
+        self->step++;
+        primIndex = AllocPrimitives(3, 26);
+        if (primIndex == -1) {
+            self->step = 0;
+            return;
+        }
+        self->flags |= 0x800000;
+        self->primIndex = primIndex;
+        func_060DC4D4(self);
+        WarpBackgroundAmplitiude = 0x100;
+        for (i = 0; i < 0x20; i++) {
+            entity = AllocEntity(&g_Entities[0xA0], &g_Entities[0x100]);
+            if (entity != NULL) {
+                CreateEntityFromCurrentEntity(0x17, entity);
+                entity->posY.i.hi = 0xCC - g_Tilemap.scrollY.i.hi;
+                entity->posX.i.hi = (Random() & 0x7F) + 0x60;
+            }
+        }
+        self->hitboxState = 1;
+        self->hitboxOffY += 0x10;
+        self->hitboxWidth = 2;
+        self->hitboxHeight = 0x10;
+        g_CastleFlags[WRP_UNLOCKS] |= 1;
+        g_CastleFlags[WRP_UNLOCKS] |= 1 << self->params;
+        g_WarpActive = 0;
+        moveX = PLAYER.posX.i.hi + g_Tilemap.scrollX.i.hi;
+        if (moveX > 0x78 && moveX < 0xC8) {
+            g_Player.padSim = 0;
+            g_Player.demo_timer = 0x10;
+            DAT_0605C668 = 0;
+            self->step = 5;
+            g_WarpActive = 1;
+            break;
+        }
+        /* fallthrough */
+    case 1:
+        if (self->hitFlags != 0 && g_pads[0].pressed & PAD_UP) {
+            if (D_80097C98 == 0 &&
+                !(g_Player.status & PLAYER_STATUS_READY_MASK)) {
+                g_Player.padSim = 0;
+                g_Player.demo_timer = 0x80;
+                DAT_0605C668 = 0;
+                entity = &PLAYER;
+                entity->velocityX = 0;
+                entity->velocityY = 0;
+                self->step++;
+            }
+        }
+        break;
+
+    case 2:
+        g_Player.padSim = 0;
+        g_Player.demo_timer = 0x80;
+        DAT_0605C668 = 0;
+        entity = &PLAYER;
+        g_unkGraphicsStruct.g_zEntityCenter = 9;
+        if (entity->unk0 != NULL) {
+            entity->unk0->zPriority = 9;
+        }
+        prim = self->ext.warpRoom.primFade;
+        self->ext.warpRoom.unk88_2 += 2;
+        c = (self->ext.warpRoom.unk88_2 >> 4) + 0x10;
+        prim->unk6 = RGB16_COLOR(c, c, c);
+        if (self->ext.warpRoom.unk88_2 > 0x60) {
+            g_WarpActive = 1;
+            PlaySfx(0x636);
+            StartColorOffsetFade(2, 0x7F);
+            self->step++;
+        }
+        break;
+
+    case 3:
+        g_Player.padSim = 0;
+        g_Player.demo_timer = 0x80;
+        DAT_0605C668 = 0;
+        entity = &PLAYER;
+        g_unkGraphicsStruct.g_zEntityCenter = 9;
+        if (entity->unk0 != NULL) {
+            entity->unk0->zPriority = 9;
+        }
+        prim = self->ext.warpRoom.primFade;
+        prim->drawMode = 0x31;
+        if (self->ext.warpRoom.unk88_2 < 0xF0) {
+            self->ext.warpRoom.unk88_2 += 2;
+            c = (self->ext.warpRoom.unk88_2 >> 4) + 0x10;
+            prim->unk6 = RGB16_COLOR(c, c, c);
+        }
+        if (DAT_0605BECC == 0) {
+            self->step++;
+        }
+        break;
+
+    case 4:
+        move_room = self->params + 1;
+        for (i = 0; i < 6; i++) {
+            if (move_room > 5) {
+                move_room = 0;
+            }
+            if (g_CastleFlags[WRP_UNLOCKS] & (1 << move_room)) {
+                break;
+            }
+            move_room++;
+        }
+        DestinationWarpRoom = move_room;
+        warpCoords = &WarpRoomCoords[move_room];
+        moveX = warpCoords->x - g_Tilemap.left;
+        moveY = warpCoords->y - g_Tilemap.top;
+        entity = &PLAYER;
+        entity->posX.i.hi += moveX * 0x140;
+        entity->posY.i.hi += moveY * 0x100;
+        self->step = 0x80;
+        D_80097C98 = 2;
+        break;
+
+    case 5:
+        g_Player.padSim = 0;
+        g_Player.demo_timer = 0x10;
+        DAT_0605C668 = 0;
+        entity = &PLAYER;
+        g_unkGraphicsStruct.g_zEntityCenter = 0x90;
+        if (entity->unk0 != NULL) {
+            entity->unk0->zPriority = 0x90;
+        }
+        prim = self->ext.warpRoom.primFade;
+        self->ext.warpRoom.unk88_2 = 0;
+        prim->unk6 = RGB16_COLOR(16, 16, 16);
+        self->ext.warpRoom.unk8A = 0xF8;
+        self->step++;
+        /* fallthrough */
+    case 6:
+        g_Player.padSim = 0;
+        g_Player.demo_timer = 0x10;
+        DAT_0605C668 = 0;
+        self->ext.warpRoom.unk8A -= 4;
+        if (DAT_0605BECC == 0) {
+            self->ext.warpRoom.unk8A = 0;
+            DAT_0605C668 = 1;
+            self->step = 1;
+        }
+        if (self->ext.warpRoom.unk8A < 0x28) {
+            g_WarpActive = 0;
+        }
+        break;
+    }
+    WarpRoomAnimateBg(self);
+}
 
 // inlined in case 0 of EntityWarpRoom on PSX
 INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60DC4D4, func_060DC4D4);
@@ -14,13 +197,11 @@ typedef struct {
 } SprGourTbl;
 
 extern SprGourTbl* SpGourTbl;
-extern SaturnSpriteFrameHeader* DAT_060E128C[];
-extern SaturnSpriteResource DAT_060E12A8;
-extern s32 DAT_060E1F9C;
-extern s32 DAT_060E1FA0;
-extern u32 DAT_060E1FBC[];
-extern s32 DAT_060E2490;
-extern s32 DAT_060E2494;
+extern SaturnSpriteFrameHeader* g_WarpSpriteBank16Frames[];
+extern SaturnSpriteResource g_WarpSpriteBank16;
+extern s32 WarpBackgroundPhase;
+extern s32 g_WarpActive;
+extern u32 bg_color_angle[];
 
 // inlined in the final chunk of code from EntityWarpRoom on PSX
 void WarpRoomAnimateBg(Entity* self) {
@@ -29,39 +210,39 @@ void WarpRoomAnimateBg(Entity* self) {
     s32 i;
     s32 angle;
 
-    DAT_060E1F9C += 0x10;
-    DAT_060E2494 = (rsin(DAT_060E1F9C) >> 8) + 0xD0;
-    if (DAT_060E2494 < 0) {
-        DAT_060E2494 = 0;
-    } else if (DAT_060E2494 > 0xFF) {
-        DAT_060E2494 = 0xFF;
+    WarpBackgroundPhase += 0x10;
+    WarpBackgroundBrightness = (rsin(WarpBackgroundPhase) >> 8) + 0xD0;
+    if (WarpBackgroundBrightness < 0) {
+        WarpBackgroundBrightness = 0;
+    } else if (WarpBackgroundBrightness > 0xFF) {
+        WarpBackgroundBrightness = 0xFF;
     }
 
-    DAT_060E2490 = (rcos(DAT_060E1F9C) >> 8) + 0xD0;
+    WarpBackgroundAmplitiude = (rcos(WarpBackgroundPhase) >> 8) + 0xD0;
     prim = self->ext.warpRoom.primBg;
     for (i = 0; i < 0x10; i++) {
         s32 idx = prim->unk1C;
         SprGourTbl* temp = &SpGourTbl[idx];
 
-        angle = DAT_060E1FBC[(i + 0) % 0x10];
-        r = ((rsin(angle) + 0x1000) >> 6) * DAT_060E2490 / 0x800;
-        angle = DAT_060E1FBC[(i + 5) % 0x10];
-        g = ((rsin(angle) + 0x1000) >> 6) * DAT_060E2490 / 0x800;
-        angle = DAT_060E1FBC[(i + 10) % 0x10];
-        b = ((rsin(angle) + 0x1000) >> 6) * DAT_060E2490 / 0x800;
+        angle = bg_color_angle[(i + 0) % 0x10];
+        r = ((rsin(angle) + 0x1000) >> 6) * WarpBackgroundAmplitiude / 0x800;
+        angle = bg_color_angle[(i + 5) % 0x10];
+        g = ((rsin(angle) + 0x1000) >> 6) * WarpBackgroundAmplitiude / 0x800;
+        angle = bg_color_angle[(i + 10) % 0x10];
+        b = ((rsin(angle) + 0x1000) >> 6) * WarpBackgroundAmplitiude / 0x800;
         temp->entry[0] = RGB16_COLOR(r, g, b);
 
-        angle = DAT_060E1FBC[(i + 1) % 0x10];
-        r = ((rsin(angle) + 0x1000) >> 6) * DAT_060E2490 / 0x800;
-        angle = DAT_060E1FBC[(i + 6) % 0x10];
-        g = ((rsin(angle) + 0x1000) >> 6) * DAT_060E2490 / 0x800;
-        angle = DAT_060E1FBC[(i + 11) % 0x10];
-        b = ((rsin(angle) + 0x1000) >> 6) * DAT_060E2490 / 0x800;
+        angle = bg_color_angle[(i + 1) % 0x10];
+        r = ((rsin(angle) + 0x1000) >> 6) * WarpBackgroundAmplitiude / 0x800;
+        angle = bg_color_angle[(i + 6) % 0x10];
+        g = ((rsin(angle) + 0x1000) >> 6) * WarpBackgroundAmplitiude / 0x800;
+        angle = bg_color_angle[(i + 11) % 0x10];
+        b = ((rsin(angle) + 0x1000) >> 6) * WarpBackgroundAmplitiude / 0x800;
         temp->entry[1] = RGB16_COLOR(r, g, b);
 
-        r = g = b = DAT_060E2494 / 0x8;
+        r = g = b = WarpBackgroundBrightness / 0x8;
         temp->entry[2] = temp->entry[3] = RGB16_COLOR(r, g, b);
-        DAT_060E1FBC[i] += 0x20;
+        bg_color_angle[i] += 0x20;
         prim = prim->next;
     }
 }
@@ -76,21 +257,22 @@ void EntityWarpSmallRocks(Entity* self) {
     case 0:
         TekiInit(self, 5);
         self->step++;
-        sprite = CreateSpriteObject(DAT_060E12A8.allocationIndex,
-                                    DAT_060E12A8.flags, DAT_060E12A8.images, 1);
+        sprite = CreateSpriteObject(
+            g_WarpSpriteBank16.allocationIndex, g_WarpSpriteBank16.flags,
+            g_WarpSpriteBank16.images, 1);
         self->unk0 = sprite;
         self->drawFlags = ENTITY_ROTATE;
         self->rotate = Random() * 0x10;
         self->animCurFrame = (Random() % 5) + 1;
         sprite->flags |= 0x40;
-        func_0600AFA8(sprite, DAT_060E128C[self->animCurFrame]);
-        if (DAT_060E1FA0 != 0) {
+        func_0600AFA8(sprite, g_WarpSpriteBank16Frames[self->animCurFrame]);
+        if (g_WarpActive != 0) {
             self->posY.i.hi = (Random() & 0x1F) + 0x90;
             self->step = 4;
             break;
         }
     case 1:
-        if (DAT_060E1FA0 != 0) {
+        if (g_WarpActive != 0) {
             self->ext.warpRoom.unk88 = Random() & 0x3F;
             self->velocityY = FIX(-4);
             self->step++;
@@ -134,7 +316,7 @@ void EntityWarpSmallRocks(Entity* self) {
     case 4:
         angle = self->rotate += 0x20;
         self->velocityY = rsin(angle) * 4;
-        if (DAT_060E1FA0 == 0) {
+        if (g_WarpActive == 0) {
             self->ext.warpRoom.unk88 = 0x10;
             self->step++;
         }
@@ -474,7 +656,56 @@ void EntityUnkId13(Entity* self) {
     }
 }
 
-INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60E0450, EntityExplosionVariants);
+extern s32 explode_yVel[];
+extern u8 explode_startFrame[];
+extern u16 explode_lifetime[];
+
+void EntityExplosionVariants(Entity* self) {
+    SpriteObject* sprite;
+    s32 params;
+
+    params = self->params & 0xF;
+    if (self->step == 0) {
+        if (self->unk0 != NULL) {
+            sprite = self->unk0;
+        } else {
+            sprite = CreateSpriteObject(
+                g_SaturnSharedSpriteBank1Resource.allocationIndex,
+                g_SaturnSharedSpriteBank1Resource.flags,
+                g_SaturnSharedSpriteBank1Resource.images,
+                g_WarpEInitExplosion[params]);
+        }
+        self->unk0 = sprite;
+        sprite->clutBase = g_SaturnSharedSpriteBank5Resource.flags | 0x8000;
+        self->animCurFrame = explode_startFrame[params];
+        func_0600AFA8(
+            sprite, g_SaturnSharedSpriteBank1Frames[self->animCurFrame]);
+        if (self->scaleX != 0) {
+            sprite->flags |= 0x40;
+            sprite->scaleX = self->scaleX >> 2;
+        }
+        if (self->scaleY != 0) {
+            sprite->flags |= 0x40;
+            sprite->scaleY = self->scaleY >> 2;
+        }
+        self->velocityY = explode_yVel[self->ext.destructAnim.index];
+        self->flags = 0x0C002000;
+        self->blendMode = 0x10;
+        self->step++;
+    } else {
+        self->posY.val -= self->velocityY;
+        self->poseTimer++;
+        if ((self->poseTimer % 2) == 0) {
+            self->animCurFrame++;
+            func_0600B004(self->unk0,
+                          g_SaturnSharedSpriteBank1Frames[self->animCurFrame]);
+        }
+        if (self->poseTimer > explode_lifetime[params]) {
+            DestroyEntity(self);
+        }
+    }
+    SyncSpriteObjectPos(self);
+}
 
 extern s32 greyPuff_yVel[];
 extern s16 greyPuff_scale[];
@@ -553,13 +784,104 @@ void EntityGreyPuffSpawner(
     }
 }
 
-INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60E08EC, EntityWarpSoulStealOrb);
+extern u8 g_ESoulStealOrbAnim[];
+extern s16 g_ESoulStealOrbSprt[];
+extern u16 g_ESoulStealOrbAngles[];
+
+void EntitySoulStealOrb(Entity* self) {
+    u16 angle;
+    Primitive* prim;
+    s32 primIndex;
+    s16* spr;
+    s32 direction;
+    Entity* player;
+
+    player = &PLAYER;
+    switch (self->step) {
+    case 0:
+        primIndex = AllocPrimitives(1, 1);
+        if (primIndex == -1) {
+            DestroyEntity(self);
+            return;
+        }
+        TekiInit(self, 1);
+        self->step++;
+        prim = &g_PrimBuf[primIndex];
+        prim->drawMode = 8;
+        prim->unk6 = LookupTblNoToVram(g_SaturnSharedSpriteBank6Resource.flags);
+        prim->priority = 0x80;
+        self->flags |= 0x800000;
+        self->primIndex = primIndex;
+        self->animSet = 0;
+        angle = func_0607B0D0(self, player);
+        direction = 0;
+        if (self->posY.i.hi > 0x78) {
+            direction = 1;
+        }
+        if (self->posX.i.hi < player->posX.i.hi) {
+            direction ^= 1;
+        }
+        if (direction != 0) {
+            angle -= g_ESoulStealOrbAngles[Random() & 7];
+        } else {
+            angle += g_ESoulStealOrbAngles[Random() & 7];
+        }
+        self->ext.soulStealOrb.angle = angle;
+        self->ext.soulStealOrb.unk80 = 0x400;
+        self->ext.soulStealOrb.unk7E = 0;
+        self->hitboxState = 0;
+        break;
+
+    case 1:
+        self->ext.soulStealOrb.unk82++;
+        if (self->ext.soulStealOrb.unk82 == 0x10) {
+            self->hitboxState = 1;
+        }
+        if (self->hitFlags != 0) {
+            if (g_Player.healKind == 0) {
+                g_Player.healKind = 1;
+                g_Player.healAmount = 8;
+            }
+            DestroyEntity(self);
+            return;
+        }
+        if (self->scaleX < 0x100) {
+            self->scaleX = self->scaleY += 0x10;
+        }
+        if (self->ext.soulStealOrb.unk7E < 0x200) {
+            self->ext.soulStealOrb.unk7E += 2;
+        }
+        if (self->ext.soulStealOrb.unk80 < 0x800) {
+            self->ext.soulStealOrb.unk80 += 4;
+        }
+        angle = func_0607B0D0(self, player);
+        self->ext.soulStealOrb.angle = angle = func_0607B134(
+            self->ext.soulStealOrb.unk7E, self->ext.soulStealOrb.angle, angle);
+        UnkEntityFunc0(self, angle, self->ext.soulStealOrb.unk80);
+        MoveEntity(self);
+        prim = &g_PrimBuf[self->primIndex];
+        AnimateEntity(g_ESoulStealOrbAnim, self);
+        angle = self->animCurFrame;
+        angle--;
+        SetUnk(prim,
+               DAT_0605AEC0[g_SaturnSharedSpriteBank6Resource.allocationIndex +
+                            angle]);
+        angle <<= 2;
+        spr = &g_ESoulStealOrbSprt[angle];
+        prim->x0 = self->posX.i.hi + spr[0];
+        prim->y0 = self->posY.i.hi + spr[1];
+        prim->x2 = prim->x0 + spr[2];
+        prim->y2 = prim->y0 + spr[3];
+        prim->drawMode = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60E0BD8, EntityWarpEnemyBlood);
 
 #include "init_solid_prop.h"
 
-void EntityWarpStageNamePopup(Entity* self) { DestroyEntity(self); }
+void EntityStageNamePopup(Entity* self) { DestroyEntity(self); }
 
 const u8 pad_060E11D4[] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,

@@ -61,8 +61,7 @@ void EntityWarpRoom(Entity* self) {
     s32 i;
     Entity* entity;
     s32 move_room;
-    s32 moveX;
-    s32 moveY;
+    s32 moveX, moveY;
     Point16* warpCoords;
     s32 primIndex;
 

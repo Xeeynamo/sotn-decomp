@@ -21,7 +21,7 @@ typedef struct {
 
 /* Declarations moved here by tools/saturn/move_declarations.py */
 void EntityWarpEnemyBlood(Entity* self);
-void EntityWarpSoulStealOrb(Entity* self);
+void EntitySoulStealOrb(Entity* self);
 void EntityGreyPuff(Entity* self);
 void EntityExplosionVariants(Entity* self);
 void EntityUnkId13(Entity* self);
@@ -89,8 +89,8 @@ extern SaturnSpritePalette2 g_WarpSpriteBank16Palettes;
 extern SaturnSpriteImage g_WarpSpriteBank16Images[];
 extern SaturnSpriteResource g_WarpSpriteBank16;
 void EntityWarpSmallRocks(Entity* self);
-void func_060DC040(Entity* self);
-void EntityWarpStageNamePopup(Entity* self);
+void EntityWarpRoom(Entity* self);
+void EntityStageNamePopup(Entity* self);
 void InitSolidProp(Entity* self);
 void EntityWarpRedDoor(Entity* self);
 extern u32 g_WarpGoldPrizes[10];
@@ -110,6 +110,7 @@ extern u8 g_CastleFlags[0x300];
 extern u8 DAT_0608FFF8[];
 extern Tilemap g_Tilemap;
 void SetEntityCollisionTiles(Entity* self);
+void UnkEntityFunc0(Entity*, u16, s16);
 /* End moved declarations */
 
 extern s16 g_ExplosionVariantSizes[];
