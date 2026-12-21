@@ -6,7 +6,7 @@ u16 aluric_subweapons_id[10] = {
     0, 14, 15, 17, 16, 19, 18, 20, 21, 22,
 };
 
-s16 g_WarpPrizeDropOffsets[4] = {-6, 4, 0, -8};
+s16 g_PrizeDropCollisionOffsets[4] = {-6, 4, 0, -8};
 
 extern char g_WarpGoldText5000[];
 extern char g_WarpGoldText2000[];

@@ -200,7 +200,6 @@ extern SprGourTbl* SpGourTbl;
 extern SaturnSpriteFrameHeader* g_WarpSpriteBank16Frames[];
 extern SaturnSpriteResource g_WarpSpriteBank16;
 extern s32 WarpBackgroundPhase;
-extern s32 g_WarpActive;
 extern u32 bg_color_angle[];
 
 // inlined in the final chunk of code from EntityWarpRoom on PSX
@@ -379,20 +378,19 @@ static void PrizeDropFall(void) {
     }
 }
 
-// PrizeDropFall2
-void func_060DCE50(u16 arg0) {
+void PrizeDropFall2(u16 arg0) {
     Collider collider;
     Entity* self;
 
     self = g_CurrentEntity;
     if (self->velocityY < 0) {
-        CheckCollision(self->posX.val, self->posY.val - 0x70000, &collider, 0);
+        CheckCollision(self->posX.val, self->posY.val - FIX(7), &collider, 0);
         if (collider.effects & 5) {
             self->velocityY = 0;
         }
     }
 
-    CheckCollision(self->posX.val, self->posY.val + 0x80000, &collider, 0);
+    CheckCollision(self->posX.val, self->posY.val + FIX(8), &collider, 0);
     if (arg0) {
         if (!(collider.effects & 5)) {
             MoveEntity(self);
@@ -415,8 +413,7 @@ void func_060DCE50(u16 arg0) {
     }
 }
 
-// CollectSubweapon
-void func_060DCF5C(u16 subWeaponIdx) {
+void CollectSubweapon(u16 subWeaponIdx) {
     Entity* entity;
     Entity* player;
     SpriteObject* sprite;
@@ -453,9 +450,188 @@ void func_060DCF5C(u16 subWeaponIdx) {
     }
 }
 
-INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60DD038, func_060DD038);
+INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60DD038, EntityPrizeDrop);
 
-INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60DD894, func_060DD894);
+extern s16 g_PrizeDropCollisionOffsets[];
+extern u16 g_ItemIconSlots[];
+
+void FreePrimitives(s32);
+void AddToInventory(u16 id, EquipKind kind);
+
+static void BlinkItem(Entity* self, u16 timer) {
+    Primitive* prim;
+    SprGourTbl* temp;
+    u16 idx;
+
+    prim = &g_PrimBuf[self->primIndex];
+    idx = prim->unk1C;
+    temp = &SpGourTbl[idx];
+    prim->x0 = self->posX.i.hi - 7;
+    prim->y0 = self->posY.i.hi - 7;
+
+    if (timer & 2) {
+        temp->entry[0] = temp->entry[1] = temp->entry[2] = temp->entry[3] =
+            RGB16_COLOR(31, 31, 31);
+    } else {
+        temp->entry[0] = temp->entry[1] = temp->entry[2] = temp->entry[3] =
+            RGB16_COLOR(16, 16, 16);
+    }
+}
+
+void EntityEquipItemDrop(Entity* self) {
+    Collider collider;
+    Primitive* prim;
+    s16 i;
+    u16 itemId;
+    u16 index;
+    s32 primIndex;
+    char* name;
+
+    itemId = self->params & 0x7FFF;
+    if (self->step > 1 && self->step < 5) {
+        if (self->hitFlags != 0) {
+            self->step = 5;
+        }
+    }
+    switch (self->step) {
+    case 0:
+        if (g_PlayableCharacter != 0) {
+            self->params = 0;
+            self->pfnUpdate = EntityPrizeDrop;
+            self->entityId = 3;
+            SetStep(0);
+            EntityPrizeDrop(self);
+            return;
+        }
+        TekiInit(self, 1);
+        self->step++;
+        self->ext.equipItemDrop.timer = 0;
+        break;
+
+    case 1:
+        CheckCollision(self->posX.val, self->posY.val, &collider, 0);
+        if (collider.effects & 7) {
+            DestroyEntity(self);
+            break;
+        }
+        for (i = 0; i < 0x20; i++) {
+            if (g_ItemIconSlots[i] == 0) {
+                break;
+            }
+        }
+        if (i >= 0x20) {
+            DestroyEntity(self);
+            return;
+        }
+        index = self->ext.equipItemDrop.castleFlag;
+        if (index != 0) {
+            index--;
+            g_CastleFlags[(index >> 3) + ENEMY_LIST_RAREDROP_1B0] |=
+                (1 << (index & 7));
+        }
+        primIndex = AllocPrimitives(0x8000, 1);
+        if (primIndex == -1) {
+            DestroyEntity(self);
+            return;
+        }
+        self->flags |= 0x800000;
+        self->primIndex = primIndex;
+        g_ItemIconSlots[i] = 0x1E0;
+        self->ext.equipItemDrop.iconSlot = i;
+        if (itemId < 0xB0) {
+            LoadEquipIcon(
+                i, g_EquipDefs[itemId].icon, g_EquipDefs[itemId].palette);
+        } else {
+            itemId -= 0xB0;
+            LoadEquipIcon(i, g_AccessoryDefs[itemId].icon,
+                          g_AccessoryDefs[itemId].palette);
+        }
+        prim = &g_PrimBuf[primIndex];
+        prim->unk8 = (i * 0x10) + DAT_0605AEC0[0][0];
+        prim->unkA = 0x210;
+        prim->unk6 = LookupTblNoToVram(i + 0x10);
+        prim->priority = 0x84;
+        prim->drawMode = 6;
+        self->ext.equipItemDrop.timer = 0x80;
+        self->step++;
+        break;
+
+    case 2:
+        if (self->velocityY < 0) {
+            CheckCollision(
+                self->posX.val, self->posY.val - FIX(7), &collider, 0);
+            if (collider.effects & 5) {
+                self->velocityY = 0;
+            }
+        }
+        MoveEntity(self);
+        CheckCollision(self->posX.val, self->posY.val + FIX(7), &collider, 0);
+        if ((collider.effects & 5) && self->velocityY > 0) {
+            self->velocityX = 0;
+            self->velocityY = 0;
+            self->posY.i.hi += collider.unk18 >> 0x10;
+            self->ext.equipItemDrop.aliveTimer = 240;
+            self->step++;
+        } else {
+            FallEntity(self);
+        }
+        SyncSpriteObjectPos(self);
+        CheckFieldCollision(self, g_PrizeDropCollisionOffsets, 2);
+        break;
+
+    case 3:
+        PrizeDropFall2(1);
+        if (!(self->params & 0x8000)) {
+            if (!--self->ext.equipItemDrop.aliveTimer) {
+                self->ext.equipItemDrop.aliveTimer = 0x50;
+                self->step++;
+            }
+        } else {
+            i = self->ext.equipItemDrop.iconSlot;
+            g_ItemIconSlots[i] = 0x10;
+        }
+        break;
+
+    case 4:
+        PrizeDropFall2(1);
+        if (--self->ext.equipItemDrop.aliveTimer) {
+            prim = &g_PrimBuf[self->primIndex];
+            if (self->ext.equipItemDrop.aliveTimer & 2) {
+                prim->drawMode = 8;
+            } else {
+                prim->drawMode = 2;
+            }
+        } else {
+            DestroyEntity(self);
+        }
+        break;
+
+    case 5:
+        if (g_unkGraphicsStruct.BottomCornerTextTimer != 0) {
+            FreePrimitives(g_unkGraphicsStruct.BottomCornerTextPrims);
+            g_unkGraphicsStruct.BottomCornerTextTimer = 0;
+        }
+        PlaySfx(0x67C);
+        if (itemId < 0xB0) {
+            name = g_EquipDefs[itemId].name;
+            AddToInventory(itemId, 0);
+        } else {
+            itemId -= 0xB0;
+            name = g_AccessoryDefs[itemId].name;
+            AddToInventory(itemId, 2);
+        }
+        BottomCornerText(name, true);
+        DestroyEntity(self);
+        break;
+    }
+    if (self->step > 1) {
+        if (self->ext.equipItemDrop.timer) {
+            self->ext.equipItemDrop.timer--;
+        }
+        BlinkItem(self, self->ext.equipItemDrop.timer);
+    }
+    SyncSpriteObjectPos(self);
+}
 
 const char g_WarpObtainedText[] = "を入手した";
 
@@ -477,9 +653,9 @@ void EntityPersistentItemDrop(Entity* self) {
         }
         index = ((u16*)g_WarpHLayout49)[index];
         if (index < 0x80) {
-            self->unkB4 = (Entity*)func_060DD038;
+            self->unkB4 = EntityPrizeDrop;
         } else {
-            self->unkB4 = (Entity*)func_060DD894;
+            self->unkB4 = EntityEquipItemDrop;
             index -= 0x80;
         }
         self->params = index + 0x8000;

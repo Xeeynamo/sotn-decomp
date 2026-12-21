@@ -62,7 +62,6 @@ _Static_assert(sizeof(ET_WarpDoor) <= sizeof(Ext), "ext size");
 
 #define DOOR(e) ((ET_WarpDoor*)&(e)->ext)
 
-extern s16 g_WarpPrizeDropOffsets[4];
 extern struct {
     s8 values[2];
     u8 padding[2];
@@ -91,8 +90,6 @@ _Static_assert(__builtin_offsetof(ET_WarpPrizeDrop, castleFlag) ==
 extern u16 g_WarpEInitExplosion[5];
 #include <string.h>
 #include "../../game.h"
-
-extern s16 g_WarpPrizeDropOffsets[];
 
 extern void* volatile SpGourTbl;
 

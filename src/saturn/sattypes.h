@@ -387,12 +387,16 @@ typedef struct {
 } ET_Bat;
 
 typedef struct {
-    s32 : 32;
-    s32 : 32;
+    u16 timer;
+    s16 : 16;
+    u8 aliveTimer;
+    s8 : 8;
+    s16 : 16;
     s32 fallSpeed;
     s16 gravity;
     u16 sparkleTimer;
-    s32 : 32;
+    u16 iconSlot;
+    s16 : 16;
     s32 : 32;
     s32 castleFlag;
 } ET_EquipItemDrop;

@@ -313,6 +313,7 @@ void func_800EB4F8(PixPattern* pix, s32 bitDepth, s32 x, s32 y) {
         (u_long*)((s32*)pix + 1), bitDepth, 0, x, y, (int)pix->w, (int)pix->h);
 }
 
+// original name: RequestItemTrans
 void LoadEquipIcon(s32 equipIcon, s32 palette, s32 index) {
     s32 i;
     u16* ptr;

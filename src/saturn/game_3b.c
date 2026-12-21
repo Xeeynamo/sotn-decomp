@@ -17,7 +17,6 @@ extern u16 g_jewelSwordDropTable[];
 
 u16 Random(void);
 void FreePrimitives(s32);
-void BottomCornerText(const char*, u8);
 // DestroyEntity is deliberately absent from game.h: overlays declare it with
 // conflicting signatures, and the prototype in scope here is what matches.
 void DestroyEntity(Entity* entity);

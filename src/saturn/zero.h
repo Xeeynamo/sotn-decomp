@@ -341,6 +341,7 @@ void ClearDebugPrintTilemap(void);
 extern s32 SpMstCmdPos;
 void CSH_Init(Uint16 sw);
 s32 ReadFileToAddr(char* path, void* addr);
+void BottomCornerText(char* str, u8 leftAlign);
 extern s16 DAT_0605AEA8;
 extern u16 DAT_0605AEB0;
 char* func_06006E14(char* path);

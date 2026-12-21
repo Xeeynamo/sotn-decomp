@@ -735,7 +735,7 @@ void Unreferenced_MAD_ST0_func(Entity* self) {
 #else
 static void BlinkItem(Entity* self, u16 timer) {
     Primitive* prim;
-    s32 temp;
+
     prim = &g_PrimBuf[self->primIndex];
 
     prim->x0 = prim->x2 = self->posX.i.hi - 7;

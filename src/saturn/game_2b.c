@@ -1231,7 +1231,7 @@ void EntityOlroxDrool(Entity* self) {
         temp = &SpGourTbl[idx];
         temp->entry[0] = RGB16_COLOR(8, 8, 31);
         temp->entry[1] = RGB16_COLOR(0, 0, 2);
-        prim->unk6 = 0xC210;
+        prim->unk6 = RGB16_COLOR(16, 16, 16);
         prim->priority = 0x80;
         prim->drawMode = 0x37;
         self->step = 1;

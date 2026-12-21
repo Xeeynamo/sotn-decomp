@@ -2865,30 +2865,30 @@ s32 func_0600C3A8(u16* arg0, u16* arg1, u16* arg2, u16* arg3) {
 }
 
 // original name: RequestItemTrans
-s32 func_0600C43C(s32 arg0, s32 arg1, s32 arg2) {
+s32 LoadEquipIcon(s32 index, s32 equipIcon, s32 palette) {
     s32 col, row;
     Unk0605DB60* entry;
 
-    if (arg0 >= 0x20U) {
+    if (index >= 0x20U) {
         return 0;
     }
-    entry = &d_0605DB60[arg0];
-    if (entry->unkC != arg1) {
-        col = ((arg1 % 3) * 0x40) + 0x140;
-        row = arg1 / 3;
+    entry = &d_0605DB60[index];
+    if (entry->unkC != equipIcon) {
+        col = ((equipIcon % 3) * 0x40) + 0x140;
+        row = equipIcon / 3;
         entry->unk0 = func_0600CB04(col, row);
     }
-    if (entry->unkE != arg2) {
-        col = ((arg2 % 12) * 0x10) + 0x140;
-        row = (arg2 / 12) + 0x6C;
+    if (entry->unkE != palette) {
+        col = ((palette % 12) * 0x10) + 0x140;
+        row = (palette / 12) + 0x6C;
         entry->unk4 = func_0600CB04(col, row);
     }
     if (DAT_0605C6E4 == 0) {
-        entry->unk8 = arg1;
-        entry->unkA = arg2;
+        entry->unk8 = equipIcon;
+        entry->unkA = palette;
     }
-    entry->unkC = arg1;
-    entry->unkE = arg2;
+    entry->unkC = equipIcon;
+    entry->unkE = palette;
     return 1;
 }
 
@@ -3591,10 +3591,10 @@ s32 AllocPrimitives(s32 type, s32 count) {
 }
 
 // original name: free_effect
-void FreePrimitives(s32 arg0) {
+void FreePrimitives(s32 primIndex) {
     Primitive* prim;
 
-    prim = &g_PrimBuf[arg0];
+    prim = &g_PrimBuf[primIndex];
     while (prim->next != NULL) {
         prim->drawMode = 0xFFFF;
         prim = prim->next;
