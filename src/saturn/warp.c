@@ -17,7 +17,177 @@ static void SetUnk(Primitive* prim, u16* arg1) {
     prim->unkA = arg1[1];
 }
 
-INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60DC040, func_060DC040);
+extern s32 g_WarpActive;
+extern Point16 WarpRoomCoords[];
+extern s32 WarpBackgroundAmplitiude;
+extern s32 WarpBackgroundBrightness;
+extern s32 DestinationWarpRoom;
+
+void func_060DC4D4(Entity* self);
+void WarpRoomAnimateBg(Entity* self);
+void StartColorOffsetFade(s32, u16);
+
+#define PLAYER_STATUS_READY_MASK 0xC5CF3EF7
+
+void EntityWarpRoom(Entity* self) {
+    Primitive* prim;
+    s32 i;
+    Entity* entity;
+    s32 move_room;
+    s32 moveX, moveY;
+    Point16* warpCoords;
+    s32 primIndex;
+    u16 c;
+
+    switch (self->step) {
+    case 0:
+        TekiInit(self, 5);
+        self->step++;
+        primIndex = AllocPrimitives(3, 26);
+        if (primIndex == -1) {
+            self->step = 0;
+            return;
+        }
+        self->flags |= 0x800000;
+        self->primIndex = primIndex;
+        func_060DC4D4(self);
+        WarpBackgroundAmplitiude = 0x100;
+        for (i = 0; i < 0x20; i++) {
+            entity = AllocEntity(&g_Entities[0xA0], &g_Entities[0x100]);
+            if (entity != NULL) {
+                CreateEntityFromCurrentEntity(0x17, entity);
+                entity->posY.i.hi = 0xCC - g_Tilemap.scrollY.i.hi;
+                entity->posX.i.hi = (Random() & 0x7F) + 0x60;
+            }
+        }
+        self->hitboxState = 1;
+        self->hitboxOffY += 0x10;
+        self->hitboxWidth = 2;
+        self->hitboxHeight = 0x10;
+        g_CastleFlags[WRP_UNLOCKS] |= 1;
+        g_CastleFlags[WRP_UNLOCKS] |= 1 << self->params;
+        g_WarpActive = 0;
+        moveX = PLAYER.posX.i.hi + g_Tilemap.scrollX.i.hi;
+        if (moveX > 0x78 && moveX < 0xC8) {
+            g_Player.padSim = 0;
+            g_Player.demo_timer = 0x10;
+            DAT_0605C668 = 0;
+            self->step = 5;
+            g_WarpActive = 1;
+            break;
+        }
+        /* fallthrough */
+    case 1:
+        if (self->hitFlags != 0 && g_pads[0].pressed & PAD_UP) {
+            if (D_80097C98 == 0 &&
+                !(g_Player.status & PLAYER_STATUS_READY_MASK)) {
+                g_Player.padSim = 0;
+                g_Player.demo_timer = 0x80;
+                DAT_0605C668 = 0;
+                entity = &PLAYER;
+                entity->velocityX = 0;
+                entity->velocityY = 0;
+                self->step++;
+            }
+        }
+        break;
+
+    case 2:
+        g_Player.padSim = 0;
+        g_Player.demo_timer = 0x80;
+        DAT_0605C668 = 0;
+        entity = &PLAYER;
+        g_unkGraphicsStruct.g_zEntityCenter = 9;
+        if (entity->unk0 != NULL) {
+            entity->unk0->zPriority = 9;
+        }
+        prim = self->ext.warpRoom.primFade;
+        self->ext.warpRoom.unk88_2 += 2;
+        c = (self->ext.warpRoom.unk88_2 >> 4) + 0x10;
+        prim->unk6 = RGB16_COLOR(c, c, c);
+        if (self->ext.warpRoom.unk88_2 > 0x60) {
+            g_WarpActive = 1;
+            PlaySfx(0x636);
+            StartColorOffsetFade(2, 0x7F);
+            self->step++;
+        }
+        break;
+
+    case 3:
+        g_Player.padSim = 0;
+        g_Player.demo_timer = 0x80;
+        DAT_0605C668 = 0;
+        entity = &PLAYER;
+        g_unkGraphicsStruct.g_zEntityCenter = 9;
+        if (entity->unk0 != NULL) {
+            entity->unk0->zPriority = 9;
+        }
+        prim = self->ext.warpRoom.primFade;
+        prim->drawMode = 0x31;
+        if (self->ext.warpRoom.unk88_2 < 0xF0) {
+            self->ext.warpRoom.unk88_2 += 2;
+            c = (self->ext.warpRoom.unk88_2 >> 4) + 0x10;
+            prim->unk6 = RGB16_COLOR(c, c, c);
+        }
+        if (DAT_0605BECC == 0) {
+            self->step++;
+        }
+        break;
+
+    case 4:
+        move_room = self->params + 1;
+        for (i = 0; i < 6; i++) {
+            if (move_room > 5) {
+                move_room = 0;
+            }
+            if (g_CastleFlags[WRP_UNLOCKS] & (1 << move_room)) {
+                break;
+            }
+            move_room++;
+        }
+        DestinationWarpRoom = move_room;
+        warpCoords = &WarpRoomCoords[move_room];
+        moveX = warpCoords->x - g_Tilemap.left;
+        moveY = warpCoords->y - g_Tilemap.top;
+        entity = &PLAYER;
+        entity->posX.i.hi += moveX * 0x140;
+        entity->posY.i.hi += moveY * 0x100;
+        self->step = 0x80;
+        D_80097C98 = 2;
+        break;
+
+    case 5:
+        g_Player.padSim = 0;
+        g_Player.demo_timer = 0x10;
+        DAT_0605C668 = 0;
+        entity = &PLAYER;
+        g_unkGraphicsStruct.g_zEntityCenter = 0x90;
+        if (entity->unk0 != NULL) {
+            entity->unk0->zPriority = 0x90;
+        }
+        prim = self->ext.warpRoom.primFade;
+        self->ext.warpRoom.unk88_2 = 0;
+        prim->unk6 = RGB16_COLOR(16, 16, 16);
+        self->ext.warpRoom.unk8A = 0xF8;
+        self->step++;
+        /* fallthrough */
+    case 6:
+        g_Player.padSim = 0;
+        g_Player.demo_timer = 0x10;
+        DAT_0605C668 = 0;
+        self->ext.warpRoom.unk8A -= 4;
+        if (DAT_0605BECC == 0) {
+            self->ext.warpRoom.unk8A = 0;
+            DAT_0605C668 = 1;
+            self->step = 1;
+        }
+        if (self->ext.warpRoom.unk8A < 0x28) {
+            g_WarpActive = 0;
+        }
+        break;
+    }
+    WarpRoomAnimateBg(self);
+}
 
 // inlined in case 0 of EntityWarpRoom on PSX
 INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60DC4D4, func_060DC4D4);
@@ -32,8 +202,6 @@ extern SaturnSpriteResource g_WarpSpriteBank16;
 extern s32 WarpBackgroundPhase;
 extern s32 g_WarpActive;
 extern u32 bg_color_angle[];
-extern s32 DAT_060E2490;
-extern s32 DAT_060E2494;
 
 // inlined in the final chunk of code from EntityWarpRoom on PSX
 void WarpRoomAnimateBg(Entity* self) {
@@ -43,36 +211,36 @@ void WarpRoomAnimateBg(Entity* self) {
     s32 angle;
 
     WarpBackgroundPhase += 0x10;
-    DAT_060E2494 = (rsin(WarpBackgroundPhase) >> 8) + 0xD0;
-    if (DAT_060E2494 < 0) {
-        DAT_060E2494 = 0;
-    } else if (DAT_060E2494 > 0xFF) {
-        DAT_060E2494 = 0xFF;
+    WarpBackgroundBrightness = (rsin(WarpBackgroundPhase) >> 8) + 0xD0;
+    if (WarpBackgroundBrightness < 0) {
+        WarpBackgroundBrightness = 0;
+    } else if (WarpBackgroundBrightness > 0xFF) {
+        WarpBackgroundBrightness = 0xFF;
     }
 
-    DAT_060E2490 = (rcos(WarpBackgroundPhase) >> 8) + 0xD0;
+    WarpBackgroundAmplitiude = (rcos(WarpBackgroundPhase) >> 8) + 0xD0;
     prim = self->ext.warpRoom.primBg;
     for (i = 0; i < 0x10; i++) {
         s32 idx = prim->unk1C;
         SprGourTbl* temp = &SpGourTbl[idx];
 
         angle = bg_color_angle[(i + 0) % 0x10];
-        r = ((rsin(angle) + 0x1000) >> 6) * DAT_060E2490 / 0x800;
+        r = ((rsin(angle) + 0x1000) >> 6) * WarpBackgroundAmplitiude / 0x800;
         angle = bg_color_angle[(i + 5) % 0x10];
-        g = ((rsin(angle) + 0x1000) >> 6) * DAT_060E2490 / 0x800;
+        g = ((rsin(angle) + 0x1000) >> 6) * WarpBackgroundAmplitiude / 0x800;
         angle = bg_color_angle[(i + 10) % 0x10];
-        b = ((rsin(angle) + 0x1000) >> 6) * DAT_060E2490 / 0x800;
+        b = ((rsin(angle) + 0x1000) >> 6) * WarpBackgroundAmplitiude / 0x800;
         temp->entry[0] = RGB16_COLOR(r, g, b);
 
         angle = bg_color_angle[(i + 1) % 0x10];
-        r = ((rsin(angle) + 0x1000) >> 6) * DAT_060E2490 / 0x800;
+        r = ((rsin(angle) + 0x1000) >> 6) * WarpBackgroundAmplitiude / 0x800;
         angle = bg_color_angle[(i + 6) % 0x10];
-        g = ((rsin(angle) + 0x1000) >> 6) * DAT_060E2490 / 0x800;
+        g = ((rsin(angle) + 0x1000) >> 6) * WarpBackgroundAmplitiude / 0x800;
         angle = bg_color_angle[(i + 11) % 0x10];
-        b = ((rsin(angle) + 0x1000) >> 6) * DAT_060E2490 / 0x800;
+        b = ((rsin(angle) + 0x1000) >> 6) * WarpBackgroundAmplitiude / 0x800;
         temp->entry[1] = RGB16_COLOR(r, g, b);
 
-        r = g = b = DAT_060E2494 / 0x8;
+        r = g = b = WarpBackgroundBrightness / 0x8;
         temp->entry[2] = temp->entry[3] = RGB16_COLOR(r, g, b);
         bg_color_angle[i] += 0x20;
         prim = prim->next;

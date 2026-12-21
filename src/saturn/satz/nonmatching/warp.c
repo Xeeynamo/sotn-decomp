@@ -6,11 +6,7 @@ extern void* volatile SpGourTbl;
 extern SaturnSpriteFrameHeader* g_WarpSpriteBank16Frames[];
 extern s32 WarpBackgroundPhase;
 extern s32 g_WarpActive;
-extern Point16 g_WarpRoomCoords[6];
 extern s32 bg_color_angle[16];
-extern s32 DAT_060E2490;
-extern s32 DAT_060E2494;
-extern s32 DAT_060E2498;
 
 void WarpRoomAnimateBg(Entity* self);
 s32 AllocPrimitives(s32 type, s32 count);
@@ -129,8 +125,6 @@ _Static_assert(sizeof(ET_WarpEnemyBlood) <= sizeof(Ext), "ext size");
 
 static u16 Gray15(u32 c);
 
-static void HoldPlayer(s32 timer, s32 zPriority);
-
 static u16 FlagsToVram(u16 flags);
 
 static u16* GourEntry(Primitive* prim);
@@ -138,143 +132,6 @@ static u16* GourEntry(Primitive* prim);
 static u16 Gray15_b5(u32 c);
 
 static u16 Gray15(u32 c) { return (c << 10) + (c << 5) + c + 0x8000; }
-
-static void HoldPlayer(s32 timer, s32 zPriority) {
-    g_Player.padSim = 0;
-    g_Player.demo_timer = timer;
-    DAT_0605C668 = 0;
-    if (zPriority) {
-        ((s32*)&g_unkGraphicsStruct)[4] = zPriority;
-        if (PLAYER.unk0 != NULL) {
-            PLAYER.unk0->zPriority = zPriority;
-        }
-    }
-}
-
-void func_060DC040(Entity* self) {
-    ET_WarpRoom2* ext = (ET_WarpRoom2*)&self->ext;
-    Entity* entity;
-    s32 primIndex, i, moveX, moveY, room;
-    u16 c;
-
-    switch (self->step) {
-    case 0:
-        TekiInit(self, 5);
-        self->step++;
-        primIndex = AllocPrimitives(3, 26);
-        if (primIndex == -1) {
-            self->step = 0;
-            return;
-        }
-        self->flags |= FLAG_HAS_PRIMS;
-        self->primIndex = primIndex;
-        func_060DC4D4(self);
-        DAT_060E2490 = 0x100;
-        for (i = 0; i < 32; i++) {
-            entity = AllocEntity(&g_Entities[160], &g_Entities[256]);
-            if (entity != NULL) {
-                CreateEntityFromCurrentEntity(23, entity);
-                entity->posY.i.hi = 0xCC - g_Tilemap.scrollY.i.hi;
-                entity->posX.i.hi = (Random() & 0x7F) + 0x60;
-            }
-        }
-        self->hitboxState = 1;
-        self->hitboxOffY += 16;
-        self->hitboxWidth = 2;
-        self->hitboxHeight = 16;
-        g_CastleFlags[WRP_UNLOCKS] |= 1;
-        g_CastleFlags[WRP_UNLOCKS] |= 1 << self->params;
-        g_WarpActive = 0;
-        if ((u32)(PLAYER.posX.i.hi + g_Tilemap.scrollX.i.hi - 121) <= 78) {
-            g_Player.padSim = 0;
-            g_Player.demo_timer = 16;
-            DAT_0605C668 = 0;
-            self->step = 5;
-            g_WarpActive = 1;
-            break;
-        }
-    case 1:
-        if (!self->hitFlags || !(g_pads[0].pressed & 0x1000) || D_80097C98 ||
-            (g_Player.status & PLAYER_STATUS_READY_MASK)) {
-            break;
-        }
-        g_Player.padSim = 0;
-        g_Player.demo_timer = 0x80;
-        DAT_0605C668 = 0;
-        PLAYER.velocityX = 0;
-        PLAYER.velocityY = 0;
-        self->step++;
-        break;
-    case 2:
-        HoldPlayer(0x80, 9);
-        ext->fade += 2;
-        c = (ext->fade >> 4) + 0x10;
-        ext->primFade->unk6 = Gray15(c);
-        if (ext->fade > 96) {
-            g_WarpActive = 1;
-            PlaySfx(0x636);
-            StartColorOffsetFade(2, 127);
-            self->step++;
-        }
-        break;
-    case 3:
-        HoldPlayer(0x80, 9);
-        ext->primFade->drawMode = 49;
-        if (ext->fade <= 0xEF) {
-            ext->fade += 2;
-            c = (ext->fade >> 4) + 0x10;
-            ext->primFade->unk6 = Gray15(c);
-        }
-        if (DAT_0605BECC == 0) {
-            self->step++;
-        }
-        break;
-    case 4:
-        room = self->params + 1;
-        for (i = 0;;) {
-            if (room > 5) {
-                room = 0;
-            }
-            if ((g_CastleFlags[WRP_UNLOCKS] >> room) & 1) {
-                break;
-            }
-            i++;
-            room++;
-            if (i > 5) {
-                break;
-            }
-        }
-        DAT_060E2498 = room;
-        moveX = g_WarpRoomCoords[room].x - g_Tilemap.left;
-        moveY = g_WarpRoomCoords[room].y - g_Tilemap.top;
-        PLAYER.posX.i.hi += moveX * 0x140;
-        PLAYER.posY.i.hi += moveY << 8;
-        self->step = 0x80;
-        D_80097C98 = 2;
-        break;
-    case 5:
-        HoldPlayer(16, 0x90);
-        ext->fade = 0;
-        ext->primFade->unk6 = (s16)0xC210;
-        ext->fadeOut = 0xF8;
-        self->step++;
-    case 6:
-        g_Player.padSim = 0;
-        g_Player.demo_timer = 16;
-        DAT_0605C668 = 0;
-        ext->fadeOut -= 4;
-        if (DAT_0605BECC == 0) {
-            ext->fadeOut = 0;
-            DAT_0605C668 = 1;
-            self->step = 1;
-        }
-        if (ext->fadeOut <= 39) {
-            g_WarpActive = 0;
-        }
-        break;
-    }
-    WarpRoomAnimateBg(self);
-}
 
 void func_060DC4D4(Entity* self) {
     ET_WarpRoom2* ext = (ET_WarpRoom2*)&self->ext;

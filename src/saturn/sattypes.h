@@ -732,6 +732,8 @@ typedef struct {
     /* 0x7C */ s32 : 32;
     /* 0x80 */ Primitive* primFade;
     /* 0x84 */ s32 unk88;
+    /* 0x88 */ u16 unk88_2;
+    /* 0x8A */ u16 unk8A;
 } ET_WarpRoom;
 
 typedef struct {
@@ -1262,7 +1264,7 @@ typedef struct {
     s32 D_800973FC;
     s32 pauseEnemies;
     s32 : 32;
-    s32 : 32;
+    s32 g_zEntityCenter;
     s32 unk14;
     s32 BottomCornerTextTimer;
     s32 BottomCornerTextPrims;

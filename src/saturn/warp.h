@@ -89,7 +89,7 @@ extern SaturnSpritePalette2 g_WarpSpriteBank16Palettes;
 extern SaturnSpriteImage g_WarpSpriteBank16Images[];
 extern SaturnSpriteResource g_WarpSpriteBank16;
 void EntityWarpSmallRocks(Entity* self);
-void func_060DC040(Entity* self);
+void EntityWarpRoom(Entity* self);
 void EntityStageNamePopup(Entity* self);
 void InitSolidProp(Entity* self);
 void EntityWarpRedDoor(Entity* self);
