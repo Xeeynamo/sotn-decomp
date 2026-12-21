@@ -89,8 +89,9 @@ void EntityWarpSmallRocks(Entity* self) {
     case 0:
         TekiInit(self, 5);
         self->step++;
-        sprite = CreateSpriteObject(g_WarpSpriteBank16.allocationIndex,
-                                    g_WarpSpriteBank16.flags, g_WarpSpriteBank16.images, 1);
+        sprite = CreateSpriteObject(
+            g_WarpSpriteBank16.allocationIndex, g_WarpSpriteBank16.flags,
+            g_WarpSpriteBank16.images, 1);
         self->unk0 = sprite;
         self->drawFlags = ENTITY_ROTATE;
         self->rotate = Random() * 0x10;
