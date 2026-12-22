@@ -787,7 +787,7 @@ void func_060E7508(Entity* self) {
         if (g_pads[0].pressed & 0x700) {
             g_WorkBuffer.save.unk4 = self->ext.save.unk28;
             g_WorkBuffer.save.unk5 = self->ext.save.unk2C;
-            g_Player.padSim = 0;
+            g_Player.padSim = PAD_NONE;
             g_Player.demo_timer = 1;
         } else {
             DAT_0605C668 = 1;
@@ -1043,7 +1043,7 @@ void func_060E7508(Entity* self) {
             self->ext.save.unk8, 3, self->ext.save.unk24, self->ext.save.unk20);
         self->ext.save.unk20 -= 2;
         if ((g_Player.demo_timer == 0) && (g_pads[0].pressed & 0x700)) {
-            g_Player.padSim = 0;
+            g_Player.padSim = PAD_NONE;
             g_Player.demo_timer = 1;
             if (self->ext.save.unk20 < 1) {
                 self->ext.save.unk20 = 0;

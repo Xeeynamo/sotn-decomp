@@ -245,6 +245,7 @@ extern SpriteObject g_SpriteObjectPool[SPRITE_OBJECT_MAX];
 u8* GetRoomLoadDefTable(u16 arg0);
 s32 func_800FD6C4(EquipKind equipTypeFilter);
 u8* GetEquipOrder(EquipKind kind);
+u16 GetSideToPlayer2(void);
 
 extern s32 DAT_0605D7F4;
 extern s32 DAT_0605D7FC;

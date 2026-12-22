@@ -86,6 +86,7 @@ typedef enum {
 #define SFX_STOMP_SOFT_A 0x64B
 #define SFX_SAVE_HEARTBEAT 0x64D
 #define SFX_BAT_SCREECH 0x64E
+#define SFX_DOOR_CLOSE_A 0x64F
 #define SFX_WEAPON_HIT_A 0x678
 #define SFX_HEART_PICKUP 0x67A
 #define SFX_UI_MOVE 0x67B

@@ -21,12 +21,15 @@ extern s32 g_WarpActive;
 extern Point16 WarpRoomCoords[];
 extern s32 WarpBackgroundAmplitiude;
 extern s32 WarpBackgroundBrightness;
+extern s32 WarpBackgroundPhase;
 extern s32 DestinationWarpRoom;
 
 void func_060DC4D4(Entity* self);
 void WarpRoomAnimateBg(Entity* self);
 void StartColorOffsetFade(s32, u16);
 void FreePrimitives(s32);
+void AddToInventory(u16 id, EquipKind kind);
+void PlaySfxVolPan();
 
 #define PLAYER_STATUS_READY_MASK 0xC5CF3EF7
 
@@ -70,7 +73,7 @@ void EntityWarpRoom(Entity* self) {
         g_WarpActive = 0;
         moveX = PLAYER.posX.i.hi + g_Tilemap.scrollX.i.hi;
         if (moveX > 0x78 && moveX < 0xC8) {
-            g_Player.padSim = 0;
+            g_Player.padSim = PAD_NONE;
             g_Player.demo_timer = 0x10;
             DAT_0605C668 = 0;
             self->step = 5;
@@ -82,7 +85,7 @@ void EntityWarpRoom(Entity* self) {
         if (self->hitFlags != 0 && g_pads[0].pressed & PAD_UP) {
             if (D_80097C98 == 0 &&
                 !(g_Player.status & PLAYER_STATUS_READY_MASK)) {
-                g_Player.padSim = 0;
+                g_Player.padSim = PAD_NONE;
                 g_Player.demo_timer = 0x80;
                 DAT_0605C668 = 0;
                 entity = &PLAYER;
@@ -94,7 +97,7 @@ void EntityWarpRoom(Entity* self) {
         break;
 
     case 2:
-        g_Player.padSim = 0;
+        g_Player.padSim = PAD_NONE;
         g_Player.demo_timer = 0x80;
         DAT_0605C668 = 0;
         entity = &PLAYER;
@@ -115,7 +118,7 @@ void EntityWarpRoom(Entity* self) {
         break;
 
     case 3:
-        g_Player.padSim = 0;
+        g_Player.padSim = PAD_NONE;
         g_Player.demo_timer = 0x80;
         DAT_0605C668 = 0;
         entity = &PLAYER;
@@ -158,7 +161,7 @@ void EntityWarpRoom(Entity* self) {
         break;
 
     case 5:
-        g_Player.padSim = 0;
+        g_Player.padSim = PAD_NONE;
         g_Player.demo_timer = 0x10;
         DAT_0605C668 = 0;
         entity = &PLAYER;
@@ -173,7 +176,7 @@ void EntityWarpRoom(Entity* self) {
         self->step++;
         /* fallthrough */
     case 6:
-        g_Player.padSim = 0;
+        g_Player.padSim = PAD_NONE;
         g_Player.demo_timer = 0x10;
         DAT_0605C668 = 0;
         self->ext.warpRoom.unk8A -= 4;
@@ -201,9 +204,6 @@ extern SprGourTbl* SpGourTbl;
 
 static SprGourTbl* GetGourTbl(u16 idx) { return &SpGourTbl[idx]; }
 
-extern SaturnSpriteFrameHeader* g_WarpSpriteBank16Frames[];
-extern SaturnSpriteResource g_WarpSpriteBank16;
-extern s32 WarpBackgroundPhase;
 extern u32 bg_color_angle[];
 
 // inlined in the final chunk of code from EntityWarpRoom on PSX
@@ -417,8 +417,8 @@ static void PrizeDropFall2(u16 arg0) {
 }
 
 extern s16 g_PrizeDropCollisionOffsets[];
-extern char* g_WarpGoldCollectTexts[];
-extern u8* g_WarpPrizeAnimations[];
+extern char* g_goldCollectTexts[];
+extern u8* g_SubweaponAnimPrizeDrop[];
 extern s8 c_HeartPrizes[];
 extern u32 c_GoldPrizes[];
 
@@ -442,7 +442,7 @@ static void CollectGold(u16 goldSize) {
         FreePrimitives(g_unkGraphicsStruct.BottomCornerTextPrims);
         g_unkGraphicsStruct.BottomCornerTextTimer = 0;
     }
-    BottomCornerText(g_WarpGoldCollectTexts[goldSize], true);
+    BottomCornerText(g_goldCollectTexts[goldSize], true);
     DestroyEntity(g_CurrentEntity);
 }
 
@@ -515,8 +515,8 @@ void EntityPrizeDrop(Entity* self) {
 
     itemId = self->params & 0x7FFF;
     if (self->step != 0) {
-        AnimateEntityWithSpriteData(
-            self, g_WarpPrizeAnimations[itemId], g_SaturnSharedBreakableFrames);
+        AnimateEntityWithSpriteData(self, g_SubweaponAnimPrizeDrop[itemId],
+                                    g_SaturnSharedBreakableFrames);
     }
     if (self->step > 1 && self->step < 5) {
         if (self->hitFlags != 0) {
@@ -745,8 +745,6 @@ void EntityPrizeDrop(Entity* self) {
 
 extern s16 g_PrizeDropCollisionOffsets[];
 extern u16 g_ItemIconSlots[];
-
-void AddToInventory(u16 id, EquipKind kind);
 
 static void BlinkItem(Entity* self, u16 timer) {
     Primitive* prim;
@@ -1200,7 +1198,225 @@ void EntityPersistentItemDrop(Entity* self) {
 
 INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60DE9A4, EntityWarpMessageBox);
 
-INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60DEEB8, EntityWarpRedDoor);
+void EntityRedDoor(Entity* self) {
+    s16 endX;
+    s16 x;
+    s16 angle;
+    s32 i;
+    Primitive* prim;
+    Entity* player;
+    u16 shade;
+
+    player = &PLAYER;
+
+    switch (self->step) {
+    case 0:
+        TekiInit(self, 3);
+        self->unk0 = CreateSpriteObject(
+            g_SaturnSharedSpriteBank3Resource.allocationIndex,
+            g_SaturnSharedSpriteBank3Resource.flags,
+            g_SaturnSharedSpriteBank3Resource.images, 3);
+        self->animCurFrame = 1;
+        self->step++;
+        if (func_060DF580(self) == 0) {
+            return;
+        }
+        break;
+
+    case 1:
+        if (player->facingLeft != ((GetSideToPlayer2() & 1) ^ 1)) {
+            break;
+        }
+        if ((player->step != 0x19 || g_PlayableCharacter == 0) &&
+            (player->step != 0x13 || g_PlayableCharacter != 0) &&
+            player->step != 1) {
+            break;
+        }
+
+        if (EntityIsNearPlayer(self) != 0) {
+            if (!(self->params & 0x100)) {
+                PlaySfxVolPan(SFX_DOOR_OPEN, 0x60, -6);
+            } else {
+                PlaySfxVolPan(SFX_DOOR_OPEN, 0x60, 6);
+            }
+            prim = self->ext.redDoor.unk84;
+            for (i = 0; prim != NULL; i++) {
+                if (i == 0) {
+                    prim->drawMode &= ~8;
+                }
+                if ((i == 1) && !(self->params & 0x100)) {
+                    prim->drawMode &= ~8;
+                }
+                if ((i == 2) && (self->params & 0x100)) {
+                    prim->drawMode &= ~8;
+                }
+                prim = prim->next;
+            }
+            self->animCurFrame = 0;
+            self->unk0->flags |= 8;
+            prim = self->ext.redDoor.unk88;
+            prim->drawMode |= 8;
+            g_Player.padSim = PAD_NONE;
+            g_Player.demo_timer = 2;
+            self->step++;
+        }
+        break;
+
+    case 2:
+        g_Player.padSim = PAD_NONE;
+        g_Player.demo_timer = 0x18;
+        if (!(self->params & 0x100)) {
+            self->ext.redDoor.angle += 0x20;
+            if (self->ext.redDoor.angle >= 0x1000) {
+                self->ext.redDoor.angle = 0x1000;
+            }
+            if (self->ext.redDoor.angle == 0x1000) {
+                self->step++;
+            }
+        } else {
+            self->ext.redDoor.angle -= 0x20;
+            if (self->ext.redDoor.angle <= 0x800) {
+                self->ext.redDoor.angle = 0x800;
+            }
+            if (self->ext.redDoor.angle == 0x800) {
+                self->step++;
+            }
+        }
+        break;
+
+    case 3:
+        if (g_Player.demo_timer > 3) {
+            return;
+        }
+        g_Player.padSim = !(self->params & 0x100) ? PAD_LEFT : PAD_RIGHT;
+        g_Player.demo_timer = 3;
+        break;
+
+    case 4:
+        g_Player.padSim = !(self->params & 0x100) ? PAD_RIGHT : PAD_LEFT;
+        g_Player.demo_timer = 4;
+        if (EntityIsNearPlayer(self) == 0) {
+            self->step++;
+        }
+        break;
+
+    case 5:
+        g_Player.padSim = PAD_NONE;
+        g_Player.demo_timer = 4;
+        if (!(self->params & 0x100)) {
+            self->ext.redDoor.angle -= 0x20;
+            if (self->ext.redDoor.angle <= 0xC00) {
+                self->ext.redDoor.angle = 0xC00;
+            }
+        } else {
+            self->ext.redDoor.angle += 0x20;
+            if (self->ext.redDoor.angle >= 0xC00) {
+                self->ext.redDoor.angle = 0xC00;
+            }
+        }
+        if (self->ext.redDoor.angle == 0xC00) {
+            prim = self->ext.redDoor.unk84;
+            while (prim != NULL) {
+                prim->drawMode |= 8;
+                prim = prim->next;
+            }
+
+            if (!(self->params & 0x100)) {
+                PlaySfxVolPan(SFX_DOOR_CLOSE_A, 0x60, -6);
+            } else {
+                PlaySfxVolPan(SFX_DOOR_CLOSE_A, 0x60, 6);
+            }
+            self->animCurFrame = 1;
+            self->unk0->flags &= ~8;
+            prim = self->ext.redDoor.unk88;
+            prim->drawMode &= ~8;
+            self->step = 1;
+        }
+        break;
+    }
+    if (self->step != 1) {
+        func_06064588(1, 1);
+        func_8010E168(1, 0x20);
+    }
+    x = self->posX.i.hi - self->ext.redDoor.xOffset;
+    if (self->params & 0x100) {
+        x--;
+    } else {
+        x++;
+    }
+    angle = self->ext.redDoor.angle;
+    prim = self->ext.redDoor.unk84;
+    for (i = 0; prim != NULL; i++) {
+        SprGourTbl* gourTbl = GetGourTbl(prim->unk1C);
+        if (!(prim->drawMode & 8)) {
+            if (!(self->params & 0x100)) {
+                if (i == 0) {
+                    endX = prim->x0 = x + ((rcos(angle) * 0x28) >> 0xC);
+                    prim->x2 = prim->x0 - (((rsin(angle) >> 4) * 8) >> 8);
+                    if (angle > 0xF80) {
+                        prim->x2 = prim->x0;
+                    }
+                    if (angle == 0x1000) {
+                        gourTbl->entry[1] = gourTbl->entry[3] =
+                            RGB16_COLOR(8, 8, 8);
+                    } else {
+                        shade = 0x7F - ((angle & 0x3FF) >> 4);
+                        shade /= 8;
+                        gourTbl->entry[1] = gourTbl->entry[3] =
+                            RGB16_COLOR(shade, shade, shade);
+                    }
+                } else {
+                    prim->x0 = x;
+                    prim->x2 = endX;
+                    if (angle == 0x1000) {
+                        gourTbl->entry[0] = gourTbl->entry[2] =
+                            RGB16_COLOR(8, 8, 8);
+                    } else {
+                        shade = (angle & 0x3FF) >> 4;
+                        shade /= 8;
+                        gourTbl->entry[0] = gourTbl->entry[2] =
+                            RGB16_COLOR(shade, shade, shade);
+                    }
+                }
+            } else {
+                if (i == 0) {
+                    endX = prim->x2 = x + ((rcos(angle) * 0x28) >> 0xC);
+                    prim->x0 = prim->x2 + (((rsin(angle) >> 4) * 8) >> 8);
+                    if (angle < 0x880) {
+                        prim->x0 = prim->x2;
+                    }
+                    if (angle == 0x800) {
+                        gourTbl->entry[0] = gourTbl->entry[2] =
+                            RGB16_COLOR(16, 16, 16);
+                    } else {
+                        shade = 0x3F + ((angle & 0x3FF) >> 4);
+                        shade /= 8;
+                        gourTbl->entry[0] = gourTbl->entry[2] =
+                            RGB16_COLOR(shade, shade, shade);
+                    }
+                } else {
+                    prim->x0 = endX - 1;
+                    prim->x2 = x;
+                    if (angle == 0x800) {
+                        gourTbl->entry[1] = gourTbl->entry[3] =
+                            RGB16_COLOR(8, 8, 8);
+                    } else {
+                        shade = 0x3F - ((angle & 0x3FF) >> 4);
+                        shade /= 8;
+                        gourTbl->entry[1] = gourTbl->entry[3] =
+                            RGB16_COLOR(shade, shade, shade);
+                    }
+                }
+            }
+        }
+        prim = prim->next;
+    }
+    SetEntityCollisionTiles(self);
+    if (self->unk0 != NULL) {
+        self->unk0->posX = self->posX.val;
+        self->unk0->posY = self->posY.val;
+    }
+}
 
 s32 EntityIsNearPlayer(Entity* self) {
     Entity* player = &PLAYER;
@@ -1218,8 +1434,6 @@ s32 EntityIsNearPlayer(Entity* self) {
     }
     return 1;
 }
-
-void PlaySfxVolPan();
 
 s32 func_060DF580(Entity* self) {
     Primitive* prim;
@@ -1298,7 +1512,7 @@ s32 func_060DF580(Entity* self) {
         prim->drawMode |= 8;
         self->step = 4;
         PLAYER.velocityY = 0;
-        g_Player.padSim = 0;
+        g_Player.padSim = PAD_NONE;
         g_Player.demo_timer = 0x18;
     } else {
         self->ext.redDoor.angle = 0xC00;

@@ -1116,8 +1116,8 @@ s32 GetSideToPlayer(Entity* self) {
 
 // func_0607AB1C
 // saturn unique?
-s32 GetSideToPlayer2(Entity* self) {
-    s16 side = 0;
+u16 GetSideToPlayer2() {
+    u16 side = 0;
 
     if (g_CurrentEntity->posX.val > PLAYER.posX.val) {
         side = 1;
@@ -1633,16 +1633,16 @@ void CheckCollision(s32 x, s32 y, Collider* res, u16 unk) {
     } else {
         u32 A;
         u16 B;
-        u16 C;
-        u16 D;
-        u16 E;
+        u16 scrollX;
+        u16 scrollY;
+        u16 tileIdx;
         posX = posX * 4 / 5;
         A = DAT_0605CD90[0].width * 4 / 5;
         B = A / 2;
-        C = posX >> 20;
-        D = posY >> 20;
-        E = C + D * B;
-        colType = DAT_0608FFF8[E];
+        scrollX = posX >> 20;
+        scrollY = posY >> 20;
+        tileIdx = scrollX + scrollY * B;
+        colType = DAT_0608FFF8[tileIdx];
         res->effects = EFFECT_NONE;
     }
     res->unk4 = res->unk14 = -(posX & 0xF0000);

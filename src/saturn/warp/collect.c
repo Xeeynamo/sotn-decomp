@@ -19,7 +19,7 @@ extern char g_WarpGoldText50[];
 extern char g_WarpGoldText25[];
 extern char g_WarpGoldText1[];
 
-char* g_WarpGoldCollectTexts[10] = {
+char* g_goldCollectTexts[10] = {
     g_WarpGoldText1,    g_WarpGoldText25,   g_WarpGoldText50,
     g_WarpGoldText100,  g_WarpGoldText250,  g_WarpGoldText400,
     g_WarpGoldText700,  g_WarpGoldText1000, g_WarpGoldText2000,
@@ -89,7 +89,7 @@ u8 g_WarpPrizeAnim22[] = {
 };
 u8 g_WarpPrizeAnim23[] = {1, 0x8F, 0, 0};
 
-u8* g_WarpPrizeAnimations[24] = {
+u8* g_SubweaponAnimPrizeDrop[24] = {
     g_WarpPrizeAnim00, g_WarpPrizeAnim01, g_WarpPrizeAnim02, g_WarpPrizeAnim03,
     g_WarpPrizeAnim04, g_WarpPrizeAnim05, g_WarpPrizeAnim06, g_WarpPrizeAnim07,
     g_WarpPrizeAnim08, g_WarpPrizeAnim09, g_WarpPrizeAnim10, g_WarpPrizeAnim11,

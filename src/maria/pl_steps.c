@@ -1143,7 +1143,7 @@ void MarStepTeleport(void) {
     Entity* e;
 
     PLAYER.velocityX = PLAYER.velocityY = 0;
-    g_Player.padSim = 0;
+    g_Player.padSim = PAD_NONE;
     g_Player.demo_timer = 4;
     switch (PLAYER.step_s) {
     case 0:

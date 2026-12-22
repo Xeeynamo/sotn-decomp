@@ -737,7 +737,7 @@ static void func_80103ED4(void) {
             D_80137E54 = 0;
             D_80097924 = D_80137EF0;
             D_8006C378 = D_80137EF4;
-            g_Player.padSim = 0;
+            g_Player.padSim = PAD_NONE;
             g_Player.demo_timer = 1;
             D_80137E4C = 6;
 #else
@@ -1526,7 +1526,7 @@ void func_80105428(void) {
         if (g_pads[0].pressed & PAD_MASK) {
             D_80097924 = D_80137EF0;
             D_8006C378 = D_80137EF4;
-            g_Player.padSim = 0;
+            g_Player.padSim = PAD_NONE;
             g_Player.demo_timer = 1;
         } else {
             g_PauseAllowed = true;
@@ -1800,7 +1800,7 @@ void func_80105428(void) {
         D_80137EEC -= 2;
         if (g_Player.demo_timer == 0) {
             if (g_pads[0].pressed & PAD_MASK) {
-                g_Player.padSim = 0;
+                g_Player.padSim = PAD_NONE;
                 g_Player.demo_timer = 1;
                 if (D_80137EEC <= 0) {
                     D_80137EEC = 0;

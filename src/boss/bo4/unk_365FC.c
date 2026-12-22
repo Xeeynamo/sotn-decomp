@@ -87,7 +87,7 @@ void EntityUnkId1B(Entity* self) {
 
     case 1:
         if ((!self->params) && (g_Player.demo_timer < 9)) {
-            g_Player.padSim = 0;
+            g_Player.padSim = PAD_NONE;
             g_Player.demo_timer = 4;
             self->ext.dopBGLight.unk84 = 1;
         }
@@ -117,11 +117,11 @@ void EntityUnkId1B(Entity* self) {
     case 3:
 #if TARGET == TARGET_PSP
         if (!self->params) {
-            g_Player.padSim = 0;
+            g_Player.padSim = PAD_NONE;
             g_Player.demo_timer = 0x18;
         }
 #else
-        g_Player.padSim = 0;
+        g_Player.padSim = PAD_NONE;
         g_Player.demo_timer = 0x18;
 #endif
         MoveEntity();

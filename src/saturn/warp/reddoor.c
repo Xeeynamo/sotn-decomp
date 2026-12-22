@@ -5,7 +5,7 @@
 
 EntityEntry g_WarpRedDoorEntry = {
     &g_SaturnSharedSpriteBank3Resource,
-    EntityWarpRedDoor,
+    EntityRedDoor,
 };
 
 u16 g_WarpRedDoorConfig[8] = {

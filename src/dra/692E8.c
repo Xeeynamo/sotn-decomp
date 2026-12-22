@@ -260,7 +260,7 @@ void AluInit() {
 
 #if VERSION >= VER_JP11
     TRANSFORM_LOCKOUT_TIMER = 0x10;
-    g_Player.padSim = 0;
+    g_Player.padSim = PAD_NONE;
     g_Player.demo_timer = 16;
 #endif
     D_80137FB8 = 0;
@@ -512,7 +512,7 @@ void func_8010A234(s32 arg0) {
         }
         // Alucard says "WHAT?!" when first putting on Axe Lord Armor
         PlaySfx(SFX_VO_ALU_WHAT);
-        g_Player.padSim = 0;
+        g_Player.padSim = PAD_NONE;
         g_Player.demo_timer = 32;
         func_8010FAF4();
         weapon = (int (*)())D_8017A000.EntityWeaponAttack;
