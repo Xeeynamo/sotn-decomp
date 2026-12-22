@@ -91,6 +91,7 @@ typedef enum {
 #define SFX_UI_MOVE 0x67B
 #define SFX_ITEM_PICKUP 0x67C
 #define SFX_UI_SUBWEAPON_TINK 0x6A4
+#define SFX_GOLD_PICKUP 0x6A9
 #define SFX_UI_ALERT_TINK 0x6AD
 #define SFX_SAVE_COFFIN_SWISH 0x6E0
 #define SFX_RIC_SUC_REVIVE 0x6E2
@@ -396,7 +397,7 @@ typedef struct {
     s16 : 16;
     s32 fallSpeed;
     s16 gravity;
-    u16 sparkleTimer;
+    s16 sparkleTimer;
     u16 iconSlot;
     s16 : 16;
     s32 : 32;

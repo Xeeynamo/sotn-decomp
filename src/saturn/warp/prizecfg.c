@@ -1,14 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "sattypes.h"
 
-typedef struct {
-    s8 values[2];
-    u8 padding[2];
-} WarpHeartPrizeValues;
+s8 c_HeartPrizes[] = {1, 5};
 
-WarpHeartPrizeValues g_WarpHeartPrizes = {{1, 5}, {0, 0}};
-
-u32 g_WarpGoldPrizes[10] = {
+u32 c_GoldPrizes[10] = {
     1, 25, 50, 100, 250, 400, 700, 1000, 2000, 5000,
 };
 

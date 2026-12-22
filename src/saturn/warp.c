@@ -26,6 +26,7 @@ extern s32 DestinationWarpRoom;
 void func_060DC4D4(Entity* self);
 void WarpRoomAnimateBg(Entity* self);
 void StartColorOffsetFade(s32, u16);
+void FreePrimitives(s32);
 
 #define PLAYER_STATUS_READY_MASK 0xC5CF3EF7
 
@@ -380,7 +381,7 @@ static void PrizeDropFall(void) {
     }
 }
 
-void PrizeDropFall2(u16 arg0) {
+static void PrizeDropFall2(u16 arg0) {
     Collider collider;
     Entity* self;
 
@@ -415,7 +416,37 @@ void PrizeDropFall2(u16 arg0) {
     }
 }
 
-void CollectSubweapon(u16 subWeaponIdx) {
+extern s16 g_PrizeDropCollisionOffsets[];
+extern char* g_WarpGoldCollectTexts[];
+extern u8* g_WarpPrizeAnimations[];
+extern s8 c_HeartPrizes[];
+extern u32 c_GoldPrizes[];
+
+static void CollectHeart(u16 heartIdx) {
+    PlaySfx(SFX_HEART_PICKUP);
+    g_Status.hearts += c_HeartPrizes[heartIdx];
+    if (g_Status.hearts > g_Status.heartsMax) {
+        g_Status.hearts = g_Status.heartsMax;
+    }
+    DestroyEntity(g_CurrentEntity);
+}
+
+static void CollectGold(u16 goldSize) {
+    PlaySfx(SFX_GOLD_PICKUP);
+    goldSize -= 2;
+    g_Status.gold += c_GoldPrizes[goldSize];
+    if (g_Status.gold > 999999) {
+        g_Status.gold = 999999;
+    }
+    if (g_unkGraphicsStruct.BottomCornerTextTimer != 0) {
+        FreePrimitives(g_unkGraphicsStruct.BottomCornerTextPrims);
+        g_unkGraphicsStruct.BottomCornerTextTimer = 0;
+    }
+    BottomCornerText(g_WarpGoldCollectTexts[goldSize], true);
+    DestroyEntity(g_CurrentEntity);
+}
+
+static void CollectSubweapon(u16 subWeaponIdx) {
     Entity* entity;
     Entity* player;
     SpriteObject* sprite;
@@ -452,12 +483,269 @@ void CollectSubweapon(u16 subWeaponIdx) {
     }
 }
 
-INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60DD038, EntityPrizeDrop);
+static void CollectHeartVessel(void) {
+    if (g_PlayableCharacter != 0) {
+        PlaySfx(SFX_HEART_PICKUP);
+        g_Status.hearts += 30;
+        if (g_Status.hearts > g_Status.heartsMax) {
+            g_Status.hearts = g_Status.heartsMax;
+        }
+    } else {
+        PlaySfx(SFX_HEART_PICKUP);
+        func_800FE044(5, 0x4000);
+    }
+    DestroyEntity(g_CurrentEntity);
+}
+
+static void CollectLifeVessel(void) {
+    PlaySfx(SFX_HEART_PICKUP);
+    func_800FE044(5, 0x8000);
+    DestroyEntity(g_CurrentEntity);
+}
+
+static void CollectDummy(void) { DestroyEntity(g_CurrentEntity); }
+
+void EntityPrizeDrop(Entity* self) {
+    Collider col;
+    Primitive* prim;
+    SpriteObject* sprite;
+    s32 primIndex;
+    s16 index;
+    u16 itemId;
+
+    itemId = self->params & 0x7FFF;
+    if (self->step != 0) {
+        AnimateEntityWithSpriteData(
+            self, g_WarpPrizeAnimations[itemId], g_SaturnSharedBreakableFrames);
+    }
+    if (self->step > 1 && self->step < 5) {
+        if (self->hitFlags != 0) {
+            self->step = 5;
+        }
+    }
+    self->palette = 0;
+    if (self->unk6D[0] > 0x17) {
+        if (!(g_GameTimer & 2)) {
+            if (self->params != 1) {
+                self->palette = 0x815F;
+            }
+        }
+    }
+    switch (self->step) {
+    case 0:
+        TekiInit(self, 1);
+        self->unk0 = CreateSpriteObject(
+            g_SaturnSharedSpriteBank0Resource.allocationIndex,
+            g_SaturnSharedSpriteBank0Resource.flags,
+            g_SaturnSharedSpriteBank0Resource.images, 3);
+        self->step++;
+        self->unk0->zPriority = 0x84;
+        self->blendMode = 0;
+        if (itemId > 0x17) {
+            self->params = 0;
+            itemId = 0;
+        }
+        if (itemId >= 0xE && itemId < 0x17 &&
+            (itemId == aluric_subweapons_id[g_Status.subWeapon])) {
+            itemId = 1;
+            self->params = 1;
+        }
+        if ((itemId == 0) || (itemId == 2)) {
+            self->hitboxWidth = 5;
+        }
+        break;
+
+    case 1:
+        CheckCollision(self->posX.val, self->posY.val, &col, 0);
+        if (col.effects & 7) {
+            DestroyEntity(self);
+        } else {
+            self->step++;
+            index = self->ext.equipItemDrop.castleFlag;
+            if (index != 0) {
+                index--;
+                g_CastleFlags[(index >> 3) + ENEMY_LIST_RAREDROP_1B0] |=
+                    1 << (index & 7);
+            }
+        }
+        if (itemId == 0) {
+            self->ext.equipItemDrop.fallSpeed = FIX(-1);
+            self->ext.equipItemDrop.gravity = FIX(0.03125);
+        }
+        break;
+
+    case 2:
+        if (self->velocityY < 0) {
+            CheckCollision(self->posX.val, self->posY.val - FIX(7), &col, 0);
+            if (col.effects & 5) {
+                self->velocityY = 0;
+            }
+        }
+        MoveEntity(self);
+        CheckCollision(self->posX.val, self->posY.val + FIX(7), &col, 0);
+        if (itemId != 0) {
+            if ((col.effects & 5) && (self->velocityY > 0)) {
+                self->velocityX = 0;
+                self->velocityY = 0;
+                self->posY.i.hi += col.unk18 >> 0x10;
+                self->ext.equipItemDrop.aliveTimer = 0xF0;
+                self->step++;
+            } else {
+                FallEntity(self);
+            }
+            SyncSpriteObjectPos(self);
+            CheckFieldCollision(self, g_PrizeDropCollisionOffsets, 2);
+        } else if (col.effects & 5) {
+            self->posY.i.hi += col.unk18 >> 0x10;
+            self->ext.equipItemDrop.aliveTimer = 0x60;
+            self->step++;
+        } else {
+            PrizeDropFall();
+        }
+        break;
+
+    case 3:
+        PrizeDropFall2(itemId);
+        if (!(self->params & 0x8000)) {
+            if (!--self->ext.equipItemDrop.aliveTimer) {
+                if (itemId != 0) {
+                    self->ext.equipItemDrop.aliveTimer = 0x50;
+                } else {
+                    self->ext.equipItemDrop.aliveTimer = 0x40;
+                }
+                self->step++;
+            }
+        }
+        break;
+
+    case 4:
+        PrizeDropFall2(itemId);
+        if (!--self->ext.equipItemDrop.aliveTimer) {
+            DestroyEntity(self);
+        } else {
+            if (self->ext.equipItemDrop.aliveTimer & 2) {
+                self->animCurFrame = 0;
+                self->unk0->flags |= 8;
+            }
+        }
+        break;
+
+    case 5:
+        if (itemId < 2) {
+            CollectHeart(itemId);
+        } else if (itemId < 0xC) {
+            CollectGold(itemId);
+        } else if (itemId == 0xC) {
+            CollectHeartVessel();
+        } else if (itemId < 0xE) {
+            CollectDummy();
+        } else if (itemId < 0x17) {
+            CollectSubweapon(itemId);
+        } else if (itemId == 0x17) {
+            CollectLifeVessel();
+        } else {
+            DestroyEntity(self);
+        }
+        break;
+    case 6:
+    case 7:
+        switch (self->step_s) {
+        case 0:
+            self->animCurFrame = 0;
+            self->unk0->flags |= 8;
+            if (itemId >= 0xE && itemId < 0x17) {
+                if (itemId == aluric_subweapons_id[g_Status.subWeapon]) {
+                    self->params = 1;
+                }
+            }
+            primIndex = AllocPrimitives(0x8001, 1);
+            if (primIndex != -1) {
+                u16 temp_2;
+                SprGourTbl* gourTbl;
+                self->primIndex = primIndex;
+                self->flags |= FLAG_HAS_PRIMS;
+                prim = &g_PrimBuf[primIndex];
+                gourTbl = GetGourTbl(prim->unk1C);
+                prim->unk6 = LookupTblNoToVram(
+                    g_SaturnSharedSpriteBank0Resource.flags + 3);
+                SetUnk(prim, DAT_0605AEC0[g_SaturnSharedSpriteBank0Resource
+                                              .allocationIndex +
+                                          0x2D]);
+                temp_2 = self->unk0->zPriority;
+                prim->priority = temp_2 + 1;
+                prim->drawMode = 8;
+                gourTbl->entry[0] = gourTbl->entry[1] = gourTbl->entry[2] =
+                    gourTbl->entry[3] = RGB16_COLOR(16, 16, 16);
+            }
+            self->step_s++;
+            break;
+
+        case 1:
+            MoveEntity(self);
+            CheckCollision(self->posX.val, self->posY.val + FIX(7), &col, 0);
+            if ((col.effects & 5) && (self->velocityY > 0)) {
+                self->velocityX = 0;
+                self->velocityY = 0;
+                self->posY.i.hi += col.unk18 >> 0x10;
+                self->step_s++;
+            } else {
+                FallEntity(self);
+            }
+            SyncSpriteObjectPos(self);
+            CheckFieldCollision(self, g_PrizeDropCollisionOffsets, 2);
+            self->animCurFrame = 0;
+            self->unk0->flags |= 8;
+            if (self->ext.equipItemDrop.sparkleTimer != 0) {
+                self->ext.equipItemDrop.sparkleTimer--;
+            } else {
+                prim = &g_PrimBuf[self->primIndex];
+                prim->x0 = self->posX.i.hi - 1;
+                prim->x2 = self->posX.i.hi + 1;
+                prim->y0 = self->posY.i.hi - 1;
+                prim->y2 = self->posY.i.hi + 1;
+                prim->drawMode = 0x37;
+            }
+            break;
+        case 2:
+            PrizeDropFall2(itemId);
+            prim = &g_PrimBuf[self->primIndex];
+            self->ext.equipItemDrop.sparkleTimer++;
+            if (self->ext.equipItemDrop.sparkleTimer <= 0x10) {
+                index = self->ext.equipItemDrop.sparkleTimer;
+                self->animCurFrame = 0;
+                self->unk0->flags |= 8;
+            } else {
+                SprGourTbl* gourTbl;
+                index = 0x20 - self->ext.equipItemDrop.sparkleTimer;
+                gourTbl = GetGourTbl(prim->unk1C);
+                gourTbl->entry[0] = gourTbl->entry[1] = gourTbl->entry[2] =
+                    gourTbl->entry[3] = RGB16_COLOR(index, index, index);
+            }
+            prim->x0 = self->posX.i.hi - index;
+            prim->x2 = self->posX.i.hi + index;
+            prim->y0 = self->posY.i.hi - index;
+            prim->y2 = self->posY.i.hi + index;
+            if (self->ext.equipItemDrop.sparkleTimer == 0x20) {
+                FreePrimitives(self->primIndex);
+                self->flags &= ~FLAG_HAS_PRIMS;
+                self->ext.equipItemDrop.aliveTimer = 0xD0;
+                self->step = 3;
+                self->step_s = 0;
+            }
+            break;
+        }
+        break;
+    }
+    sprite = self->unk0;
+    if (sprite != NULL) {
+        sprite->posX = self->posX.val;
+        sprite->posY = self->posY.val;
+    }
+}
 
 extern s16 g_PrizeDropCollisionOffsets[];
 extern u16 g_ItemIconSlots[];
 
-void FreePrimitives(s32);
 void AddToInventory(u16 id, EquipKind kind);
 
 static void BlinkItem(Entity* self, u16 timer) {
@@ -729,7 +1017,7 @@ void EntityRelicOrb(Entity* self) {
         break;
 
     case 5:
-        func_0606FA30(relicId, 0x2000);
+        func_800FE044(relicId, 0x2000);
         if (relicId > 0x15 && relicId < 0x14) {
             g_Status.relics[relicId] ^= 2;
         }

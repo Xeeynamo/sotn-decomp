@@ -475,7 +475,7 @@ void EntityPrizeDrop(Entity* self) {
         }
         if (!itemId) {
             self->ext.equipItemDrop.fallSpeed = FIX(-1);
-            self->ext.equipItemDrop.gravity = 0x800;
+            self->ext.equipItemDrop.gravity = FIX(0.03125);
         }
         break;
     case 2:

@@ -94,7 +94,6 @@ void EntityWarpRoom(Entity* self);
 void EntityStageNamePopup(Entity* self);
 void InitSolidProp(Entity* self);
 void EntityWarpRedDoor(Entity* self);
-extern u32 g_WarpGoldPrizes[10];
 extern s16 aluric_subweapons_idx[];
 extern u16 aluric_subweapons_id[];
 void CheckCollision(s32 x, s32 y, Collider* res, u16 unk);

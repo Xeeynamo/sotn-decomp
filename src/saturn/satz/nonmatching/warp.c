@@ -62,10 +62,6 @@ _Static_assert(sizeof(ET_WarpDoor) <= sizeof(Ext), "ext size");
 
 #define DOOR(e) ((ET_WarpDoor*)&(e)->ext)
 
-extern struct {
-    s8 values[2];
-    u8 padding[2];
-} g_WarpHeartPrizes;
 extern void* volatile SpGourTbl;
 
 typedef struct {
