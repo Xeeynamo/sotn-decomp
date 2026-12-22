@@ -82,13 +82,17 @@ typedef enum {
 #define SFX_WEAPON_APPEAR 0x62F
 #define SFX_UI_CONFIRM 0x633
 #define SFX_START_SLAM_B 0x63D
+#define SFX_DOOR_OPEN 0x642
 #define SFX_STOMP_SOFT_A 0x64B
 #define SFX_SAVE_HEARTBEAT 0x64D
 #define SFX_BAT_SCREECH 0x64E
+#define SFX_DOOR_CLOSE_A 0x64F
 #define SFX_WEAPON_HIT_A 0x678
 #define SFX_HEART_PICKUP 0x67A
 #define SFX_UI_MOVE 0x67B
+#define SFX_ITEM_PICKUP 0x67C
 #define SFX_UI_SUBWEAPON_TINK 0x6A4
+#define SFX_GOLD_PICKUP 0x6A9
 #define SFX_UI_ALERT_TINK 0x6AD
 #define SFX_SAVE_COFFIN_SWISH 0x6E0
 #define SFX_RIC_SUC_REVIVE 0x6E2
@@ -270,7 +274,7 @@ typedef enum {
 } EntityFlag;
 
 typedef struct Primitive {
-    s16 type;
+    u16 type;
     s16 priority;
     u16 unk4;
     s16 unk6;
@@ -387,12 +391,16 @@ typedef struct {
 } ET_Bat;
 
 typedef struct {
-    s32 : 32;
-    s32 : 32;
+    u16 timer;
+    s16 : 16;
+    u8 aliveTimer;
+    s8 : 8;
+    s16 : 16;
     s32 fallSpeed;
     s16 gravity;
-    u16 sparkleTimer;
-    s32 : 32;
+    s16 sparkleTimer;
+    u16 iconSlot;
+    s16 : 16;
     s32 : 32;
     s32 castleFlag;
 } ET_EquipItemDrop;
@@ -743,6 +751,39 @@ typedef struct {
     /* 0x80 */ s16 unk82;
 } ET_SoulStealOrb;
 
+typedef struct {
+    /* 0x78 */ s16 : 16;
+    /* 0x7A */ s16 : 16;
+    /* 0x7C */ s16 : 16;
+    /* 0x7E */ s16 : 16;
+    /* 0x80 */ s16 angle;
+    /* 0x82 */ s16 xOffset;
+    /* 0x84 */ Primitive* unk84;
+    /* 0x88 */ Primitive* unk88;
+} ET_RedDoor;
+
+typedef struct {
+    /* 0x78 */ u16 unk7C;
+    /* 0x7A */ u16 unk7E;
+    /* 0x7C */ u16 sparkleCycle;
+    /* 0x7E */ u16 sparkleAnim;
+    /* 0x80 */ s16 : 16;
+    /* 0x82 */ s16 : 16;
+    /* 0x84 */ s16 : 16;
+    /* 0x86 */ s16 : 16;
+    /* 0x88 */ u16 iconSlot;
+    /* 0x8A */ s16 : 16;
+    /* 0x8C */ u16 floatTimer;
+    /* 0x8E */ s16 : 16;
+    /* 0x90 */ u32 yFloatSpeed;
+    /* 0x94 */ s32 : 32;
+    /* 0x98 */ s32 : 32;
+    /* 0x9C */ s32 : 32;
+    /* 0xA0 */ s32 : 32;
+    /* 0xA4 */ u8 unkA4[4];
+    /* 0xA8 */ u8 unkA8[4];
+} ET_RelicOrb;
+
 typedef union { // offset=0x78
     ET_Placeholder ILLEGAL;
     ET_AfterImage afterImage; // g_Entities[1], not entityID 1
@@ -795,6 +836,8 @@ typedef union { // offset=0x78
     ET_060E411C et_060E411C;
     ET_WarpRoom warpRoom;
     ET_SoulStealOrb soulStealOrb;
+    ET_RedDoor redDoor;
+    ET_RelicOrb relicOrb;
 } Ext;
 
 // Flags for entity->drawFlags
@@ -1673,7 +1716,7 @@ s32 func_800F4D38(s32, s32);
 // the struct to the base address
 
 extern Entity g_Entities[TOTAL_ENTITY_COUNT]; // 0x060997F8
-// One entry of the VRAM transfer queue at d_0605DB60.
+// One entry of the VRAM transfer queue at DAT_0605DB60.
 typedef struct {
     /* 0x00 */ void* unk0;
     /* 0x04 */ void* unk4;

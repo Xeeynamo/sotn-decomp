@@ -34,86 +34,26 @@ segments:
         function_ranges:
           - [0x1D80, 0x2573]
           - [0x29A4, 0x2EB7]
-      - start: 0x51E0
-        type: .data
-        file: warp/rockspr
-        end: 0x5224
-      - start: 0x5224
-        type: .data
-        file: warp/roomspr
-        end: 0x52A8
+      - [0x51E0, .data, warp/rockspr]
+      - [0x5224, .data, warp/roomspr]
       - [0x52A8, .data, warp/locbank]
       - [0x52B4, .data, warp/sprbank]
-      - start: 0x52FC
-        type: .data
-        file: warp/entupd
-        end: 0x535C
-      - start: 0x535C
-        type: .data
-        file: warp/laydef
-        end: 0x5504
-      - start: 0x5504
-        type: .data
-        file: warp/hlaydat
-        end: 0x5810
-      - start: 0x5810
-        type: .data
-        file: warp/hempty
-        end: 0x5844
-      - start: 0x5844
-        type: .data
-        file: warp/vlaydat
-        end: 0x5B50
-      - start: 0x5B50
-        type: .data
-        file: warp/vempty
-        end: 0x5B84
-      - start: 0x5B84
-        type: .data
-        file: warp/layres
-        end: 0x5D9C
+      - [0x52FC, .data, warp/entupd]
+      - [0x535C, .data, warp/laydef]
+      - [0x5504, .data, warp/hlaydat]
+      - [0x5810, .data, warp/hempty]
+      - [0x5844, .data, warp/vlaydat]
+      - [0x5B50, .data, warp/vempty]
+      - [0x5B84, .data, warp/layres]
       - [0x5D9C, .data, warp/roomtbl]
-      - start: 0x5E0C
-        type: .data
-        file: warp/lookup
-        end: 0x5F8C
-      - start: 0x5F8C
-        type: .data
-        file: warp/locent
-        end: 0x5F9C
-      - start: 0x5F9C
-        type: .data
-        file: warp/state
-        end: 0x5FFC
-      - start: 0x5FFC
-        type: .data
-        file: warp/collect
-        end: 0x61E0
-      - start: 0x61E0
-        type: .data
-        file: warp/entstd
-        end: 0x6208
-      - start: 0x6208
-        type: .data
-        file: warp/prizecfg
-        end: 0x6248
-      - start: 0x6248
-        type: .data
-        file: warp/relicdat
-        end: 0x62AC
-      - start: 0x62AC
-        type: .data
-        file: warp/reddoor
-        end: 0x62C4
-      - start: 0x62C4
-        type: .data
-        file: warp/expldat
-        end: 0x638C
-      - start: 0x638C
-        type: .data
-        file: warp/effect
-        end: 0x6428
-      - start: 0x6428
-        type: .data
-        file: warp/particle
-        end: 0x6488
+      - [0x5E0C, .data, warp/lookup]
+      - [0x5F8C, .data, warp/locent]
+      - [0x5F9C, .data, warp/state]
+      - [0x5FFC, .data, warp/collect]
+      - [0x61E0, .data, warp/entstd]
+      - [0x6208, .data, warp/prizecfg]
+      - [0x6248, .data, warp/relicdat]
+      - [0x62AC, .data, warp/reddoor]
+      - [0x62C4, .data, warp/expldat]
+      - [0x638C, .data, warp/effect]
+      - [0x6428, .data, warp/particle]

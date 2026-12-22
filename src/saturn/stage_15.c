@@ -509,7 +509,7 @@ void func_060DFDF4(u16 cardIndex) {
     u8* timerPtr;
 
     self = g_CurrentEntity;
-    PlaySfx(0x67C);
+    PlaySfx(SFX_ITEM_PICKUP);
     params = g_Status.subWeapon;
     player = g_Entities;
     subWeaponId =

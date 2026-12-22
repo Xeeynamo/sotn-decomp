@@ -399,7 +399,7 @@ void func_8012D28C(bool exitEarly) {
     PlaySfx(SFX_WALL_DEBRIS_B);
     PLAYER.velocityX = 0;
     g_Player.demo_timer = 32;
-    g_Player.padSim = 0;
+    g_Player.padSim = PAD_NONE;
     // Odd logic, if we exit early, we force an R2-tap. Strange!
     if (exitEarly) {
         g_Player.padTapped = BTN_WOLF;

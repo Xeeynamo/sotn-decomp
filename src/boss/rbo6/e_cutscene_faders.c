@@ -20,7 +20,7 @@ void EntityUnkID28(Entity* self) {
             player->animCurFrame = 0xBF;
         }
         player->posX.i.hi = 0x70;
-        g_Player.padSim = 0;
+        g_Player.padSim = PAD_NONE;
         g_Player.demo_timer = 1;
         break;
     case 1:
@@ -31,7 +31,7 @@ void EntityUnkID28(Entity* self) {
         if (g_CutsceneFlags & 2) {
             self->step++;
         }
-        g_Player.padSim = 0;
+        g_Player.padSim = PAD_NONE;
         g_Player.demo_timer = 1;
         break;
     case 2:

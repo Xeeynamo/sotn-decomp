@@ -2039,7 +2039,7 @@ void PlayerStepTeleport(void) {
     Entity* newEnt;
 
     PLAYER.velocityX = PLAYER.velocityY = 0;
-    g_Player.padSim = 0;
+    g_Player.padSim = PAD_NONE;
 #if VERSION >= VER_EU
     g_pads[0].pressed = g_pads[0].tapped = 0;
 #endif
@@ -2764,7 +2764,7 @@ void ControlBatForm(void) {
             PlaySfx(SFX_WALL_DEBRIS_B);
             PLAYER.velocityX = 0;
             g_Player.demo_timer = 32;
-            g_Player.padSim = 0;
+            g_Player.padSim = PAD_NONE;
             break;
         }
         // When wing smash ends, force an un-transform
@@ -2772,7 +2772,7 @@ void ControlBatForm(void) {
             g_Player.padTapped = PAD_R1;
             BatFormFinished();
             g_Player.demo_timer = 32;
-            g_Player.padSim = 0;
+            g_Player.padSim = PAD_NONE;
         } else {
             if (directionsPressed & PAD_UP) {
                 PLAYER.velocityY -= FIX(0.125);

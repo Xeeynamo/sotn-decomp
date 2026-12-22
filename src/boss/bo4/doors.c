@@ -70,7 +70,7 @@ void EntityUnkId18(Entity* self) {
                 g_Player.padSim = PAD_BAT;
             } else {
                 g_Player.demo_timer = 0x240;
-                g_Player.padSim = 0;
+                g_Player.padSim = PAD_NONE;
                 self->step = 3;
             }
         }

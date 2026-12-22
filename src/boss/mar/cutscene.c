@@ -616,7 +616,7 @@ void func_us_8018C90C(Entity* self) {
                                          // treating this like a boolean.
         }
 
-        g_Player.padSim = 0;
+        g_Player.padSim = PAD_NONE;
         g_Player.demo_timer = 1;
         break;
     }

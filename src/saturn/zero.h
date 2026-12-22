@@ -20,7 +20,7 @@ void func_06004DE8(void);
 void func_06004E50(void);
 void func_06004E94(void);
 
-// DAT_0605C120, DAT_060645EC, DAT_060645E4, DAT_060645F8 and SpGourTbl
+// DAT_0605C120, DAT_060645E4, DAT_060645F8 and SpGourTbl
 // are deliberately absent: zero and its dependents access them at
 // different types, and a shared declaration changes codegen.
 // Each user declares its own.
@@ -41,9 +41,7 @@ extern s16 DAT_002C7000[];
 extern s32 DAT_002F2000[];
 extern u8 DAT_060937F8[];
 
-extern SaturnSpriteResource** DAT_060645D0;
-
-extern Unk0605DB60 d_0605DB60[32];
+extern Unk0605DB60 DAT_0605DB60[32];
 
 typedef struct {
     u16* dst0;
@@ -102,7 +100,7 @@ void DmaScroll(u16* src, u16* dest, u32 cnt);
 typedef struct {
     u32 tileFlags;
     u16* src;
-    u32 dest;
+    u16* dest;
     u32 cnt;
 } BgTransfer;
 
@@ -125,7 +123,7 @@ extern u8* DAT_060476A0;
 extern s32 DAT_060476A4;
 extern s32 DAT_06038A44;
 
-void func_060082E8(void);
+void ClearVramTransfer(void);
 void func_0600841C(void);
 
 void InitPaletteRemapLuts(void);
@@ -204,10 +202,6 @@ typedef union {
 } WorkBuffer;
 extern WorkBuffer g_WorkBuffer;
 extern void* memset(void* dest, int value, unsigned long size);
-extern SaturnSpriteResource g_SaturnSharedSpriteBank13Resource;
-extern SaturnSpriteResource g_SaturnSharedSpriteBank12Resource;
-extern SaturnSpriteResource g_SaturnSharedSpriteBank4Resource;
-extern SaturnSpriteResource g_SaturnSharedSpriteBank0Resource;
 extern s32 g_GameClearFlag;
 extern u8 g_CastleMap[0x800];
 extern u16 D_8003C730;
@@ -223,9 +217,8 @@ u16 func_0600A650(u8* record, u16 frame, s32 bank, s32 second);
 u16 func_0600A350(u8* record, u16 frame, s32 flag, u16* data);
 u16 func_0600A490(u8* record, u16 frame, s32 flag, s32 playableCharacter);
 void func_0600B4C4(SpriteObject* obj);
+extern SaturnSpriteResource** DAT_060645EC;
 extern SaturnLayerCompressedSizes* DAT_060645F4;
-extern SaturnLayerMapOffsets* DAT_06064654;
-extern SaturnRoomLayerSetup* DAT_0606466C;
 extern SaturnRoomGraphics* DAT_060645C8;
 void func_0600A088(void);
 extern s32 DAT_0605C104;
@@ -239,14 +232,16 @@ extern s32 g_CutsceneHasControl;
 extern s32 DAT_06061dd0;
 extern SaturnStageFileRecord g_StageFileRecords[];
 extern Unk0605cd70 DAT_0605cea0;
-extern SaturnSpriteResource g_EntitySpriteBank14;
 extern SaturnSpriteFrameHeader* g_SaturnSharedSpriteBank1Frames[];
+extern SaturnSpriteFrameHeader* g_SaturnSharedSpriteBank3Frames[];
 extern SaturnSpriteFrameHeader* g_SaturnSharedSpriteBank5Frames[];
 extern EntityEntry g_EntityNoopEntry;
 extern SaturnSpriteFrameHeader* g_SaturnSharedOpaquePuffFrames1[15];
 extern SaturnSpriteFrameHeader* g_SaturnSharedOpaquePuffFrames0[14];
 extern SaturnSpriteFrameHeader* g_SaturnSharedBreakableFrames[202];
 extern SaturnSpriteResource g_SaturnSharedSpriteBank14Resource;
+extern SaturnSpriteResource g_SaturnSharedSpriteBank13Resource;
+extern SaturnSpriteResource g_SaturnSharedSpriteBank12Resource;
 extern SaturnSpriteResource g_SaturnSharedSpriteBank11Resource;
 extern SaturnSpriteResource g_SaturnSharedSpriteBank10Resource;
 extern SaturnSpriteResource g_SaturnSharedSpriteBank9Resource;
@@ -254,9 +249,11 @@ extern SaturnSpriteResource g_SaturnSharedSpriteBank8Resource;
 extern SaturnSpriteResource g_SaturnSharedSpriteBank7Resource;
 extern SaturnSpriteResource g_SaturnSharedSpriteBank6Resource;
 extern SaturnSpriteResource g_SaturnSharedSpriteBank5Resource;
+extern SaturnSpriteResource g_SaturnSharedSpriteBank4Resource;
 extern SaturnSpriteResource g_SaturnSharedSpriteBank3Resource;
 extern SaturnSpriteResource g_SaturnSharedSpriteBank2Resource;
 extern SaturnSpriteResource g_SaturnSharedSpriteBank1Resource;
+extern SaturnSpriteResource g_SaturnSharedSpriteBank0Resource;
 extern UNK_0605c680 DAT_0605c680;
 extern Tilemap g_Tilemap;
 extern Pad g_pads[];
@@ -341,6 +338,7 @@ void ClearDebugPrintTilemap(void);
 extern s32 SpMstCmdPos;
 void CSH_Init(Uint16 sw);
 s32 ReadFileToAddr(char* path, void* addr);
+void BottomCornerText(char* str, u8 leftAlign);
 extern s16 DAT_0605AEA8;
 extern u16 DAT_0605AEB0;
 char* func_06006E14(char* path);
@@ -513,8 +511,11 @@ void func_0600BF8C();
 void func_0600BFD8();
 void func_0600A088(void);
 void func_0600AB60(void);
+extern SaturnSpriteResource** DAT_060645D0;
 extern SaturnSpriteResource** DAT_060645D4;
 extern SaturnSpriteResource** DAT_06064650;
+extern SaturnLayerMapOffsets* DAT_06064654;
+extern SaturnRoomLayerSetup* DAT_0606466C;
 extern SaturnSpriteResource** DAT_06064670;
 void func_0600C518(u16*, u16*, s32, s32);
 void func_0600C628(u16*, s32);

@@ -54,7 +54,7 @@ void func_us_801A9084(Entity* self) {
         if (playerGlobalX > 0xC0) {
             g_Player.padSim = PAD_LEFT;
         } else {
-            g_Player.padSim = 0;
+            g_Player.padSim = PAD_NONE;
             g_CutsceneFlags = 1;
             self->step++;
         }

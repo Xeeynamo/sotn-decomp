@@ -475,7 +475,7 @@ void EntityPrizeDrop(Entity* self) {
         }
         if (!itemId) {
             self->ext.equipItemDrop.fallSpeed = FIX(-1);
-            self->ext.equipItemDrop.gravity = 0x800;
+            self->ext.equipItemDrop.gravity = FIX(0.03125);
         }
         break;
     case 2:
@@ -735,7 +735,7 @@ void Unreferenced_MAD_ST0_func(Entity* self) {
 #else
 static void BlinkItem(Entity* self, u16 timer) {
     Primitive* prim;
-    s32 temp;
+
     prim = &g_PrimBuf[self->primIndex];
 
     prim->x0 = prim->x2 = self->posX.i.hi - 7;

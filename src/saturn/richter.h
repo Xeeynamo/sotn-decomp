@@ -197,7 +197,6 @@ void func_8015E484(void);
 Entity* RicCreateEntFactoryFromEntity(
     Entity* source, u32 factoryParams, s32 arg2);
 void func_060AA4F4(s32 spawnParticles);
-extern Unk0605DB60 d_0605DB60[];
 u16 SPR_2LookupTblNoToVram(u16 tableNo);
 void func_060BCA84(void);
 void func_060AC2DC(void);

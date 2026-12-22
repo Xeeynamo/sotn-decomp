@@ -5,8 +5,6 @@
 void PlaySfx(s32 sfxId);
 void make_all(void);
 
-extern SaturnSpriteResource** DAT_060645EC;
-
 extern u8 g_PrimitiveUvOffsetByType[8];
 extern u16 g_testCollEnemyLookup[];
 extern u8 g_testCollLuckCutoff[];
@@ -17,7 +15,6 @@ extern u16 g_jewelSwordDropTable[];
 
 u16 Random(void);
 void FreePrimitives(s32);
-void BottomCornerText(const char*, u8);
 // DestroyEntity is deliberately absent from game.h: overlays declare it with
 // conflicting signatures, and the prototype in scope here is what matches.
 void DestroyEntity(Entity* entity);

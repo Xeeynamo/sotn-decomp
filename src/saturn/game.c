@@ -1917,7 +1917,7 @@ void func_060744F8(s32 arg0) {
 
     source = (s32*)(offset + 0x25E22000ul);
     DMA_CpuMemCopy2((s32*)0x25E20000, source, size >> 1);
-    while (DMA_CpuResult() == 2) {
+    while (DMA_CpuResult() == DMA_CPU_BUSY) {
     }
 }
 

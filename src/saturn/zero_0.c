@@ -517,11 +517,11 @@ u16 AllocSpriteCharVram(u16 arg0, s32 arg1, XyInt* size, void* src) {
             temp_r2 = (uptr)src & 0x0FF00000;
             if (temp_r2 == 0x00200000) {
                 DMA_CpuMemCopy2((void*)(uptr)dst, src, var_r8 / 2);
-                while (DMA_CpuResult() == 2) {
+                while (DMA_CpuResult() == DMA_CPU_BUSY) {
                 }
             } else if (temp_r2 == 0x06000000) {
                 DMA_ScuMemCopy((void*)(uptr)dst, src, var_r8);
-                while (DMA_ScuResult() == 2) {
+                while (DMA_ScuResult() == DMA_CPU_BUSY) {
                 }
             }
         }
@@ -786,7 +786,7 @@ void InitScuDma(void) { DMA_ScuInit(); }
 void func_06008264(void) {
     FlushVramTransfers();
     func_06008488();
-    func_060082E8();
+    ClearVramTransfer();
     func_06008464();
 }
 
@@ -801,11 +801,12 @@ void TransferAllBgLayers(void) {
 
 // original name: INIT_TRANS
 void func_060082C8(void) {
-    func_060082E8();
+    ClearVramTransfer();
     func_0600841C();
 }
 
-void func_060082E8(void) {
+// func_060082E8
+void ClearVramTransfer(void) {
     VramTransfer* ptr;
     s32 i;
 
@@ -857,11 +858,11 @@ void FlushVramTransfers(void) {
         s32 temp_r2 = (uptr)ptr->src & 0x0FF00000;
         if (temp_r2 == 0x00200000) {
             DMA_CpuMemCopy2(ptr->dst, ptr->src, ptr->size / 2);
-            while (DMA_CpuResult() == 2) {
+            while (DMA_CpuResult() == DMA_CPU_BUSY) {
             }
         } else if (temp_r2 == 0x06000000) {
             DMA_ScuMemCopy(ptr->dst, ptr->src, ptr->size);
-            while (DMA_ScuResult() == 2) {
+            while (DMA_ScuResult() == DMA_CPU_BUSY) {
             }
         }
     }
@@ -871,7 +872,7 @@ void func_0600841C(void) {
     s32 i;
     Unk0605DB60* entry;
 
-    entry = d_0605DB60;
+    entry = DAT_0605DB60;
 
     for (i = 0; i < 0x20; i++) {
         entry->unk0 = 0;
@@ -888,7 +889,7 @@ void func_06008464(void) {
     Unk0605DB60* entry;
     s32 i;
 
-    entry = d_0605DB60;
+    entry = DAT_0605DB60;
 
     for (i = 0; i < 0x20; i++) {
         entry->unk0 = 0;
@@ -905,16 +906,16 @@ void func_06008488(void) {
 
     chars = (u16*)(VRAM_ADDR + DAT_0605AEC0[0][0] * 8);
     palettes = (u16*)(VRAM_ADDR + SPR_2LookupTblNoToVram(0x10) * 8);
-    entry = d_0605DB60;
+    entry = DAT_0605DB60;
     for (i = 0; i < 0x20;) {
         if (entry->unk0 != NULL) {
             DMA_CpuMemCopy2(chars, entry->unk0, 0x40);
-            while (DMA_CpuResult() == 2) {
+            while (DMA_CpuResult() == DMA_CPU_BUSY) {
             }
         }
         if (entry->unk4 != NULL) {
             DMA_CpuMemCopy2(palettes, entry->unk4, 0x10);
-            while (DMA_CpuResult() == 2) {
+            while (DMA_CpuResult() == DMA_CPU_BUSY) {
             }
         }
         i++;
@@ -924,7 +925,7 @@ void func_06008488(void) {
     }
 }
 
-s32 func_06008524(u32 dest, void* src, u32 cnt) {
+s32 func_06008524(void* dest, void* src, u32 cnt) {
     u32 first;
     u32 i;
     BgTransfer* transfer;
@@ -982,13 +983,13 @@ void TransferBgLayer(s32 arg0) {
         }
     }
     if (transfer->tileFlags & 8) {
-        DmaScroll(transfer->src, (u16*)(uptr)transfer->dest, transfer->cnt);
+        DmaScroll(transfer->src, transfer->dest, transfer->cnt);
     }
     if (transfer->tileFlags & 0x10) {
-        DmaScroll(transfer->src, (u16*)(uptr)transfer->dest, transfer->cnt);
+        DmaScroll(transfer->src, transfer->dest, transfer->cnt);
     }
     if (transfer->tileFlags & 0x20) {
-        DmaScroll(transfer->src, (u16*)(uptr)transfer->dest, transfer->cnt);
+        DmaScroll(transfer->src, transfer->dest, transfer->cnt);
     }
     if (transfer->tileFlags & 0x40) {
         cnt = DecompressLZSS(ptr->unkC, DMA_SRC_ADDR, ptr->unk18);
@@ -1000,15 +1001,15 @@ void TransferBgLayer(s32 arg0) {
     }
     transfer->tileFlags = 0;
     transfer->cnt = 0;
-    transfer->dest = 0;
-    transfer->src = 0;
+    transfer->dest = NULL;
+    transfer->src = NULL;
 }
 
 // original name: DMA_SCROLL
 void DmaScroll(u16* src, u16* dest, u32 cnt) {
     if (cnt != 0) {
         DMA_CpuMemCopy2(dest, src, cnt / 2);
-        while (DMA_CpuResult() == 2) {
+        while (DMA_CpuResult() == DMA_CPU_BUSY) {
         }
     }
 }
@@ -2639,7 +2640,7 @@ void func_0600BEA8(void) {
     size.y = 0x40;
     AllocSpriteCharVram(8, 0, &size, NULL);
 
-    entry = d_0605DB60;
+    entry = DAT_0605DB60;
 
     for (i = 0; i < 0x20; i++) {
         entry->unk8 = -1;
@@ -2733,8 +2734,6 @@ void func_0600C0C4(s32 arg0) {
 }
 
 void func_0600C0FC(void) { DAT_060645D0[0]->allocationIndex = 12; }
-
-extern SaturnSpriteResource** DAT_060645EC;
 
 void func_0600C114(void) {
     SaturnSpriteResource* bank;
@@ -2865,30 +2864,30 @@ s32 func_0600C3A8(u16* arg0, u16* arg1, u16* arg2, u16* arg3) {
 }
 
 // original name: RequestItemTrans
-s32 func_0600C43C(s32 arg0, s32 arg1, s32 arg2) {
+s32 LoadEquipIcon(s32 index, s32 equipIcon, s32 palette) {
     s32 col, row;
     Unk0605DB60* entry;
 
-    if (arg0 >= 0x20U) {
+    if (index >= 0x20U) {
         return 0;
     }
-    entry = &d_0605DB60[arg0];
-    if (entry->unkC != arg1) {
-        col = ((arg1 % 3) * 0x40) + 0x140;
-        row = arg1 / 3;
+    entry = &DAT_0605DB60[index];
+    if (entry->unkC != equipIcon) {
+        col = ((equipIcon % 3) * 0x40) + 0x140;
+        row = equipIcon / 3;
         entry->unk0 = func_0600CB04(col, row);
     }
-    if (entry->unkE != arg2) {
-        col = ((arg2 % 12) * 0x10) + 0x140;
-        row = (arg2 / 12) + 0x6C;
+    if (entry->unkE != palette) {
+        col = ((palette % 12) * 0x10) + 0x140;
+        row = (palette / 12) + 0x6C;
         entry->unk4 = func_0600CB04(col, row);
     }
     if (DAT_0605C6E4 == 0) {
-        entry->unk8 = arg1;
-        entry->unkA = arg2;
+        entry->unk8 = equipIcon;
+        entry->unkA = palette;
     }
-    entry->unkC = arg1;
-    entry->unkE = arg2;
+    entry->unkC = equipIcon;
+    entry->unkE = palette;
     return 1;
 }
 
@@ -2909,7 +2908,7 @@ void func_0600C518(u16* charSrc, u16* palSrc, s32 charRows, s32 palRows) {
 
     if (charRows > 0) {
         DMA_CpuMemCopy2(dst, charSrc, charRows * 0x40);
-        while (DMA_CpuResult() == 2) {
+        while (DMA_CpuResult() == DMA_CPU_BUSY) {
         }
     }
 
@@ -2925,7 +2924,7 @@ void func_0600C518(u16* charSrc, u16* palSrc, s32 charRows, s32 palRows) {
 
     if (palRows > 0) {
         DMA_CpuMemCopy2(dst, palSrc, palRows * 0x10);
-        while (DMA_CpuResult() == 2) {
+        while (DMA_CpuResult() == DMA_CPU_BUSY) {
         }
     }
 }
@@ -2990,7 +2989,7 @@ s32 func_0600C880(s32 offset, u16* src, u32 len) {
     while (rows > 0) {
         if (cnt != 0) {
             DMA_CpuMemCopy2(dst, src, cnt);
-            while (DMA_CpuResult() == 2) {
+            while (DMA_CpuResult() == DMA_CPU_BUSY) {
             }
         }
         src += cnt;
@@ -3001,7 +3000,7 @@ s32 func_0600C880(s32 offset, u16* src, u32 len) {
     cnt += col1 - 0x200;
     if (cnt > 0) {
         DMA_CpuMemCopy2(dst, src, cnt);
-        while (DMA_CpuResult() == 2) {
+        while (DMA_CpuResult() == DMA_CPU_BUSY) {
         }
     }
     return offset * 2;
@@ -3036,7 +3035,7 @@ s32 func_0600C99C(u16* dst, s32 offset, u32 len) {
     while (rows > 0) {
         if (cnt != 0) {
             DMA_CpuMemCopy2(dst, src, cnt);
-            while (DMA_CpuResult() == 2) {
+            while (DMA_CpuResult() == DMA_CPU_BUSY) {
             }
         }
         src += 0x140 + cnt;
@@ -3047,7 +3046,7 @@ s32 func_0600C99C(u16* dst, s32 offset, u32 len) {
     cnt += col1 - 0x200;
     if (cnt > 0) {
         DMA_CpuMemCopy2(dst, src, cnt);
-        while (DMA_CpuResult() == 2) {
+        while (DMA_CpuResult() == DMA_CPU_BUSY) {
         }
     }
     return offset * 2;
@@ -3082,9 +3081,10 @@ u16* func_0600CB20(s32 offset) {
     return func_0600CB04(col, row);
 }
 
+// SPLIT HERE
+
 const char DAT_0600CB68[] = "DRACULAX_";
 
-s32 Crc32(s32 len, u8* data);
 s32 Crc32(s32 len, u8* data) {
     u16 i;
     u16 bit;
@@ -3591,10 +3591,10 @@ s32 AllocPrimitives(s32 type, s32 count) {
 }
 
 // original name: free_effect
-void FreePrimitives(s32 arg0) {
+void FreePrimitives(s32 primIndex) {
     Primitive* prim;
 
-    prim = &g_PrimBuf[arg0];
+    prim = &g_PrimBuf[primIndex];
     while (prim->next != NULL) {
         prim->drawMode = 0xFFFF;
         prim = prim->next;
@@ -4579,7 +4579,7 @@ void InitDebugPrint(void) {
     SCL_SetConfig(SCL_NBG0, &scfg);
     DAT_0605D6C0[3].tileFlags = 0x10;
     DAT_0605D6C0[3].src = &DAT_06039210[2];
-    DAT_0605D6C0[3].dest = SCL_COLRAM_ADDR + 0x600;
+    DAT_0605D6C0[3].dest = (u16*)(SCL_COLRAM_ADDR + 0x600);
     DAT_0605D6C0[3].cnt = 0x80;
 }
 
