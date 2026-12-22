@@ -22,10 +22,10 @@ s16 g_RelicOrbTextBg2EY[8] = {
     32, 26, 20, 13, 7, 1, -5, -12,
 };
 
-s16 g_WarpRelicOrbSparkleX[8] = {
+s16 g_RelicOrbSparkleX[8] = {
     -8, 4, -2, 8, 0, 4, -4, 2,
 };
 
-s16 g_WarpRelicOrbSparkleY[8] = {
+s16 g_RelicOrbSparkleY[8] = {
     -2, 2, 4, -3, 0, 2, -4, 3,
 };

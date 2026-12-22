@@ -1162,7 +1162,86 @@ void EntityRelicOrb(Entity* self) {
     SyncSpriteObjectPos(self);
 }
 
-INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60DE574, func_060DE574);
+extern s16 g_RelicOrbSparkleX[];
+extern s16 g_RelicOrbSparkleY[];
+
+void func_060DE574(Entity* self) {
+    Primitive* prim;
+    SprGourTbl* gourTbl;
+    u16 var_s8;
+    s32 iconSlot;
+    s32 i;
+
+    if (self->step < 2) {
+        BlinkItem(self, g_Timer);
+
+        prim = &g_PrimBuf[self->primIndex];
+        for (i = 0; i < 3; i++) {
+            prim = prim->next;
+        }
+        if (self->ext.relicOrb.sparkleCycle == 0) {
+            for (i = 0; i < 4; i++) {
+                if (prim->drawMode == 8) {
+                    gourTbl = GetGourTbl(prim->unk1C);
+                    SetUnk(prim, DAT_0605AEC0[g_SaturnSharedSpriteBank7Resource
+                                                  .allocationIndex]);
+                    prim->unk6 = LookupTblNoToVram(
+                        g_SaturnSharedSpriteBank7Resource.flags + 0xE);
+                    var_s8 = self->ext.relicOrb.sparkleAnim & 7;
+                    iconSlot = self->posX.i.hi + g_RelicOrbSparkleX[var_s8];
+                    prim->x0 = prim->x3 = iconSlot - 7;
+                    prim->x1 = prim->x2 = iconSlot + 7;
+                    iconSlot = self->posY.i.hi + g_RelicOrbSparkleY[var_s8];
+                    prim->y0 = prim->y1 = iconSlot - 6;
+                    prim->y2 = prim->y3 = iconSlot + 6;
+                    gourTbl->entry[0] = gourTbl->entry[1] = gourTbl->entry[2] =
+                        gourTbl->entry[3] = RGB16_COLOR(16, 16, 16);
+                    self->ext.relicOrb.unkA4[i] = 0;
+                    self->ext.relicOrb.unkA8[i] = 0x80;
+                    prim->priority = 0x7F;
+                    prim->drawMode = 0x37;
+                    break;
+                }
+                prim = prim->next;
+            }
+            self->ext.relicOrb.sparkleCycle = 4;
+            self->ext.relicOrb.sparkleAnim++;
+        } else {
+            self->ext.relicOrb.sparkleCycle--;
+        }
+    }
+    prim = &g_PrimBuf[self->primIndex];
+    for (i = 0; i < 3; i++) {
+        prim = prim->next;
+    }
+    for (i = 0; prim != NULL; i++) {
+        if (prim->drawMode != 8) {
+            gourTbl = GetGourTbl(prim->unk1C);
+            if (self->ext.relicOrb.unkA4[i] & 3) {
+                prim->y0 = prim->y1;
+                prim->y1 -= 1;
+                prim->y3 = prim->y2;
+                prim->y2 -= 1;
+            } else {
+                prim->y2 -= 2;
+                prim->y3 = prim->y2;
+                prim->x0 = prim->x3;
+                prim->x1 = prim->x2;
+                prim->x3 += 1;
+                prim->x2 -= 1;
+            }
+            self->ext.relicOrb.unkA8[i] -= 6;
+            var_s8 = self->ext.relicOrb.unkA8[i] / 8;
+            gourTbl->entry[0] = gourTbl->entry[1] = gourTbl->entry[2] =
+                gourTbl->entry[3] = RGB16_COLOR(var_s8, var_s8, var_s8);
+            self->ext.relicOrb.unkA4[i]++;
+            if (self->ext.relicOrb.unkA4[i] > 0x10) {
+                prim->drawMode = 8;
+            }
+        }
+        prim = prim->next;
+    }
+}
 
 void EntityPersistentItemDrop(Entity* self) {
     PfnEntityUpdate update;

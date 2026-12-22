@@ -765,8 +765,8 @@ typedef struct {
 typedef struct {
     /* 0x78 */ u16 unk7C;
     /* 0x7A */ u16 unk7E;
-    /* 0x7C */ s16 : 16;
-    /* 0x7E */ s16 : 16;
+    /* 0x7C */ u16 sparkleCycle;
+    /* 0x7E */ u16 sparkleAnim;
     /* 0x80 */ s16 : 16;
     /* 0x82 */ s16 : 16;
     /* 0x84 */ s16 : 16;
@@ -776,6 +776,12 @@ typedef struct {
     /* 0x8C */ u16 floatTimer;
     /* 0x8E */ s16 : 16;
     /* 0x90 */ u32 yFloatSpeed;
+    /* 0x94 */ s32 : 32;
+    /* 0x98 */ s32 : 32;
+    /* 0x9C */ s32 : 32;
+    /* 0xA0 */ s32 : 32;
+    /* 0xA4 */ u8 unkA4[4];
+    /* 0xA8 */ u8 unkA8[4];
 } ET_RelicOrb;
 
 typedef union { // offset=0x78
