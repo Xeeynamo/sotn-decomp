@@ -20,7 +20,7 @@ void func_06004DE8(void);
 void func_06004E50(void);
 void func_06004E94(void);
 
-// DAT_0605C120, DAT_060645EC, DAT_060645E4, DAT_060645F8 and SpGourTbl
+// DAT_0605C120, DAT_060645E4, DAT_060645F8 and SpGourTbl
 // are deliberately absent: zero and its dependents access them at
 // different types, and a shared declaration changes codegen.
 // Each user declares its own.
@@ -41,9 +41,7 @@ extern s16 DAT_002C7000[];
 extern s32 DAT_002F2000[];
 extern u8 DAT_060937F8[];
 
-extern SaturnSpriteResource** DAT_060645D0;
-
-extern Unk0605DB60 d_0605DB60[32];
+extern Unk0605DB60 DAT_0605DB60[32];
 
 typedef struct {
     u16* dst0;
@@ -102,7 +100,7 @@ void DmaScroll(u16* src, u16* dest, u32 cnt);
 typedef struct {
     u32 tileFlags;
     u16* src;
-    u32 dest;
+    u16* dest;
     u32 cnt;
 } BgTransfer;
 
@@ -125,7 +123,7 @@ extern u8* DAT_060476A0;
 extern s32 DAT_060476A4;
 extern s32 DAT_06038A44;
 
-void func_060082E8(void);
+void ClearVramTransfer(void);
 void func_0600841C(void);
 
 void InitPaletteRemapLuts(void);
@@ -219,9 +217,8 @@ u16 func_0600A650(u8* record, u16 frame, s32 bank, s32 second);
 u16 func_0600A350(u8* record, u16 frame, s32 flag, u16* data);
 u16 func_0600A490(u8* record, u16 frame, s32 flag, s32 playableCharacter);
 void func_0600B4C4(SpriteObject* obj);
+extern SaturnSpriteResource** DAT_060645EC;
 extern SaturnLayerCompressedSizes* DAT_060645F4;
-extern SaturnLayerMapOffsets* DAT_06064654;
-extern SaturnRoomLayerSetup* DAT_0606466C;
 extern SaturnRoomGraphics* DAT_060645C8;
 void func_0600A088(void);
 extern s32 DAT_0605C104;
@@ -514,8 +511,11 @@ void func_0600BF8C();
 void func_0600BFD8();
 void func_0600A088(void);
 void func_0600AB60(void);
+extern SaturnSpriteResource** DAT_060645D0;
 extern SaturnSpriteResource** DAT_060645D4;
 extern SaturnSpriteResource** DAT_06064650;
+extern SaturnLayerMapOffsets* DAT_06064654;
+extern SaturnRoomLayerSetup* DAT_0606466C;
 extern SaturnSpriteResource** DAT_06064670;
 void func_0600C518(u16*, u16*, s32, s32);
 void func_0600C628(u16*, s32);

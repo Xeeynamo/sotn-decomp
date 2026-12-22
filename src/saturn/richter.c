@@ -148,10 +148,10 @@ void func_060BB9BC(s32* src) {
 
     dst = (s32*)((DAT_0605AEC0[0][0] * 8) + 0x25C00000);
     DMA_CpuMemCopy2(dst, src, 0x8400);
-    while (DMA_CpuResult() == 2) {
+    while (DMA_CpuResult() == DMA_CPU_BUSY) {
     }
 
-    entry = d_0605DB60;
+    entry = DAT_0605DB60;
     for (i = 0; i <= 0x1F; i++) {
         entry->unkC = entry->unk8;
         entry->unkE = entry->unkA;
@@ -160,12 +160,12 @@ void func_060BB9BC(s32* src) {
 
     dst = (s32*)((SPR_2LookupTblNoToVram(0x10) * 8) + 0x25C00000);
     DMA_CpuMemCopy2(dst, src + 0x4200, 0x400);
-    while (DMA_CpuResult() == 2) {
+    while (DMA_CpuResult() == DMA_CPU_BUSY) {
     }
 
     dst = (s32*)0x25F00800;
     DMA_CpuMemCopy2(dst, src + 0x4400, 0x200);
-    while (DMA_CpuResult() == 2) {
+    while (DMA_CpuResult() == DMA_CPU_BUSY) {
     }
 }
 
@@ -228,7 +228,7 @@ void func_060BBAF4(void) {
     dma_value = *(u16*)(dma_base + dma_offset);
     dma_dest = (s32*)(0x25C00000 + dma_value * 8);
     DMA_CpuMemCopy2(dma_dest, work + 0x4501, 0xFC0U);
-    while (DMA_CpuResult() == 2) {
+    while (DMA_CpuResult() == DMA_CPU_BUSY) {
     }
 }
 void func_060BBC00(void) {
@@ -253,7 +253,7 @@ void func_060BBC00(void) {
     slot = 2;
     dst = (s32*)((DAT_0605AEC0[slot][0] * 8) + 0x25C00000);
     DMA_CpuMemCopy2(dst, base + 0x4501, 0x1320);
-    while (DMA_CpuResult() == 2) {
+    while (DMA_CpuResult() == DMA_CPU_BUSY) {
     }
 }
 
@@ -278,7 +278,7 @@ void func_060BBCCC(void) {
     slot = 2;
     dst = (s32*)((DAT_0605AEC0[slot][0] * 8) + 0x25C00000);
     DMA_CpuMemCopy2(dst, base + 0x4501, 0x4800);
-    while (DMA_CpuResult() == 2) {
+    while (DMA_CpuResult() == DMA_CPU_BUSY) {
     }
 }
 

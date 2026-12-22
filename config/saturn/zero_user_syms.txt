@@ -438,7 +438,6 @@ _g_Servant = 0x0605D7E4;
 _D_8003C708 = 0x0605D7E8; /* size = 0x8 */
 _g_Settings = 0x0605D800; /* size = 0x110 */
 _DAT_0605D910 = 0x0605D910;
-_d_0605DB60 = 0x0605DB60;
 _DAT_0605DD70 = 0x0605DD70;
 _text_buf = 0x06061E00; /* size = 0x421 */
 _DAT_06062224 = 0x06062224;

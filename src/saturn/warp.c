@@ -641,8 +641,8 @@ extern s16 g_RelicOrbTextBg1SY[];
 extern s16 g_RelicOrbTextBg2SY[];
 extern s16 g_RelicOrbTextBg2EY[];
 
-static void SetUnkTrans(u16 arg0, s32 arg1, s32 arg2) {
-    QueueVramTransfer(0x25C00C00 + DAT_0605AEC0[arg0][0] * 8, arg2, arg1);
+static void SetUnkTrans(u16 arg0, u32 size, void* src) {
+    QueueVramTransfer(0x25C00C00 + DAT_0605AEC0[arg0][0] * 8, src, size);
 }
 
 void EntityRelicOrb(Entity* self) {

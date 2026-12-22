@@ -1708,7 +1708,7 @@ s32 func_800F4D38(s32, s32);
 // the struct to the base address
 
 extern Entity g_Entities[TOTAL_ENTITY_COUNT]; // 0x060997F8
-// One entry of the VRAM transfer queue at d_0605DB60.
+// One entry of the VRAM transfer queue at DAT_0605DB60.
 typedef struct {
     /* 0x00 */ void* unk0;
     /* 0x04 */ void* unk4;

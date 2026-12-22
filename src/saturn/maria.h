@@ -327,7 +327,6 @@ void func_060ABFF0(Entity* entity, MariaAttackDef* def);
 void func_060BF3D0(void);
 s32 func_060A9474(void);
 u16 SPR_2LookupTblNoToVram(u16 tableNo);
-extern Unk0605DB60 d_0605DB60[];
 extern s32 DAT_060D2918;
 extern s32 DAT_060D2A94[]; // fastest clear time per stage
 extern s32 DAT_060D2B04[]; // stage id, sorted alongside DAT_060D2A94

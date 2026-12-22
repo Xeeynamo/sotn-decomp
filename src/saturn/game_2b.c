@@ -39,7 +39,6 @@ void func_060784B8(SprSpCmd* cmd, s32 portraitIndex, s32 colorTableIndex) {
         ((image->storedWidth / 4) << 8) | (image->storedHeight << 1);
 }
 
-extern SaturnSpriteResource** DAT_060645EC;
 extern SprSpCmd DAT_06086108;
 
 // original name: disp_char

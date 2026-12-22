@@ -46,7 +46,6 @@ extern SaturnGameApi g_GameOvl;
 extern SaturnPlayerOvl g_PlayerOvl;
 
 extern LayoutEntity** DAT_060645E4;
-extern SaturnSpriteResource** DAT_060645EC;
 extern LayoutEntity** DAT_060645F8;
 extern SaturnPlayerGraphicsRecord* DAT_06064668;
 

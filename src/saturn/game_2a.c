@@ -541,7 +541,6 @@ void func_06075838(void) {
     }
 }
 
-extern SaturnSpriteResource** DAT_060645EC;
 extern u8 DAT_06085CE4[];
 
 void func_06075D24(void) {

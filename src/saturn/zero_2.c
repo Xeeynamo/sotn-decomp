@@ -226,7 +226,7 @@ u16* func_0601972C(u16 ch) {
         return NULL;
     }
     DMA_CpuMemCopy2(DAT_06064500, temp_r0, 0x10);
-    while (DMA_CpuResult() == 2) {
+    while (DMA_CpuResult() == DMA_CPU_BUSY) {
     }
     bitmap = DAT_06064500;
     srcPtr = DAT_06064520;

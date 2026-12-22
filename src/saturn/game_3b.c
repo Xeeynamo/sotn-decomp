@@ -5,8 +5,6 @@
 void PlaySfx(s32 sfxId);
 void make_all(void);
 
-extern SaturnSpriteResource** DAT_060645EC;
-
 extern u8 g_PrimitiveUvOffsetByType[8];
 extern u16 g_testCollEnemyLookup[];
 extern u8 g_testCollLuckCutoff[];
