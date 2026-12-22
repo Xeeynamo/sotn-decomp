@@ -4579,7 +4579,7 @@ void InitDebugPrint(void) {
     SCL_SetConfig(SCL_NBG0, &scfg);
     DAT_0605D6C0[3].tileFlags = 0x10;
     DAT_0605D6C0[3].src = &DAT_06039210[2];
-    DAT_0605D6C0[3].dest = SCL_COLRAM_ADDR + 0x600;
+    DAT_0605D6C0[3].dest = (u16*)(SCL_COLRAM_ADDR + 0x600);
     DAT_0605D6C0[3].cnt = 0x80;
 }
 
