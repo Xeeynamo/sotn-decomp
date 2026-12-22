@@ -1659,7 +1659,6 @@
 | sub/f_nonmat/f60D7E38.s         | func_060D7E38   |      441 |         29 |       |     |
 | maria/f_nonmat/f60A8534.s       | func_060A8534   |      443 |         47 |       |     |
 | stage_02/f_nonmat/f60E3FBC.s    | func_060E3FBC   |      445 |         22 |       |     |
-| warp/f_nonmat/f60DE574.s        | func_060DE574   |      446 |         22 |       |     |
 | rstage15/f_nonmat/f60DFE20.s    | func_060DFE20   |      447 |         22 |       |     |
 | rstage16/f_nonmat/f60DDD7C.s    | func_060DDD7C   |      447 |         22 |       |     |
 | stage_15/f_nonmat/f60E140C.s    | func_060E140C   |      447 |         22 |       |     |
@@ -1726,7 +1725,6 @@
 | stage_14/f_nonmat/f60E1350.s    | func_060E1350   |      527 |         35 |       |     |
 | stage_15/f_nonmat/f60E2428.s    | func_060E2428   |      527 |         35 |       |     |
 | stage_16/f_nonmat/f60DF3F0.s    | func_060DF3F0   |      527 |         35 |       |     |
-| warp/f_nonmat/f60DF580.s        | func_060DF580   |      527 |         35 |       |     |
 | stage_02/f_nonmat/f60E7014.s    | func_060E7014   |      529 |         27 |       |     |
 | weapon/w_34/f_nonmat/f60D62C8.s | func_060D62C8   |      530 |         42 |       |     |
 | maria/f_nonmat/f60A714C.s       | func_060A714C   |      531 |         64 |       |     |
@@ -1830,7 +1828,6 @@
 | alucard/f_nonmat/f60BFB2C.s     | func_060BFB2C   |      678 |         44 |       |     |
 | stage_14/f_nonmat/f60E29A8.s    | func_060E29A8   |      679 |         46 |       |     |
 | stage_02/f_nonmat/f60EB9EC.s    | func_060EB9EC   |      681 |         79 |       |     |
-| warp/f_nonmat/f60DD894.s        | func_060DD894   |      683 |         65 |       |     |
 | stage_02/f_nonmat/f60E32DC.s    | func_060E32DC   |      690 |         65 |       |     |
 | stage_14/f_nonmat/f60DF654.s    | func_060DF654   |      690 |         65 |       |     |
 | weapon/w_24/f_nonmat/f60D6E00.s | func_060D6E00   |      692 |         38 |       |     |
@@ -1918,7 +1915,6 @@
 | stage_15/f_nonmat/f60E1D60.s    | func_060E1D60   |      928 |         97 |       |     |
 | rstage15/f_nonmat/f60E0774.s    | func_060E0774   |      929 |         97 |       |     |
 | stage_14/f_nonmat/f60E0C88.s    | func_060E0C88   |      929 |         97 |       |     |
-| warp/f_nonmat/f60DEEB8.s        | func_060DEEB8   |      929 |         97 |       |     |
 | weapon/w_19/f_nonmat/f60D6128.s | func_060D6128   |      930 |         44 |       |     |
 | stage_16/f_nonmat/f60DED28.s    | func_060DED28   |      930 |         97 |       |     |
 | stage_15/f_nonmat/f60ED1C0.s    | func_060ED1C0   |      939 |         92 |       |     |
@@ -1949,7 +1945,6 @@
 | richter/f_nonmat/f60ACFA0.s     | func_060ACFA0   |     1092 |         86 |       |     |
 | weapon/w_24/f_nonmat/f60D6608.s | func_060D6608   |     1109 |         70 |       |     |
 | title/f_nonmat/f60A5578.s       | func_060A5578   |     1114 |        143 |       |     |
-| warp/f_nonmat/f60DDD80.s        | func_060DDD80   |     1126 |         69 |       |     |
 | rstage16/f_nonmat/f60E4EDC.s    | func_060E4EDC   |     1126 |        129 |       |     |
 | stage_16/f_nonmat/f60E4210.s    | func_060E4210   |     1126 |        147 |       |     |
 | stage_02/f_nonmat/f60E37C8.s    | func_060E37C8   |     1127 |         69 |       |     |
@@ -1966,7 +1961,6 @@
 | rstage16/f_nonmat/f60DC840.s    | func_060DC840   |     1166 |        125 |       |     |
 | stage_14/f_nonmat/f60DEDF8.s    | func_060DEDF8   |     1166 |        125 |       |     |
 | stage_15/f_nonmat/f60DFED0.s    | func_060DFED0   |     1166 |        125 |       |     |
-| warp/f_nonmat/f60DD038.s        | func_060DD038   |     1167 |        125 |       |     |
 | maria/f_nonmat/f60A75AC.s       | func_060A75AC   |     1168 |        144 |       |     |
 | stage_16/f_nonmat/f60DCE98.s    | func_060DCE98   |     1170 |        125 |       |     |
 | weapon/w_11/f_nonmat/f60D651C.s | func_060D651C   |     1186 |         81 |       |     |
