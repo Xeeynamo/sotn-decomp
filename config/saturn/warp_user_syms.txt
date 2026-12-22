@@ -19,6 +19,7 @@ _EntityWarpRelicOrb = 0x060DDD80;
 _EntityPersistentItemDrop = 0x060DE8B4;
 _EntityWarpMessageBox = 0x060DE9A4;
 _EntityWarpRedDoor = 0x060DEEB8;
+_EntityIsNearPlayer = 0x060DF528;
 _SetEntityCollisionTiles = 0x060DF938;
 _EntityWarpDamageDisplay = 0x060DF9C0;
 _EntityExplosion = 0x060E0094;

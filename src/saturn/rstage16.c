@@ -88,7 +88,7 @@ void func_060DC764(u16 cardIndex) {
     u16 params;
 
     self = g_CurrentEntity;
-    PlaySfx(0x67C);
+    PlaySfx(SFX_ITEM_PICKUP);
 
     status = &g_Status;
     params = status->subWeapon;

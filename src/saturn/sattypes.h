@@ -82,12 +82,14 @@ typedef enum {
 #define SFX_WEAPON_APPEAR 0x62F
 #define SFX_UI_CONFIRM 0x633
 #define SFX_START_SLAM_B 0x63D
+#define SFX_DOOR_OPEN 0x642
 #define SFX_STOMP_SOFT_A 0x64B
 #define SFX_SAVE_HEARTBEAT 0x64D
 #define SFX_BAT_SCREECH 0x64E
 #define SFX_WEAPON_HIT_A 0x678
 #define SFX_HEART_PICKUP 0x67A
 #define SFX_UI_MOVE 0x67B
+#define SFX_ITEM_PICKUP 0x67C
 #define SFX_UI_SUBWEAPON_TINK 0x6A4
 #define SFX_UI_ALERT_TINK 0x6AD
 #define SFX_SAVE_COFFIN_SWISH 0x6E0
@@ -270,7 +272,7 @@ typedef enum {
 } EntityFlag;
 
 typedef struct Primitive {
-    s16 type;
+    u16 type;
     s16 priority;
     u16 unk4;
     s16 unk6;
@@ -747,6 +749,17 @@ typedef struct {
     /* 0x80 */ s16 unk82;
 } ET_SoulStealOrb;
 
+typedef struct {
+    /* 0x78 */ s16 : 16;
+    /* 0x7A */ s16 : 16;
+    /* 0x7C */ s16 : 16;
+    /* 0x7E */ s16 : 16;
+    /* 0x80 */ s16 angle;
+    /* 0x82 */ s16 xOffset;
+    /* 0x84 */ Primitive* unk84;
+    /* 0x88 */ Primitive* unk88;
+} ET_RedDoor;
+
 typedef union { // offset=0x78
     ET_Placeholder ILLEGAL;
     ET_AfterImage afterImage; // g_Entities[1], not entityID 1
@@ -799,6 +812,7 @@ typedef union { // offset=0x78
     ET_060E411C et_060E411C;
     ET_WarpRoom warpRoom;
     ET_SoulStealOrb soulStealOrb;
+    ET_RedDoor redDoor;
 } Ext;
 
 // Flags for entity->drawFlags

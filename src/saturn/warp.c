@@ -197,6 +197,9 @@ typedef struct {
 } SprGourTbl;
 
 extern SprGourTbl* SpGourTbl;
+
+static SprGourTbl* GetGourTbl(u16 idx) { return &SpGourTbl[idx]; }
+
 extern SaturnSpriteFrameHeader* g_WarpSpriteBank16Frames[];
 extern SaturnSpriteResource g_WarpSpriteBank16;
 extern s32 WarpBackgroundPhase;
@@ -220,8 +223,7 @@ void WarpRoomAnimateBg(Entity* self) {
     WarpBackgroundAmplitiude = (rcos(WarpBackgroundPhase) >> 8) + 0xD0;
     prim = self->ext.warpRoom.primBg;
     for (i = 0; i < 0x10; i++) {
-        s32 idx = prim->unk1C;
-        SprGourTbl* temp = &SpGourTbl[idx];
+        SprGourTbl* gourTbl = GetGourTbl(prim->unk1C);
 
         angle = bg_color_angle[(i + 0) % 0x10];
         r = ((rsin(angle) + 0x1000) >> 6) * WarpBackgroundAmplitiude / 0x800;
@@ -229,7 +231,7 @@ void WarpRoomAnimateBg(Entity* self) {
         g = ((rsin(angle) + 0x1000) >> 6) * WarpBackgroundAmplitiude / 0x800;
         angle = bg_color_angle[(i + 10) % 0x10];
         b = ((rsin(angle) + 0x1000) >> 6) * WarpBackgroundAmplitiude / 0x800;
-        temp->entry[0] = RGB16_COLOR(r, g, b);
+        gourTbl->entry[0] = RGB16_COLOR(r, g, b);
 
         angle = bg_color_angle[(i + 1) % 0x10];
         r = ((rsin(angle) + 0x1000) >> 6) * WarpBackgroundAmplitiude / 0x800;
@@ -237,10 +239,10 @@ void WarpRoomAnimateBg(Entity* self) {
         g = ((rsin(angle) + 0x1000) >> 6) * WarpBackgroundAmplitiude / 0x800;
         angle = bg_color_angle[(i + 11) % 0x10];
         b = ((rsin(angle) + 0x1000) >> 6) * WarpBackgroundAmplitiude / 0x800;
-        temp->entry[1] = RGB16_COLOR(r, g, b);
+        gourTbl->entry[1] = RGB16_COLOR(r, g, b);
 
         r = g = b = WarpBackgroundBrightness / 0x8;
-        temp->entry[2] = temp->entry[3] = RGB16_COLOR(r, g, b);
+        gourTbl->entry[2] = gourTbl->entry[3] = RGB16_COLOR(r, g, b);
         bg_color_angle[i] += 0x20;
         prim = prim->next;
     }
@@ -420,7 +422,7 @@ void CollectSubweapon(u16 subWeaponIdx) {
     u16 subWeapon;
 
     entity = g_CurrentEntity;
-    PlaySfx(0x67C);
+    PlaySfx(SFX_ITEM_PICKUP);
     player = &PLAYER;
     subWeapon = g_Status.subWeapon;
     g_Status.subWeapon = aluric_subweapons_idx[subWeaponIdx - 14];
@@ -460,21 +462,19 @@ void AddToInventory(u16 id, EquipKind kind);
 
 static void BlinkItem(Entity* self, u16 timer) {
     Primitive* prim;
-    SprGourTbl* temp;
-    u16 idx;
+    SprGourTbl* gourTbl;
 
     prim = &g_PrimBuf[self->primIndex];
-    idx = prim->unk1C;
-    temp = &SpGourTbl[idx];
+    gourTbl = GetGourTbl(prim->unk1C);
     prim->x0 = self->posX.i.hi - 7;
     prim->y0 = self->posY.i.hi - 7;
 
     if (timer & 2) {
-        temp->entry[0] = temp->entry[1] = temp->entry[2] = temp->entry[3] =
-            RGB16_COLOR(31, 31, 31);
+        gourTbl->entry[0] = gourTbl->entry[1] = gourTbl->entry[2] =
+            gourTbl->entry[3] = RGB16_COLOR(31, 31, 31);
     } else {
-        temp->entry[0] = temp->entry[1] = temp->entry[2] = temp->entry[3] =
-            RGB16_COLOR(16, 16, 16);
+        gourTbl->entry[0] = gourTbl->entry[1] = gourTbl->entry[2] =
+            gourTbl->entry[3] = RGB16_COLOR(16, 16, 16);
     }
 }
 
@@ -611,7 +611,7 @@ void EntityEquipItemDrop(Entity* self) {
             FreePrimitives(g_unkGraphicsStruct.BottomCornerTextPrims);
             g_unkGraphicsStruct.BottomCornerTextTimer = 0;
         }
-        PlaySfx(0x67C);
+        PlaySfx(SFX_ITEM_PICKUP);
         if (itemId < 0xB0) {
             name = g_EquipDefs[itemId].name;
             AddToInventory(itemId, 0);
@@ -675,16 +675,16 @@ INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60DE9A4, EntityWarpMessageBox);
 
 INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60DEEB8, EntityWarpRedDoor);
 
-// EntityIsNearPlayer
-s32 func_060DF528(Entity* self) {
+s32 EntityIsNearPlayer(Entity* self) {
+    Entity* player = &PLAYER;
     s16 diff;
 
-    diff = PLAYER.posX.i.hi - self->posX.i.hi;
+    diff = player->posX.i.hi - self->posX.i.hi;
     diff = ABS(diff);
     if (diff > 0x16) {
         return 0;
     }
-    diff = PLAYER.posY.i.hi - self->posY.i.hi;
+    diff = player->posY.i.hi - self->posY.i.hi;
     diff = ABS(diff);
     if (diff > 0x20) {
         return 0;
@@ -692,7 +692,102 @@ s32 func_060DF528(Entity* self) {
     return 1;
 }
 
-INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60DF580, func_060DF580);
+void PlaySfxVolPan();
+
+s32 func_060DF580(Entity* self) {
+    Primitive* prim;
+    SpriteObject* sprite;
+    s16 y;
+    s32 i;
+
+    sprite = self->unk0;
+    func_0600AFA8(sprite, g_SaturnSharedSpriteBank3Frames[1]);
+    sprite->zPriority = 0x70;
+    sprite->clutBase = 0x8009;
+    self->facingLeft = 0;
+    self->posY.i.hi += 0x1F;
+    self->ext.redDoor.xOffset = (self->params & 0x100) ? -5 : 5;
+    self->posX.i.hi += self->ext.redDoor.xOffset;
+    self->primIndex = AllocPrimitives(0x8001, 4);
+    if (self->primIndex == -1) {
+        DestroyEntity(self);
+        return 0;
+    }
+    self->flags |= 0x800000;
+    prim = &g_PrimBuf[self->primIndex];
+    self->ext.redDoor.unk88 = prim;
+    prim->type = 0x1000;
+    prim->unk4 = 0x488;
+    SetUnk(
+        prim, DAT_0605AEC0[g_SaturnSharedSpriteBank3Resource.allocationIndex]);
+    prim->unk6 = LookupTblNoToVram(g_SaturnSharedSpriteBank3Resource.flags);
+    prim->x0 = self->posX.i.hi - 4;
+    prim->y0 = self->posY.i.hi - 0x1F;
+    prim->priority = 0x71;
+    prim->drawMode = 6;
+    prim = prim->next;
+    self->ext.redDoor.unk84 = prim;
+    y = self->posY.i.hi - 0x1F;
+    for (i = 0; prim != NULL; i++) {
+        SprGourTbl* gourTbl = GetGourTbl(prim->unk1C);
+        u16 var_r1 = g_SaturnSharedSpriteBank3Resource.allocationIndex;
+
+        if (i > 0) {
+            var_r1 += 2;
+        } else {
+            var_r1 += 0;
+        }
+        SetUnk(prim, DAT_0605AEC0[var_r1]);
+        prim->unk6 = LookupTblNoToVram(g_SaturnSharedSpriteBank3Resource.flags);
+        prim->priority = 0x70;
+        prim->drawMode = 6;
+        if (i == 2) {
+            prim->type &= ~0x30;
+            prim->type |= 0x10;
+        }
+        if (i == 2 && !(self->params & 0x100)) {
+            prim->drawMode |= 8;
+        }
+        if (i == 1 && (self->params & 0x100)) {
+            prim->drawMode |= 8;
+        }
+        prim->y0 = prim->y1 = y;
+        prim->y2 = prim->y3 = y + 0x3E;
+        gourTbl->entry[0] = gourTbl->entry[1] = gourTbl->entry[2] =
+            gourTbl->entry[3] = RGB16_COLOR(16, 16, 16);
+        prim = prim->next;
+    }
+    if (EntityIsNearPlayer(self) != 0) {
+        if (!(self->params & 0x100)) {
+            PlaySfxVolPan(SFX_DOOR_OPEN, 0x60, -6);
+            self->ext.redDoor.angle = 0x1000;
+        } else {
+            PlaySfxVolPan(SFX_DOOR_OPEN, 0x60, 6);
+            self->ext.redDoor.angle = 0x800;
+        }
+        self->animCurFrame = 0;
+        sprite->flags |= 8;
+        prim = self->ext.redDoor.unk88;
+        prim->drawMode |= 8;
+        self->step = 4;
+        PLAYER.velocityY = 0;
+        g_Player.padSim = 0;
+        g_Player.demo_timer = 0x18;
+    } else {
+        self->ext.redDoor.angle = 0xC00;
+        prim = self->ext.redDoor.unk84;
+        i = 0;
+        while (prim != NULL) {
+            prim->drawMode |= 8;
+            i++;
+            if (i == 3) {
+                break;
+            }
+            prim = prim->next;
+        }
+    }
+    return 1;
+}
 
 #include "set_entity_collision_tiles.h"
 

@@ -80,7 +80,7 @@ void func_060DED1C(u16 arg0) {
     s8 step;
 
     self = g_CurrentEntity;
-    PlaySfx(0x67C);
+    PlaySfx(SFX_ITEM_PICKUP);
     mappedId = (u16)g_Status.subWeapon;
     entities = g_Entities;
     subweaponId = ((s16*)g_Stage14AlucardSubweaponIndices.indices - 14)[arg0];

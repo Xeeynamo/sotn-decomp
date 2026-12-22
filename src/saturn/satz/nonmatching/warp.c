@@ -43,7 +43,7 @@ extern void* volatile SpGourTbl;
 
 s32 PlaySfxVolPan(s32 sfxId, s32 sfxVol, s16 sfxPan);
 s32 GetSideToPlayer2(Entity* self);
-s32 func_060DF528(Entity* entity);
+s32 EntityIsNearPlayer(Entity* entity);
 s32 func_060DF580(Entity* self);
 
 typedef struct {
@@ -248,7 +248,7 @@ void EntityWarpRedDoor(Entity* self) {
               (step == 0x13 && g_PlayableCharacter == 0) || step == 1)) {
             break;
         }
-        if (func_060DF528(self) == 0) {
+        if (EntityIsNearPlayer(self) == 0) {
             break;
         }
         if (self->params & 0x100) {
@@ -305,7 +305,7 @@ void EntityWarpRedDoor(Entity* self) {
     case 4:
         g_Player.padSim = (self->params & 0x100) ? 0x4000 : 0x8000;
         g_Player.demo_timer = 4;
-        if (func_060DF528(self) == 0) {
+        if (EntityIsNearPlayer(self) == 0) {
             self->step++;
         }
         break;
@@ -427,102 +427,4 @@ void EntityWarpRedDoor(Entity* self) {
         self->unk0->posX = self->posX.val;
         self->unk0->posY = self->posY.val;
     }
-}
-
-s32 func_060DF580(Entity* self) {
-    ET_WarpDoor* ext = DOOR(self);
-    SpriteObject* sprite;
-    Primitive* prim;
-    u16* gour;
-    u16 idx;
-    s32 offsetX;
-    s32 primIndex;
-    s32 y;
-    s32 i;
-
-    sprite = self->unk0;
-    func_0600AFA8(sprite, g_SaturnSharedSpriteBank3Frames[1]);
-    sprite->zPriority = 0x70;
-    sprite->clutBase = 0x8009;
-    self->facingLeft = 0;
-    self->posY.i.hi += 0x1F;
-    offsetX = (self->params & 0x100) ? -5 : 5;
-    ext->offsetX = offsetX;
-    self->posX.i.hi += offsetX;
-    primIndex = AllocPrimitives(0x8001, 4);
-    self->primIndex = primIndex;
-    if (self->primIndex == -1) {
-        DestroyEntity(self);
-        return 0;
-    }
-    self->flags |= FLAG_HAS_PRIMS;
-    prim = &g_PrimBuf[self->primIndex];
-    ext->prim88 = prim;
-    prim->type = 0x1000;
-    prim->unk4 = 0x488;
-    prim->unk8 =
-        DAT_0605AEC0[g_SaturnSharedSpriteBank3Resource.allocationIndex][0];
-    prim->unkA =
-        DAT_0605AEC0[g_SaturnSharedSpriteBank3Resource.allocationIndex][1];
-    prim->unk6 = FlagsToVram(g_SaturnSharedSpriteBank3Resource.flags);
-    prim->x0 = self->posX.i.hi - 4;
-    prim->y0 = self->posY.i.hi - 0x1F;
-    prim->priority = 0x71;
-    prim->drawMode = 6;
-    prim = prim->next;
-    ext->prims = prim;
-    y = (s16)(self->posY.i.hi - 0x1F);
-    for (i = 0; prim != NULL; prim = prim->next, i++) {
-        gour = GourEntry(prim);
-        idx = g_SaturnSharedSpriteBank3Resource.allocationIndex;
-        if (i > 0) {
-            idx += 2;
-        }
-        prim->unk8 = DAT_0605AEC0[idx][0];
-        prim->unkA = DAT_0605AEC0[idx][1];
-        prim->unk6 = FlagsToVram(g_SaturnSharedSpriteBank3Resource.flags);
-        prim->priority = 0x70;
-        prim->drawMode = 6;
-        if (i == 2) {
-            prim->type = (prim->type & 0xFFCF) | 0x10;
-            if (!(self->params & 0x100)) {
-                prim->drawMode |= 8;
-            }
-        }
-        if (i == 1 && (self->params & 0x100)) {
-            prim->drawMode |= 8;
-        }
-        prim->y0 = prim->y1 = y;
-        prim->y2 = prim->y3 = y + 0x3E;
-        gour[3] = gour[2] = gour[1] = gour[0] = 0xC210;
-    }
-
-    if (func_060DF528(self)) {
-        if (!(self->params & 0x100)) {
-            PlaySfxVolPan(0x642, 0x60, -6);
-            ext->angle = 0x1000;
-        } else {
-            PlaySfxVolPan(0x642, 0x60, 6);
-            ext->angle = 0x800;
-        }
-        self->animCurFrame = 0;
-        sprite->flags |= 8;
-        ext->prim88->drawMode |= 8;
-        self->step = 4;
-        PLAYER.velocityY = 0;
-        g_Player.padSim = 0;
-        g_Player.demo_timer = 24;
-    } else {
-        ext->angle = 0xC00;
-        prim = ext->prims;
-        i = 0;
-        while (prim != NULL) {
-            prim->drawMode |= 8;
-            if (++i == 3) {
-                break;
-            }
-            prim = prim->next;
-        }
-    }
-    return 1;
 }

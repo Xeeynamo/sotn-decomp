@@ -1203,13 +1203,13 @@ static void unkFunc(Entity* entity, s16* offset) {
     SyncSpriteObjectPosUnchecked(entity, offset);
 }
 
+static SprGourTbl* GetGourTbl(u16 idx) { return &SpGourTbl[idx]; }
+
 // func_0607AC40
 void EntityOlroxDrool(Entity* self) {
     s32 primIndex;
-    s32 idx;
-    SprGourTbl* temp;
+    SprGourTbl* gourTbl;
     Primitive* prim;
-    s16 x, y;
 
     switch (self->step) {
     case 0:
@@ -1227,10 +1227,9 @@ void EntityOlroxDrool(Entity* self) {
         self->unkB4 = prim;
         prim->x0 = prim->x1 = self->posX.i.hi;
         prim->y0 = prim->y1 = self->posY.i.hi;
-        idx = prim->unk1C;
-        temp = &SpGourTbl[idx];
-        temp->entry[0] = RGB16_COLOR(8, 8, 31);
-        temp->entry[1] = RGB16_COLOR(0, 0, 2);
+        gourTbl = GetGourTbl(prim->unk1C);
+        gourTbl->entry[0] = RGB16_COLOR(8, 8, 31);
+        gourTbl->entry[1] = RGB16_COLOR(0, 0, 2);
         prim->unk6 = RGB16_COLOR(16, 16, 16);
         prim->priority = 0x80;
         prim->drawMode = 0x37;

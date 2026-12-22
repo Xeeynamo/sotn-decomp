@@ -939,12 +939,13 @@ typedef struct {
 
 extern SprGourTbl* SpGourTbl;
 
+static SprGourTbl* GetGourTbl(u16 idx) { return &SpGourTbl[idx]; }
+
 // SAT: func_060D0A64
 void UpdateBatBlueTrailEntities(Entity* self) {
-    s32 sVar6;
     s32 isEntityAlive;
     s32 i;
-    SprGourTbl* temp;
+    SprGourTbl* gourTbl;
     SaturnSpriteImage* image;
 
     switch (self->step) {
@@ -998,10 +999,9 @@ void UpdateBatBlueTrailEntities(Entity* self) {
                 }
                 prim->y0 = positions[i].y - (offsets[i] * 22) / 0x100;
                 prim->y2 = positions[i].y + (offsets[i] * 8) / 0x100;
-                sVar6 = prim->unk1C;
-                temp = &SpGourTbl[sVar6];
-                temp->entry[0] = temp->entry[1] = temp->entry[2] =
-                    temp->entry[3] = RGB16_COLOR(fade[i], fade[i], 20);
+                gourTbl = GetGourTbl(prim->unk1C);
+                gourTbl->entry[0] = gourTbl->entry[1] = gourTbl->entry[2] =
+                    gourTbl->entry[3] = RGB16_COLOR(fade[i], fade[i], 20);
                 offsets[i] -= 8;
                 fade[i] -= 1;
                 if (fade[i] < 3) {
@@ -1034,10 +1034,9 @@ void UpdateBatBlueTrailEntities(Entity* self) {
                 prim->y0 = prim->y1 =
                     positions[i].y - (offsets[i] * 22) / 0x100;
                 prim->y3 = prim->y2 = positions[i].y + (offsets[i] * 8) / 0x100;
-                sVar6 = prim->unk1C;
-                temp = &SpGourTbl[sVar6];
-                temp->entry[0] = temp->entry[1] = temp->entry[2] =
-                    temp->entry[3] = RGB16_COLOR(fade[i], fade[i], 31);
+                gourTbl = GetGourTbl(prim->unk1C);
+                gourTbl->entry[0] = gourTbl->entry[1] = gourTbl->entry[2] =
+                    gourTbl->entry[3] = RGB16_COLOR(fade[i], fade[i], 31);
                 offsets[i] -= 8;
                 fade[i] -= 1;
                 if (fade[i] < 11) {

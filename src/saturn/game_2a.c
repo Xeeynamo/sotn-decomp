@@ -382,6 +382,9 @@ typedef struct {
 } SprGourTbl;
 
 extern SprGourTbl* SpGourTbl;
+
+static SprGourTbl* GetGourTbl(u16 idx) { return &SpGourTbl[idx]; }
+
 extern s16 g_StatusHudPrimitiveLayout[];
 extern s16 g_StatusHudSpriteOffsets[][2];
 
@@ -504,9 +507,8 @@ void func_06075838(void) {
     g_PlayerHud.primIndex2 = AllocPrimitives(2, 20);
     prim = &g_PrimBuf[g_PlayerHud.primIndex2];
     for (i = 0; prim != NULL; i++) {
-        SprGourTbl* temp;
+        SprGourTbl* gourTbl;
         u32 texOffset;
-        u16 idx;
         s16* x2p;
         s16* x3p;
         s16* y0p;
@@ -532,10 +534,9 @@ void func_06075838(void) {
 
         prim->priority = 0x1BE;
         prim->drawMode = DRAW_HIDE;
-        idx = prim->unk1C;
-        temp = &SpGourTbl[idx];
-        temp->entry[0] = (MTH_GetRand() & 0x3F) + 1;
-        temp->entry[1] = 0;
+        gourTbl = GetGourTbl(prim->unk1C);
+        gourTbl->entry[0] = (MTH_GetRand() & 0x3F) + 1;
+        gourTbl->entry[1] = 0;
         prim = prim->next;
     }
 }
@@ -633,12 +634,11 @@ void func_06075D24(void) {
             prim->drawMode = DRAW_HIDE;
             altPrim = &g_PrimBuf[g_PlayerHud.primIndex2];
             while (altPrim != NULL) {
-                u16 idx = altPrim->unk1C;
-                SprGourTbl* temp = &SpGourTbl[idx];
-                if (temp->entry[1] == 0) {
+                SprGourTbl* gourTbl = GetGourTbl(altPrim->unk1C);
+                if (gourTbl->entry[1] == 0) {
                     altPrim->drawMode = DRAW_ABSPOS;
-                    if (temp->entry[0] != 0) {
-                        temp->entry[0] -= 1;
+                    if (gourTbl->entry[0] != 0) {
+                        gourTbl->entry[0] -= 1;
                     } else {
                         uVar8 = rand() & 1;
                         altPrim->y1 += uVar8;
@@ -655,7 +655,7 @@ void func_06075D24(void) {
                         }
                         if (altPrim->y0 >= 0x200) {
                             altPrim->drawMode = DRAW_HIDE;
-                            temp->entry[1] = 1;
+                            gourTbl->entry[1] = 1;
                         }
                     }
                 }
