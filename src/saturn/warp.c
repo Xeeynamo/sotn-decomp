@@ -635,7 +635,246 @@ void EntityEquipItemDrop(Entity* self) {
 
 const char g_WarpObtainedText[] = "を入手した";
 
-INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60DDD80, EntityWarpRelicOrb);
+extern char* g_RelicOrbTexts[];
+extern s16 g_RelicOrbTextBg1EY[];
+extern s16 g_RelicOrbTextBg1SY[];
+extern s16 g_RelicOrbTextBg2SY[];
+extern s16 g_RelicOrbTextBg2EY[];
+
+static void SetUnkTrans(u16 arg0, s32 arg1, s32 arg2) {
+    QueueVramTransfer(0x25C00C00 + DAT_0605AEC0[arg0][0] * 8, arg2, arg1);
+}
+
+void EntityRelicOrb(Entity* self) {
+    XyInt sp0;
+    XyInt sp4;
+    Primitive* prim;
+    s32 primIndex;
+    u16 orbUnk7C;
+    s16 iconSlot;
+    s32 i;
+    u16 msgLen;
+    u32 relicId;
+    char* src;
+    char* dst;
+
+    relicId = self->params & 0x7FFF;
+    if (self->step != 0) {
+        if ((self->step < 5) && (self->hitFlags != 0)) {
+            self->step = 5;
+        }
+    }
+    switch (self->step) {
+    case 0:
+        if (g_Status.relics[relicId] & 1) {
+            DestroyEntity(self);
+            return;
+        }
+        TekiInit(self, 1);
+        self->step++;
+        for (iconSlot = 0; iconSlot < 0x1F; iconSlot++) {
+            if (g_ItemIconSlots[iconSlot] == 0) {
+                break;
+            }
+        }
+        if (iconSlot > 0x1E) {
+            self->step = 0;
+            return;
+        }
+        primIndex = AllocPrimitives(0x8002, 7);
+        if (primIndex == -1) {
+            self->step = 0;
+            return;
+        }
+        self->flags |= FLAG_HAS_PRIMS;
+        self->primIndex = primIndex;
+        self->ext.relicOrb.iconSlot = iconSlot;
+        g_ItemIconSlots[iconSlot] = 0x10;
+        LoadEquipIcon(
+            iconSlot, g_RelicDefs[relicId].icon, g_RelicDefs[relicId].palette);
+        prim = &g_PrimBuf[primIndex];
+        for (i = 0; prim != NULL; i++) {
+            if (i != 0) {
+                prim->drawMode = 8;
+            } else {
+                prim->type = 0x1000;
+                prim->unk4 = 0x488;
+                prim->unk8 = DAT_0605AEC0[0][0];
+                prim->unk8 += iconSlot * 0x10;
+                prim->unkA = 0x210;
+                prim->unk6 = LookupTblNoToVram(iconSlot + 0x10);
+                prim->drawMode = 6;
+            }
+            if (i > 2) {
+                prim->unk4 |= 0x100;
+            }
+            prim->priority = 0x7E;
+            prim = prim->next;
+        }
+        self->posY.i.lo = 0x8000;
+        self->velocityY = FIX(0.25);
+        self->ext.relicOrb.floatTimer = 0x40;
+        self->ext.relicOrb.yFloatSpeed = -0x200;
+        break;
+
+    case 1:
+        self->velocityY += self->ext.relicOrb.yFloatSpeed;
+        if (!--self->ext.relicOrb.floatTimer) {
+            self->ext.relicOrb.floatTimer = 0x40;
+            self->ext.relicOrb.yFloatSpeed = -self->ext.relicOrb.yFloatSpeed;
+        }
+        MoveEntity(self);
+        iconSlot = self->ext.relicOrb.iconSlot;
+        g_ItemIconSlots[iconSlot] = 0x10;
+        break;
+
+    case 5:
+        func_0606FA30(relicId, 0x2000);
+        if (relicId > 0x15 && relicId < 0x14) {
+            g_Status.relics[relicId] ^= 2;
+        }
+        self->flags |= FLAG_UNK_10000;
+        prim = &g_PrimBuf[self->primIndex];
+        for (i = 0; i < 3; i++) {
+            if (i == 0) {
+                prim->type = 0x1000;
+                prim->unk4 = 0x488;
+                prim->unk8 = DAT_0605AEC0[1][0] + 0x180;
+                prim->unkA = 0x3010;
+                prim->x0 = 0x14;
+                prim->y0 = 0xA0;
+                prim->unk6 = LookupTblNoToVram(
+                    g_SaturnSharedSpriteBank12Resource.flags + 1);
+                prim->unk4 &= ~0x38;
+                prim->unk6 = prim->unk6 & 0x8FFF | 0x4000;
+                prim->priority = 0x1FE;
+                prim->drawMode = 8;
+            } else {
+                prim->type = 0x1004;
+                prim->unk4 = 0x4C0;
+                prim->x0 = prim->x1 = prim->x2 = prim->x3 = 0xA0;
+                prim->y0 = prim->y1 = prim->y2 = prim->y3 = 0xA7;
+                prim->unk6 = LookupTblNoToVram(
+                    g_SaturnSharedSpriteBank13Resource.flags + 1);
+                prim->unk6 = prim->unk6 & 0x8FFF | 0x4000;
+                prim->unk4 &= ~0x38;
+                if (i == 1) {
+                    prim->unk6 += 0xF;
+                } else {
+                    prim->unk6 += 1;
+                }
+                prim->priority = 0x1FD;
+                prim->drawMode = 0x11;
+            }
+            prim = prim->next;
+        }
+        self->step++;
+        break;
+
+    case 6:
+        src = g_RelicDefs[relicId].name;
+        dst = &g_WorkBuffer.stage.vram[0x1000];
+        memset(dst, 0, 0xC00);
+        sp0 = (XyInt){0x180, 0x10};
+        sp4 = (XyInt){0, 0};
+        func_0601960C(src, dst, &sp0, &sp4, 1);
+        src = g_RelicOrbTexts[0];
+        func_0601960C(src, dst, &sp0, &sp4, 1);
+        msgLen = sp4.x / 12;
+        SetUnkTrans(1, 0xC00, dst);
+        self->ext.relicOrb.unk7E = msgLen;
+        self->ext.relicOrb.unk7C = 0;
+        self->step++;
+        break;
+
+    case 7:
+        prim = &g_PrimBuf[self->primIndex];
+        prim = prim->next;
+        for (i = 0; i < 2; i++) {
+            if (i == 0) {
+                prim->x3 -= 3;
+                prim->x2 += 3;
+                prim->y0 -= 4;
+                prim->y1 = prim->y0;
+                prim->y2 += 2;
+                prim->y3 = prim->y2;
+            } else {
+                prim->x0 -= 3;
+                prim->x1 += 3;
+                prim->y0 -= 2;
+                prim->y1 = prim->y0;
+                prim->y2 += 4;
+                prim->y3 = prim->y2;
+            }
+            prim = prim->next;
+        }
+        self->ext.relicOrb.unk7C++;
+        if (self->ext.relicOrb.unk7C == 8) {
+            self->ext.relicOrb.unk7C = 0;
+            prim = &g_PrimBuf[self->primIndex];
+            prim = prim->next;
+            for (i = 0; i < 2; i++) {
+                prim->type = 0x1002;
+                prim->unk4 = 0x1488;
+                prim->unk6 = LookupTblNoToVram(
+                                 g_SaturnSharedSpriteBank13Resource.flags + 1) &
+                                 0x8FFF |
+                             0x4000;
+                prim->type &= ~0x30;
+                prim->type |= 0x20;
+                prim->unk4 &= ~0x38;
+                SetUnk(prim, DAT_0605AEC0[g_SaturnSharedSpriteBank13Resource
+                                              .allocationIndex +
+                                          3]);
+                prim = prim->next;
+            }
+            self->step++;
+        }
+        break;
+
+    case 8:
+        orbUnk7C = self->ext.relicOrb.unk7C;
+        prim = &g_PrimBuf[self->primIndex];
+        prim = prim->next;
+        for (i = 0; i < 2; i++) {
+            if (i == 0) {
+                prim->x1 = 0xA0 - (orbUnk7C + 1) * 0xF;
+                prim->x0 = 0xA0 + (orbUnk7C + 1) * 0xF;
+                prim->x3 = 0x82 + (orbUnk7C * 0x96) / 7;
+                prim->x2 = 0xBE - (orbUnk7C * 0x96) / 7;
+                prim->y0 = prim->y1 = g_RelicOrbTextBg1SY[orbUnk7C] + 0xA7;
+                prim->y3 = prim->y2 = g_RelicOrbTextBg1EY[orbUnk7C] + 0xA7;
+            } else {
+                prim->x0 = 0x82 + (orbUnk7C * 0x96) / 7;
+                prim->x1 = 0xBE - (orbUnk7C * 0x96) / 7;
+                prim->x2 = 0xA0 - (orbUnk7C + 1) * 0xF;
+                prim->x3 = 0xA0 + (orbUnk7C + 1) * 0xF;
+                prim->y0 = prim->y1 = g_RelicOrbTextBg2SY[orbUnk7C] + 0xA7;
+                prim->y3 = prim->y2 = g_RelicOrbTextBg2EY[orbUnk7C] + 0xA7;
+            }
+            prim = prim->next;
+        }
+        self->ext.relicOrb.unk7C++;
+        if (self->ext.relicOrb.unk7C == 8) {
+            self->step++;
+            self->ext.relicOrb.unk7C = 0;
+        }
+        break;
+
+    case 9:
+        prim = &g_PrimBuf[self->primIndex];
+        prim->x0 = 0xA0 - self->ext.relicOrb.unk7E * 6;
+        prim->drawMode = 0;
+        self->ext.relicOrb.unk7C++;
+        if (self->ext.relicOrb.unk7C > 0x60) {
+            DestroyEntity(self);
+            return;
+        }
+        break;
+    }
+    func_060DE574(self);
+    SyncSpriteObjectPos(self);
+}
 
 INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60DE574, func_060DE574);
 

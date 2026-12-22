@@ -760,6 +760,22 @@ typedef struct {
     /* 0x88 */ Primitive* unk88;
 } ET_RedDoor;
 
+typedef struct {
+    /* 0x78 */ u16 unk7C;
+    /* 0x7A */ u16 unk7E;
+    /* 0x7C */ s16 : 16;
+    /* 0x7E */ s16 : 16;
+    /* 0x80 */ s16 : 16;
+    /* 0x82 */ s16 : 16;
+    /* 0x84 */ s16 : 16;
+    /* 0x86 */ s16 : 16;
+    /* 0x88 */ u16 iconSlot;
+    /* 0x8A */ s16 : 16;
+    /* 0x8C */ u16 floatTimer;
+    /* 0x8E */ s16 : 16;
+    /* 0x90 */ u32 yFloatSpeed;
+} ET_RelicOrb;
+
 typedef union { // offset=0x78
     ET_Placeholder ILLEGAL;
     ET_AfterImage afterImage; // g_Entities[1], not entityID 1
@@ -813,6 +829,7 @@ typedef union { // offset=0x78
     ET_WarpRoom warpRoom;
     ET_SoulStealOrb soulStealOrb;
     ET_RedDoor redDoor;
+    ET_RelicOrb relicOrb;
 } Ext;
 
 // Flags for entity->drawFlags

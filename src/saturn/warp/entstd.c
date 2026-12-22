@@ -15,7 +15,7 @@ EntityEntry g_WarpEquipItemDropEntry = {
 
 EntityEntry g_WarpRelicOrbEntry = {
     &g_SaturnSharedSpriteBank0Resource,
-    EntityWarpRelicOrb,
+    EntityRelicOrb,
 };
 
 EntityEntry g_WarpHeartDropEntry = {

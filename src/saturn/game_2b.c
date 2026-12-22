@@ -116,11 +116,11 @@ void func_06078684(s32 arg0, s32 num, XyInt* pos) {
     }
 }
 
-void func_06078700(u8* arg0, s8* arg1, s32 arg2) {
+void func_06078700(u8* dst, s8* src, s32 arg2) {
     XyInt sp0 = {arg2 * 0xC, 0x10};
     XyInt sp2 = {0, 0};
 
-    func_0601960C(arg1, arg0, &sp0, &sp2, 0);
+    func_0601960C(src, dst, &sp0, &sp2, 0);
 }
 
 // func_06078748
