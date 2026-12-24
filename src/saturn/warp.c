@@ -2315,8 +2315,8 @@ void EntityEnemyBlood(Entity* self) {
             gourTbl->entry[2] = prim->y0;
             fakePrim->unk0 += fakePrim->unk8;
             fakePrim->unk4 += *sp4;
-            LOW(gourTbl->entry[0]) += fakePrim->unk0;
-            LOW(gourTbl->entry[2]) += fakePrim->unk4;
+            SET_LOW(gourTbl->entry[0], LOW(gourTbl->entry[0]) + fakePrim->unk0);
+            SET_LOW(gourTbl->entry[2], LOW(gourTbl->entry[2]) + fakePrim->unk4);
             prim->x0 = gourTbl->entry[0];
             prim->y0 = gourTbl->entry[2];
             prim->unk8--;
