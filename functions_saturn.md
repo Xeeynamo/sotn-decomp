@@ -1820,7 +1820,6 @@
 | stage_02/f_nonmat/f60E6628.s    | func_060E6628   |      673 |         46 |       |     |
 | stage_15/f_nonmat/f60E3A80.s    | func_060E3A80   |      673 |         46 |       |     |
 | stage_16/f_nonmat/f60E0A48.s    | func_060E0A48   |      673 |         46 |       |     |
-| warp/f_nonmat/f60E0BD8.s        | func_060E0BD8   |      673 |         46 |       |     |
 | alucard/f_nonmat/f60C01C0.s     | func_060C01C0   |      675 |         45 |       |     |
 | alucard/f_nonmat/f60C4E5C.s     | func_060C4E5C   |      675 |         56 |       |     |
 | maria/f_nonmat/f60B29D4.s       | func_060B29D4   |      677 |         60 |       |     |
@@ -1926,7 +1925,6 @@
 | stage_02/f_nonmat/f60E5410.s    | func_060E5410   |      958 |         68 |       |     |
 | stage_15/f_nonmat/f60E2868.s    | func_060E2868   |      958 |         68 |       |     |
 | stage_16/f_nonmat/f60DF830.s    | func_060DF830   |      958 |         68 |       |     |
-| warp/f_nonmat/f60DF9C0.s        | func_060DF9C0   |      958 |         68 |       |     |
 | stage_14/f_nonmat/f60E1790.s    | func_060E1790   |      959 |         68 |       |     |
 | rstage16/f_nonmat/f60E5F48.s    | func_060E5F48   |      961 |        129 |       |     |
 | stage_15/f_nonmat/f60E6EA0.s    | func_060E6EA0   |      961 |        129 |       |     |
