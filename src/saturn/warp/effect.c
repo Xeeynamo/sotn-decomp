@@ -57,5 +57,5 @@ EntityEntry g_WarpSoulStealOrbEntry = {
 
 EntityEntry g_WarpEnemyBloodEntry = {
     NULL,
-    EntityWarpEnemyBlood,
+    EntityEnemyBlood,
 };

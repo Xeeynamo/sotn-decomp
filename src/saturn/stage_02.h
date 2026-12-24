@@ -38,7 +38,6 @@ typedef enum {
     E_GAIBON_BIG_FIREBALL = 0x46,
 } EntityID;
 
-s16 Random(void);
 s32 AnimateEntityWithSpriteData(
     Entity* entity, const u8 frames[], const s16* spriteFrames[]);
 Entity* AllocEntity(Entity*, Entity*);

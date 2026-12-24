@@ -52,7 +52,7 @@ void EntityWarpRoom(Entity* self) {
             self->step = 0;
             return;
         }
-        self->flags |= 0x800000;
+        self->flags |= FLAG_HAS_PRIMS;
         self->primIndex = primIndex;
         func_060DC4D4(self);
         WarpBackgroundAmplitiude = 0x100;
@@ -75,7 +75,7 @@ void EntityWarpRoom(Entity* self) {
         if (moveX > 0x78 && moveX < 0xC8) {
             g_Player.padSim = PAD_NONE;
             g_Player.demo_timer = 0x10;
-            DAT_0605C668 = 0;
+            g_PauseAllowed = false;
             self->step = 5;
             g_WarpActive = 1;
             break;
@@ -87,7 +87,7 @@ void EntityWarpRoom(Entity* self) {
                 !(g_Player.status & PLAYER_STATUS_READY_MASK)) {
                 g_Player.padSim = PAD_NONE;
                 g_Player.demo_timer = 0x80;
-                DAT_0605C668 = 0;
+                g_PauseAllowed = false;
                 entity = &PLAYER;
                 entity->velocityX = 0;
                 entity->velocityY = 0;
@@ -99,7 +99,7 @@ void EntityWarpRoom(Entity* self) {
     case 2:
         g_Player.padSim = PAD_NONE;
         g_Player.demo_timer = 0x80;
-        DAT_0605C668 = 0;
+        g_PauseAllowed = false;
         entity = &PLAYER;
         g_unkGraphicsStruct.g_zEntityCenter = 9;
         if (entity->unk0 != NULL) {
@@ -120,7 +120,7 @@ void EntityWarpRoom(Entity* self) {
     case 3:
         g_Player.padSim = PAD_NONE;
         g_Player.demo_timer = 0x80;
-        DAT_0605C668 = 0;
+        g_PauseAllowed = false;
         entity = &PLAYER;
         g_unkGraphicsStruct.g_zEntityCenter = 9;
         if (entity->unk0 != NULL) {
@@ -163,7 +163,7 @@ void EntityWarpRoom(Entity* self) {
     case 5:
         g_Player.padSim = PAD_NONE;
         g_Player.demo_timer = 0x10;
-        DAT_0605C668 = 0;
+        g_PauseAllowed = false;
         entity = &PLAYER;
         g_unkGraphicsStruct.g_zEntityCenter = 0x90;
         if (entity->unk0 != NULL) {
@@ -178,11 +178,11 @@ void EntityWarpRoom(Entity* self) {
     case 6:
         g_Player.padSim = PAD_NONE;
         g_Player.demo_timer = 0x10;
-        DAT_0605C668 = 0;
+        g_PauseAllowed = false;
         self->ext.warpRoom.unk8A -= 4;
         if (DAT_0605BECC == 0) {
             self->ext.warpRoom.unk8A = 0;
-            DAT_0605C668 = 1;
+            g_PauseAllowed = true;
             self->step = 1;
         }
         if (self->ext.warpRoom.unk8A < 0x28) {
@@ -242,7 +242,7 @@ void WarpRoomAnimateBg(Entity* self) {
         b = ((rsin(angle) + 0x1000) >> 6) * WarpBackgroundAmplitiude / 0x800;
         gourTbl->entry[1] = RGB16_COLOR(r, g, b);
 
-        r = g = b = WarpBackgroundBrightness / 0x8;
+        r = g = b = WarpBackgroundBrightness / 8;
         gourTbl->entry[2] = gourTbl->entry[3] = RGB16_COLOR(r, g, b);
         bg_color_angle[i] += 0x20;
         prim = prim->next;
@@ -942,7 +942,6 @@ void EntityRelicOrb(Entity* self) {
     u16 msgLen;
     u32 relicId;
     char* src;
-    char* dst;
 
     relicId = self->params & 0x7FFF;
     if (self->step != 0) {
@@ -1059,15 +1058,14 @@ void EntityRelicOrb(Entity* self) {
 
     case 6:
         src = g_RelicDefs[relicId].name;
-        dst = &g_WorkBuffer.stage.vram[0x1000];
-        memset(dst, 0, 0xC00);
+        memset(&g_WorkBuffer.stage.vram[0x1000], 0, 0xC00);
         sp0 = (XyInt){0x180, 0x10};
         sp4 = (XyInt){0, 0};
-        func_0601960C(src, dst, &sp0, &sp4, 1);
+        func_0601960C(src, &g_WorkBuffer.stage.vram[0x1000], &sp0, &sp4, 1);
         src = g_RelicOrbTexts[0];
-        func_0601960C(src, dst, &sp0, &sp4, 1);
+        func_0601960C(src, &g_WorkBuffer.stage.vram[0x1000], &sp0, &sp4, 1);
         msgLen = sp4.x / 12;
-        SetUnkTrans(1, 0xC00, dst);
+        SetUnkTrans(1, 0xC00, &g_WorkBuffer.stage.vram[0x1000]);
         self->ext.relicOrb.unk7E = msgLen;
         self->ext.relicOrb.unk7C = 0;
         self->step++;
@@ -1611,9 +1609,224 @@ s32 func_060DF580(Entity* self) {
 
 #include "set_entity_collision_tiles.h"
 
-const u32 DAT_060DF9BC = 0xCCCCCCCD;
+extern s16 g_eDamageDisplayClut[];
 
-INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60DF9C0, EntityWarpDamageDisplay);
+void EntityDamageDisplay(Entity* self) {
+    Primitive* prim;
+    SprGourTbl* gourTbl;
+    s32 primIndex;
+    DamageDisplayRect* rect;
+    u16* nDigits;
+    SaturnSpriteResource* res;
+    u16 params;
+
+    rect = self->ext.ndmg.unk88_2;
+    nDigits = &self->ext.ndmg.nDigits;
+    res = &g_SaturnSharedSpriteBank4Resource;
+    if (self->ext.ndmg.unk88 != 0) {
+        self->posX.val = PLAYER.posX.val;
+        self->posY.val = PLAYER.posY.val - FIX(16);
+    }
+    switch (self->step) {
+    case 0:
+        if (self->step_s == 9) {
+            DestroyEntity(self);
+            return;
+        }
+        params = self->params;
+
+        if (self->step_s == 0) {
+            TekiInit(self, 3);
+            self->step = 0;
+            if (params == 0xC000) {
+                self->ext.ndmg.nPrims++;
+            } else {
+                u16 clut = params & 0x3FFF;
+                u16 iDigit = clut / 1000;
+
+                if (iDigit != 0) {
+                    self->ext.ndmg.nPrims++;
+                    *nDigits += 1;
+                }
+                self->ext.ndmg.digits[0] = iDigit;
+
+                clut -= iDigit * 1000;
+                iDigit = clut / 100;
+                if ((iDigit != 0) || (*nDigits != 0)) {
+                    self->ext.ndmg.nPrims++;
+                    *nDigits += 1;
+                }
+                self->ext.ndmg.digits[1] = iDigit;
+
+                clut -= iDigit * 100;
+                iDigit = clut / 10;
+                if ((iDigit != 0) || (*nDigits != 0)) {
+                    self->ext.ndmg.nPrims++;
+                    *nDigits += 1;
+                }
+                self->ext.ndmg.digits[2] = iDigit;
+
+                clut -= iDigit * 10;
+                self->ext.ndmg.nPrims++;
+                *nDigits += 1;
+                self->ext.ndmg.digits[3] = clut;
+                if (params & 0x4000) {
+                    self->ext.ndmg.nPrims++;
+                }
+            }
+        }
+        primIndex = AllocPrimitives(2, self->ext.ndmg.nPrims);
+        if (primIndex != -1) {
+            u16 digit;
+            s32 primInitStep;
+            s16 xOffset;
+            s32 iDigit;
+
+            self->primIndex = primIndex;
+            self->flags |= 0x800000;
+            primInitStep = 0;
+            prim = &g_PrimBuf[primIndex];
+            digit = 4 - *nDigits;
+            xOffset = -2 * *nDigits;
+            while (prim != NULL) {
+                if (primInitStep == 0) {
+                    primInitStep = 1;
+                    if ((params & 0xC000) == 0xC000) {
+                        SetUnk(prim, DAT_0605AEC0[15 + res->allocationIndex]);
+                        rect->w = 0x10;
+                        rect->h = 5;
+                        rect->x = 3;
+                        rect->y = -0x12;
+                    } else if (params & 0x4000) {
+                        SetUnk(prim, DAT_0605AEC0[14 + res->allocationIndex]);
+                        rect->w = 0x14;
+                        rect->h = 5;
+                        rect->x = 3;
+                        rect->y = -0x1A;
+                    } else {
+                        continue;
+                    }
+                } else {
+                    rect->x = xOffset;
+                    rect->y = -0x12;
+                    if (params & 0x4000) {
+                        rect->w = 4;
+                        rect->h = 5;
+                    } else {
+                        rect->w = 0x18;
+                        rect->h = 0;
+                    }
+                    iDigit = self->ext.ndmg.digits[digit];
+                    if (iDigit == 0) {
+                        iDigit = 10;
+                    }
+                    iDigit += 3;
+                    SetUnk(prim, DAT_0605AEC0[iDigit + res->allocationIndex]);
+                    xOffset += 5;
+                    digit++;
+                }
+                prim->unk4 &= ~0x38;
+                prim->unk6 = (prim->unk6 & 0x8FFF) | 0x4000;
+                prim->priority = 0x1F8;
+                prim->drawMode = 8;
+
+                gourTbl = GetGourTbl(prim->unk1C);
+                gourTbl->entry[0] = gourTbl->entry[1] = gourTbl->entry[2] =
+                    gourTbl->entry[3] = RGB16_COLOR(16, 16, 16);
+                prim = prim->next;
+                rect++;
+            }
+            self->step++;
+            self->step_s = 0;
+            self->ext.ndmg.timer = 0x40;
+        }
+        self->step_s++;
+        break;
+
+    case 1:
+        if (!--self->ext.ndmg.timer) {
+            DestroyEntity(self);
+            return;
+        } else {
+            u16 time;
+            u16 iDigit;
+            u16 clut;
+            s16 x, y;
+
+            time = self->ext.ndmg.timer;
+            time &= 1;
+            iDigit = (self->params & 0xC000) / 0x2000;
+            time |= iDigit;
+            clut = g_eDamageDisplayClut[time] + res->flags;
+            prim = &g_PrimBuf[self->primIndex];
+            if (iDigit != 0 && iDigit != 4) {
+                while (prim != NULL) {
+                    if (self->ext.ndmg.timer >= 60) {
+                        rect->w++;
+                        rect->h++;
+                    } else if (self->ext.ndmg.timer >= 56) {
+                        rect->w--;
+                        rect->h--;
+                    }
+                    x = self->posX.i.hi + rect->x;
+                    y = self->posY.i.hi + rect->y;
+                    prim->x0 = prim->x3 = x - rect->w;
+                    prim->x1 = prim->x2 = x + rect->w;
+                    prim->y0 = prim->y1 = y - rect->h;
+                    prim->y2 = prim->y3 = y + rect->h - 1;
+                    prim->unk6 = LookupTblNoToVram(clut);
+                    if (self->ext.ndmg.timer < 6) {
+                        gourTbl = GetGourTbl(prim->unk1C);
+                        gourTbl->entry[0] -= RGB16_COLOR(1, 1, 1) & 0x7FFF;
+                        gourTbl->entry[1] = gourTbl->entry[2] =
+                            gourTbl->entry[3] = gourTbl->entry[0];
+                        prim->drawMode = 0x13;
+                    } else {
+                        prim->drawMode = 2;
+                    }
+
+                    prim = prim->next;
+                    rect++;
+                }
+                if (self->ext.ndmg.unk88 == 0) {
+                    self->posY.val -= FIX(0.5);
+                }
+            } else {
+                while (prim != NULL) {
+                    if (rect->w > 4) {
+                        rect->w--;
+                    }
+                    if (rect->h < 10) {
+                        rect->h++;
+                    }
+                    x = self->posX.i.hi + rect->x;
+                    y = self->posY.i.hi + rect->y + 5 - rect->h;
+                    prim->x0 = x - rect->w;
+                    prim->x1 = x + rect->w - 1;
+                    prim->x2 = x + 3;
+                    prim->x3 = x - 4;
+
+                    prim->y0 = prim->y1 = y;
+                    prim->y2 = prim->y3 = y + rect->h - 1;
+                    prim->unk6 = LookupTblNoToVram(clut);
+                    if (self->ext.ndmg.timer < 6) {
+                        gourTbl = GetGourTbl(prim->unk1C);
+                        gourTbl->entry[0] -= RGB16_COLOR(1, 1, 1) & 0x7FFF;
+                        gourTbl->entry[1] = gourTbl->entry[2] =
+                            gourTbl->entry[3] = gourTbl->entry[0];
+                        prim->drawMode = 0x13;
+                    } else {
+                        prim->drawMode = 2;
+                    }
+                    prim = prim->next;
+                    rect++;
+                }
+                self->posY.val -= FIX(0.5);
+            }
+        }
+        break;
+    }
+}
 
 extern s32 g_ExplosionYVelocities[];
 extern u8* g_ExplosionAnimations[];
@@ -1968,7 +2181,164 @@ void EntitySoulStealOrb(Entity* self) {
     }
 }
 
-INCLUDE_ASM("asm/saturn/warp/f_nonmat", f60E0BD8, EntityWarpEnemyBlood);
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+} FakePrim;
+
+void EntityEnemyBlood(Entity* self) {
+    s32 i;
+    s32* sp4;
+    s32 facingLeft;
+    FakePrim* fakePrim;
+    Primitive* prim;
+    s32 primIndex;
+    s16 w, h;
+    s16 x;
+
+    switch (self->step) {
+    case 0:
+        primIndex = AllocPrimitives(3, 0x12);
+        if (primIndex == -1) {
+            DestroyEntity(self);
+            return;
+        }
+        TekiInit(self, 1);
+        self->step++;
+        facingLeft = self->params;
+        self->flags |= FLAG_HAS_PRIMS;
+        self->primIndex = primIndex;
+        self->animSet = 0;
+        self->hitboxState = 1;
+        self->ext.bloodDroplets.timer = 0x30;
+        self->hitboxWidth = 0;
+        self->hitboxHeight = 8;
+        prim = &g_PrimBuf[primIndex];
+        sp4 = self->ext.bloodDroplets.unk80;
+        for (i = 12; i > 0; i--) {
+            s32* gourTbl;
+            if (i & 1) {
+                fakePrim++;
+            } else {
+                prim->drawMode = 8;
+                fakePrim = (FakePrim*)prim;
+                prim = prim->next;
+            }
+            gourTbl = (s32*)GetGourTbl(prim->unk1C);
+            prim->x0 = prim->x3 = self->posX.i.hi - 5 + (Random() & 7);
+            prim->x1 = prim->x2 = prim->x0 + 4;
+            prim->y0 = prim->y1 = self->posY.i.hi - 5 + (Random() & 7);
+            prim->y2 = prim->y3 = prim->y0 + 4;
+
+            gourTbl[0] = 0;
+            gourTbl[1] = 0;
+            if (facingLeft != 0) {
+                UnkEntityFunc0(self, 0xCC0 + (i * 0x40),
+                               ((Random() & 0xF) * 0x10) + 0x180);
+            } else {
+                UnkEntityFunc0(self, 0xB40 - (i * 0x40),
+                               ((Random() & 0xF) * 0x10) + 0x180);
+            }
+            fakePrim->unk0 = self->velocityX;
+            fakePrim->unk4 = self->velocityY;
+            fakePrim->unk8 = -(fakePrim->unk0 / 0x40);
+            *sp4 = 0xC00 - (fakePrim->unk4 / 0x30);
+            prim->unk8 = prim->unkA = (Random() & 7) + 7;
+            prim->unk6 = RGB16_COLOR(16, 2, 0);
+            prim->priority = 0xC0;
+            sp4++;
+            prim->drawMode = 2;
+            prim = prim->next;
+        }
+        if (facingLeft != 0) {
+            self->velocityX = FIX(1.25);
+            self->ext.bloodDroplets.speed = -0x200;
+        } else {
+            self->velocityX = FIX(-1.25);
+            self->ext.bloodDroplets.speed = 0x200;
+        }
+        self->velocityY = 0;
+        break;
+
+    case 1:
+        if (!--self->ext.bloodDroplets.timer) {
+            DestroyEntity(self);
+            return;
+        }
+        if (self->hitboxState != 0) {
+            if (!(g_Player.status & 0x2000000)) {
+                self->hitboxState = 0;
+            } else {
+                self->velocityX += self->ext.bloodDroplets.speed;
+                x = self->posX.i.hi;
+                MoveEntity(self);
+                x -= self->posX.i.hi;
+                if (x < 0) {
+                    x = -x;
+                }
+                if (self->ext.bloodDroplets.timer > 0x10) {
+                    self->ext.bloodDroplets.size += x;
+                    self->hitboxWidth = self->ext.bloodDroplets.size / 2;
+                    self->hitboxHeight = self->ext.bloodDroplets.size / 4 + 8;
+                } else {
+                    self->hitboxState = 0;
+                }
+                if (self->hitFlags != 0) {
+                    if (g_Player.healKind == 0) {
+                        g_Player.healKind = 1;
+                        g_Player.healAmount = 8;
+                        if (CheckEquipmentItemCount(0x3D, 4) != 0) {
+                            g_Player.healAmount *= 2;
+                        }
+                    }
+                    g_Player.unk3FC++;
+                    self->hitboxState = 0;
+                }
+            }
+        }
+        prim = &g_PrimBuf[self->primIndex];
+        sp4 = self->ext.bloodDroplets.unk80;
+        for (i = 12; i > 0; i--) {
+            SprGourTbl* gourTbl;
+            if (i & 1) {
+                fakePrim++;
+            } else {
+                prim->drawMode = 8;
+                fakePrim = (FakePrim*)prim;
+                prim = prim->next;
+            }
+            gourTbl = GetGourTbl(prim->unk1C);
+            w = prim->x1 - prim->x0;
+            h = prim->y3 - prim->y0;
+            gourTbl->entry[0] = prim->x0;
+            gourTbl->entry[2] = prim->y0;
+            fakePrim->unk0 += fakePrim->unk8;
+            fakePrim->unk4 += *sp4;
+            SET_LOW(gourTbl->entry[0], LOW(gourTbl->entry[0]) + fakePrim->unk0);
+            SET_LOW(gourTbl->entry[2], LOW(gourTbl->entry[2]) + fakePrim->unk4);
+            prim->x0 = gourTbl->entry[0];
+            prim->y0 = gourTbl->entry[2];
+            prim->unk8--;
+            if ((prim->unk8 == 0) && (w != 0)) {
+                w--;
+                h--;
+                if ((w & 1) == 0) {
+                    prim->x0++;
+                    prim->y0++;
+                }
+                prim->unk8 = prim->unkA;
+            }
+            prim->x3 = prim->x0;
+            prim->y1 = prim->y0;
+            prim->x1 = prim->x2 = prim->x0 + w;
+            prim->y2 = prim->y3 = prim->y0 + h;
+            prim = prim->next;
+            sp4++;
+        }
+        break;
+    }
+}
 
 #include "init_solid_prop.h"
 

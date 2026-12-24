@@ -408,7 +408,7 @@ s32 func_06079AF0(void) {
         !(g_pads[0].tapped & PAD_START)) {
         return 0;
     }
-    if (DAT_0605C668 != 0 && DAT_0605CEB0 != 0) {
+    if (g_PauseAllowed && DAT_0605CEB0 != 0) {
         if (g_PlayableCharacter == 0) {
             return 1;
         }
@@ -1445,7 +1445,7 @@ void TekiInit(Entity* entity, u16 enemyId) {
 }
 
 // SAT: func_0607B2F4
-s32 Random(void) {
+u8 Random(void) {
     g_randomNext = (g_randomNext * 0x01010101) + 1;
     return g_randomNext >> 0x18;
 }

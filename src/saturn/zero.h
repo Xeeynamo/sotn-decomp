@@ -174,7 +174,7 @@ extern s32 DAT_0605CEB0;
 extern Unk0605cd70 DAT_0605cd70;
 extern s32 g_PlayerX;
 extern s32 stopMusicFlag;
-extern s32 DAT_0605C668;
+extern s32 g_PauseAllowed;
 extern s32 D_80097C98;
 extern s32 g_PlayerY;
 extern u32 g_RoomCount;

@@ -45,21 +45,20 @@ void func_060190D8(s32 textWidth, u8* arg1, u8 leftAlign) {
     Primitive* prim;
     s32 xPos;
     s32 xPos2;
-    SaturnSpriteResource* temp_r12;
-    u16* ptr;
+    SaturnSpriteResource* res;
     u8* str;
 
-    temp_r12 = DAT_060645EC[0xC];
+    res = DAT_060645EC[0xC];
     prim = &g_PrimBuf[g_unkGraphicsStruct.BottomCornerTextPrims];
     prim->type = 0x1004;
     prim->unk4 = 0x4C0;
-    prim->unk6 = LookupTblNoToVram(temp_r12->flags) & 0x8FFF | 0x4000;
-    prim->unk4 &= 0xFFC7;
+    prim->unk6 = LookupTblNoToVram(res->flags) & 0x8FFF | 0x4000;
+    prim->unk4 &= ~0x38;
 
     if (leftAlign) {
-        prim->unk6 = prim->unk6;
+        prim->unk6 += 0;
     } else {
-        prim->unk6 = prim->unk6 + 1;
+        prim->unk6 += 1;
     }
 
     textWidth <<= 3;
@@ -80,17 +79,17 @@ void func_060190D8(s32 textWidth, u8* arg1, u8 leftAlign) {
     prim->drawMode = 0x11;
     prim = prim->next;
 
-    SetUnk(prim, DAT_0605AEC0[temp_r12->allocationIndex + 0]);
-    prim->unk6 = LookupTblNoToVram(temp_r12->flags) & 0x8FFF | 0x4000;
-    prim->unk4 &= 0xFFC7;
+    SetUnk(prim, DAT_0605AEC0[res->allocationIndex + 0]);
+    prim->unk6 = LookupTblNoToVram(res->flags) & 0x8FFF | 0x4000;
+    prim->unk4 &= ~0x38;
     prim->x0 = xPos - 8;
     prim->y0 = 0xCB;
     prim->priority = 0x1EF;
     prim = prim->next;
 
-    SetUnk(prim, DAT_0605AEC0[temp_r12->allocationIndex + 1]);
-    prim->unk6 = LookupTblNoToVram(temp_r12->flags) & 0x8FFF | 0x4000;
-    prim->unk4 &= 0xFFC7;
+    SetUnk(prim, DAT_0605AEC0[res->allocationIndex + 1]);
+    prim->unk6 = LookupTblNoToVram(res->flags) & 0x8FFF | 0x4000;
+    prim->unk4 &= ~0x38;
     prim->x0 = xPos + textWidth + 0xE;
     prim->y0 = 0xCB;
     prim->priority = 0x1EF;
@@ -98,9 +97,9 @@ void func_060190D8(s32 textWidth, u8* arg1, u8 leftAlign) {
 
     prim->type = 0x1001;
     prim->unk4 = 0x1488;
-    SetUnk(prim, DAT_0605AEC0[temp_r12->allocationIndex + 2]);
-    prim->unk6 = LookupTblNoToVram(temp_r12->flags) & 0x8FFF | 0x4000;
-    prim->unk4 &= 0xFFC7;
+    SetUnk(prim, DAT_0605AEC0[res->allocationIndex + 2]);
+    prim->unk6 = LookupTblNoToVram(res->flags) & 0x8FFF | 0x4000;
+    prim->unk4 &= ~0x38;
     prim->x0 = prim->x3 = xPos + 0xE;
     prim->x1 = prim->x2 = xPos + textWidth + 0xE;
     prim->y0 = prim->y1 = 0xCB;
@@ -109,16 +108,16 @@ void func_060190D8(s32 textWidth, u8* arg1, u8 leftAlign) {
     prim = prim->next;
 
     xPos2 = xPos + 0x10;
-    temp_r12 = DAT_060645EC[0xD];
+    res = DAT_060645EC[0xD];
     str = arg1;
     while (prim != NULL) {
         u8 ch = *str++;
         if (ch) {
-            prim->unk8 = DAT_0605AEC0[temp_r12->allocationIndex][0];
+            prim->unk8 = DAT_0605AEC0[res->allocationIndex][0];
             prim->unk8 += ch * 4;
             prim->unkA = 0x108;
-            prim->unk6 = LookupTblNoToVram(temp_r12->flags) & 0x8FFF | 0x4000;
-            prim->unk4 &= 0xFFC7;
+            prim->unk6 = LookupTblNoToVram(res->flags) & 0x8FFF | 0x4000;
+            prim->unk4 &= ~0x38;
             prim->priority = 0x1F0;
             prim->drawMode = 0;
             prim->x0 = xPos2;
@@ -127,11 +126,11 @@ void func_060190D8(s32 textWidth, u8* arg1, u8 leftAlign) {
         }
         ch = *str++;
         if (ch) {
-            prim->unk8 = DAT_0605AEC0[temp_r12->allocationIndex][0];
+            prim->unk8 = DAT_0605AEC0[res->allocationIndex][0];
             prim->unk8 += ch * 4;
             prim->unkA = 0x108;
-            prim->unk6 = LookupTblNoToVram(temp_r12->flags) & 0x8FFF | 0x4000;
-            prim->unk4 &= 0xFFC7;
+            prim->unk6 = LookupTblNoToVram(res->flags) & 0x8FFF | 0x4000;
+            prim->unk4 &= ~0x38;
             prim->priority = 0x1F0;
             prim->drawMode = 0;
             prim->x0 = xPos2;

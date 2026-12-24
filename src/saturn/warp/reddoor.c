@@ -8,6 +8,6 @@ EntityEntry g_WarpRedDoorEntry = {
     EntityRedDoor,
 };
 
-u16 g_WarpRedDoorConfig[8] = {
+u16 g_eDamageDisplayClut[8] = {
     1, 5, 3, 4, 4, 4, 2, 4,
 };

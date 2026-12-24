@@ -83,6 +83,7 @@ typedef struct {
 extern UNK060862B0 DAT_060862B0[];
 
 /* Declarations moved here by tools/saturn/move_declarations.py */
+u8 Random(void);
 void func_0606F1C8(Entity* entity);
 void func_0606C594(s32 arg0);
 void func_0606C774(u16 arg0);

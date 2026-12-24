@@ -20,7 +20,7 @@ typedef struct {
 } WarpLayerProperties;
 
 /* Declarations moved here by tools/saturn/move_declarations.py */
-void EntityWarpEnemyBlood(Entity* self);
+void EntityEnemyBlood(Entity* self);
 void EntitySoulStealOrb(Entity* self);
 void EntityGreyPuff(Entity* self);
 void EntityExplosionVariants(Entity* self);
@@ -32,6 +32,7 @@ void EntityPersistentItemDrop(Entity* self);
 void EntityRelicOrb(Entity* self);
 void EntityEquipItemDrop(Entity* self);
 void EntityPrizeDrop(Entity* self);
+void EntityDamageDisplay(Entity* self);
 void func_060DE574(Entity* self);
 extern EntityEntry g_WarpSmallRocksEntry;
 extern EntityEntry g_WarpRoomEntry;
@@ -51,7 +52,6 @@ extern EntityEntry g_WarpRedDoorEntry;
 extern EntityEntry g_WarpDamageDisplayEntry;
 extern EntityEntry g_WarpPrizeDropEntry;
 extern EntityEntry g_WarpExplosionEntry;
-void EntityWarpDamageDisplay(Entity* self);
 extern SaturnRoomPriorities g_WarpRoomPriorities[32];
 extern SaturnRoomGraphics g_WarpRoomGraphics[6];
 extern WarpLayerProperties g_WarpLayerProperties;
@@ -104,7 +104,6 @@ void PlaySfxPositional(s32 sfxId);
 void SetStep(u8 step);
 void DestroyEntity(Entity* entity);
 void FallEntity(Entity* self);
-u8 Random(void);
 extern u8 g_CastleFlags[0x300];
 extern u8 DAT_0608FFF8[];
 extern Tilemap g_Tilemap;

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#define _SPR2_
 #include "sattypes.h"
 #include "zero.h"
 #include "game.h"
+
+#define _SPR2_
 #include "lib/spr/spr.h"
 
 u16* g_LayoutObjHorizontal BSS = {0};
@@ -25,7 +26,7 @@ s32 DAT_060860C4 BSS = 0;
 s32 prevMusicId BSS = 0;
 u8 D_060860CC_pad[0xC] BSS = {0};
 PlayerHud g_PlayerHud BSS = {0};
-struct SprSpCmd DAT_06086108 BSS = {0};
+SprSpCmd DAT_06086108 BSS = {0};
 s32 DAT_06086128 BSS = {0};
 s32 DAT_0608612C BSS = {0};
 s32 DAT_06086130 BSS = {0};

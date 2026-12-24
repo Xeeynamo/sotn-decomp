@@ -784,6 +784,31 @@ typedef struct {
     /* 0xA8 */ u8 unkA8[4];
 } ET_RelicOrb;
 
+typedef struct {
+    s16 x;
+    s16 y;
+    u16 w;
+    u16 h;
+} DamageDisplayRect;
+
+typedef struct {
+    /* 0x78 */ u16 nPrims;
+    /* 0x7A */ u16 nDigits;
+    /* 0x7C */ u8 digits[4];
+    /* 0x80 */ u16 timer;
+    /* 0x82 */ s16 : 16;
+    /* 0x84 */ u16 unk88;
+    /* 0x86 */ s16 : 16;
+    /* 0x88 */ DamageDisplayRect unk88_2[4];
+} ET_NumericDamage;
+
+typedef struct {
+    /* 0x78 */ u16 timer;
+    /* 0x7A */ u16 size;
+    /* 0x7C */ u32 speed;
+    /* 0x80 */ s32 unk80[12];
+} ET_BloodDroplets;
+
 typedef union { // offset=0x78
     ET_Placeholder ILLEGAL;
     ET_AfterImage afterImage; // g_Entities[1], not entityID 1
@@ -838,6 +863,8 @@ typedef union { // offset=0x78
     ET_SoulStealOrb soulStealOrb;
     ET_RedDoor redDoor;
     ET_RelicOrb relicOrb;
+    ET_NumericDamage ndmg;
+    ET_BloodDroplets bloodDroplets;
 } Ext;
 
 // Flags for entity->drawFlags

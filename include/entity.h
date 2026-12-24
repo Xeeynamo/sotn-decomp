@@ -50,9 +50,8 @@ typedef struct {
     /* 0x7E */ u16 nDigits;
     /* 0x80 */ u8 digits[4];
     /* 0x84 */ u16 timer;
-    /* 0x86 */ s16 unk86;
+    /* 0x86 */ s16 : 16;
     /* 0x88 */ u16 unk88;
-    /* 0x8A */ s16 unk8A;
 } ET_NumericDamage;
 
 typedef struct {

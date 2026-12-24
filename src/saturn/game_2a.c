@@ -501,7 +501,7 @@ void func_06075838(void) {
 
     prim = &g_PrimBuf[g_PlayerHud.primIndex1];
     while (prim != NULL) {
-        prim->unk4 &= 0xFFC7;
+        prim->unk4 &= ~0x38;
         prim = prim->next;
     }
     g_PlayerHud.primIndex2 = AllocPrimitives(2, 20);
@@ -520,7 +520,7 @@ void func_06075838(void) {
         prim->unkA = 0xC02;
         prim->unk6 =
             LookupTblNoToVram(DAT_06086388->flags + 2) & 0x8FFF | 0x4000;
-        prim->unk4 &= 0xFFC7;
+        prim->unk4 &= ~0x38;
 
         x2p = &prim->x2;
         x3p = &prim->x3;
@@ -1239,7 +1239,7 @@ void StatusDispInit(void) {
                 prim->type = 0x1001;
                 prim->unk4 |= 0x1000;
             }
-            prim->unk4 &= 0xFFC7;
+            prim->unk4 &= ~0x38;
             prim = prim->next;
         }
     }
