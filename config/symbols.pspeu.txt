@@ -220,6 +220,7 @@ g_unkGraphicsStruct = 0x091CE5F8; // size:0x94
 g_ScrollDeltaY = 0x091CE690;
 g_ScrollDeltaX = 0x091CE698;
 g_randomNext = 0x091CE6B0;
+g_RoomCount = 0x091CE6B8;
 g_Settings = 0x091CEEC0; // size:0x10C
 g_PlayableCharacter = 0x091CF020;
 g_Servant = 0x091CF028;

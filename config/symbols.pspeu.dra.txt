@@ -19,7 +19,6 @@ D_80097904 = 0x091CE590;
 D_8006BB00 = 0x091CE5A8;
 g_PrevScrollY = 0x091CE6A0;
 g_PrevScrollX = 0x091CE6A8;
-g_RoomCount = 0x091CE6B8;
 g_CastleMap = 0x091CE6C0;
 g_MenuNavigation = 0x091CEFD0;
 D_800974AC = 0x091CF878;
