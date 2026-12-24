@@ -93,10 +93,10 @@ void func_060D6128(Entity* self) {
         self->ext.weapon.frames = DAT_060D6940;
         sprite->zPriority = g_Entities[0].zPriority - 2;
         self->animSet = 0x8010 + WEAPON_HAND_ANIMSET;
-        self->palette = 0x110 + WEAPON_HAND_PALETTE + anim->palette;
+        self->palette = PAL_UNK_110 + WEAPON_HAND_PALETTE + anim->palette;
         self->unk56 = 0x64 + WEAPON_HAND_UNK56;
-        self->flags = 0x60000;
-        self->blendMode = 0x30;
+        self->flags = FLAG_POS_PLAYER_LOCKED | FLAG_UNK_20000;
+        self->blendMode = BLEND_ADD | BLEND_TRANSP;
         func_060D6060(self, 0);
         self->step++;
     }

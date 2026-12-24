@@ -77,7 +77,7 @@ void func_060DD690(Entity* self) {
             func_0600FB0C(1);
             newEntity = AllocEntity(&g_Entities[224], &g_Entities[256]);
             if (newEntity != NULL) {
-                CreateEntityFromEntity(2, self, newEntity);
+                CreateEntityFromEntity(E_EXPLOSION, self, newEntity);
                 newEntity->params = 3;
             }
             g_CastleFlags[0x83] = 1;
@@ -115,7 +115,7 @@ void EntityTableWithGlobe(Entity* self) {
         AnimateEntityWithSpriteData(self, g_Stage02TableWithGlobeIdleAnim,
                                     g_Stage02TableWithGlobeFrames);
         if (self->hitFlags != 0) {
-            PlaySfxPositional(0x61D); // sotn-lint-ignore
+            PlaySfxPositional(SFX_GLASS_BREAK_E);
             self->hitboxState = 0;
             CreateEntityFromEntity(E_PERSISTENT_ITEM_DROP, self, &self[1]);
             self[1].params = g_Stage02TableWithGlobeDropParams[self->params];
@@ -571,7 +571,7 @@ void func_060E6B00(Entity* self) {
         func_0600AFA8(sprite, *frame);
 
         if (spriteFlags != 0) {
-            sprite->flags |= 0x30;
+            sprite->flags |= FLAG_UNK_20 | FLAG_UNK_10;
         }
         sprite->flags = (sprite->flags & 0xfff8) | 3;
         sprite->posX = self->posX.val;
@@ -1252,9 +1252,9 @@ void EntityAxeKnightRotateAxe(Entity* self) {
         self->unk0->rotate -= 0x80;
     }
     if (self->params != 0) {
-        self->rotate += 0x80;
+        self->rotate += ROT(11.25);
     } else {
-        self->rotate -= 0x80;
+        self->rotate -= ROT(11.25);
     }
 
     self->rotate &= 0xFFF;

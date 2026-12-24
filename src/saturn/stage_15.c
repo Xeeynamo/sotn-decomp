@@ -162,7 +162,7 @@ void func_060DE058(Entity* self) {
             state = (Stage15GouraudState*)(base + offset);
             prim->unk8--;
             if (prim->unk8 < 0) {
-                prim->drawMode |= 8;
+                prim->drawMode |= DRAW_HIDE;
             }
             state->posY.i.hi = prim->y0;
             state->posY.val += state->velocityY;
@@ -292,7 +292,7 @@ void func_060DF160(Entity* self) {
         if (--self->ext.spawnerTimer.timer == 0) {
             entity = AllocEntity(&g_Entities[0xA0], &g_Entities[0xC0]);
             if (entity != NULL) {
-                CreateEntityFromEntity(0x1F, self, entity);
+                CreateEntityFromEntity(UNK_ENTITY_1F, self, entity);
             }
             self->step = 1;
         }
@@ -453,7 +453,7 @@ void func_060DFCE8(u16 arg0) {
 
     if (self->velocityY < 0) {
         CheckCollision(self->posX.val, self->posY.val - FIX(7), &collider, 0);
-        if (collider.effects & 5) {
+        if (collider.effects & (EFFECT_SINK | EFFECT_SOLID)) {
             self->velocityY = 0;
         }
     }
@@ -461,7 +461,7 @@ void func_060DFCE8(u16 arg0) {
     CheckCollision(self->posX.val, self->posY.val + FIX(8), &collider, 0);
 
     if (arg0) {
-        if (!(collider.effects & 5)) {
+        if (!(collider.effects & (EFFECT_SINK | EFFECT_SOLID))) {
             MoveEntity(self);
             FallEntity(self);
             return;
@@ -469,14 +469,14 @@ void func_060DFCE8(u16 arg0) {
 
         self->velocityX = 0;
         self->velocityY = 0;
-        if (collider.effects & 4) {
+        if (collider.effects & EFFECT_SINK) {
             self->posY.val += FIX(0.125);
         } else {
             self->posY.val += collider.unk18;
         }
         self->posY.i.hi++;
         self->posY.i.lo = 0;
-    } else if (!(collider.effects & 5)) {
+    } else if (!(collider.effects & (EFFECT_SINK | EFFECT_SOLID))) {
         MoveEntity(self);
         current = g_CurrentEntity;
 
@@ -650,7 +650,7 @@ void func_060E3F58(Entity* self) {
         func_0600AFA8(sprite, *frame);
 
         if (sp0 != 0) {
-            sprite->flags = (s16)sprite->flags | 0x30;
+            sprite->flags = (s16)sprite->flags | (FLAG_UNK_20 | FLAG_UNK_10);
         }
         sprite->flags = (sprite->flags & 0xFFF8) | 3;
         sprite->posX = self->posX.val;
@@ -702,7 +702,7 @@ void func_060E4918(Entity* self, s32 x, s32 y) {
     prim->y2 = y + yOffset;
     prim->x3 = x - yOffset;
     prim->y3 = y - xOffset;
-    prim->drawMode = 0;
+    prim->drawMode = DRAW_DEFAULT;
 }
 
 void func_060E49D4(Entity* self, s32 arg1) {
@@ -714,7 +714,7 @@ void func_060E49D4(Entity* self, s32 arg1) {
     priority = &prim->next->priority;
     newPriority = *priority - arg1;
     if (newPriority < 0) {
-        prim->drawMode = 8;
+        prim->drawMode = DRAW_HIDE;
         newPriority = 0;
     }
     *priority = newPriority;
@@ -1063,7 +1063,7 @@ void func_060EBA98(Entity* entity) {
         g_Stage15SpriteBankWaterLeaper.allocationIndex,
         g_Stage15SpriteBankWaterLeaper.flags, g_Stage15SpriteBank27Images, 5);
     SyncSpriteObjectPosUnchecked(entity, g_Stage15WaterLeaperInitOffset);
-    entity->unk0->flags |= 0x40;
+    entity->unk0->flags |= FLAG_UNK_40;
     entity->step++;
 }
 extern SaturnSpriteFrameHeader* g_Stage15SpriteBank27Frames[];
@@ -1088,7 +1088,7 @@ s32 func_060EBB2C(Entity* self, s16 arg1) {
         if (self->ext.et_060EBB2C.unk9C == 0) {
             splash = AllocEntity(&g_Entities[0xE0], &g_Entities[0x100]);
             if (splash != NULL) {
-                CreateEntityFromCurrentEntity(0x18, splash);
+                CreateEntityFromCurrentEntity(UNK_ENTITY_18, splash);
                 splash->posY.i.hi =
                     g_Stage15WaterLeaperWater[3] - g_Tilemap.scrollY.i.hi;
                 splash->velocityY = self->velocityY;
@@ -1183,9 +1183,9 @@ s32 GetSideToPlayer(Entity* self);
 void func_060EE67C(Entity* self) {
     self->facingLeft = (u8)((GetSideToPlayer(self) & 1) ^ 1);
     if (self->facingLeft == 0) {
-        self->unk0->flags &= ~0x10;
+        self->unk0->flags &= ~FLAG_UNK_10;
     } else {
-        self->unk0->flags |= 0x10;
+        self->unk0->flags |= FLAG_UNK_10;
     }
 }
 

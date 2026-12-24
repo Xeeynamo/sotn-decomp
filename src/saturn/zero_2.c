@@ -76,7 +76,7 @@ void func_060190D8(s32 textWidth, u8* arg1, u8 leftAlign) {
     prim->y0 = prim->y1 = 0xD0;
     prim->y3 = prim->y2 = 0xDF;
     prim->priority = 0x1EE;
-    prim->drawMode = 0x11;
+    prim->drawMode = DRAW_TPAGE | DRAW_TRANSP;
     prim = prim->next;
 
     SetUnk(prim, DAT_0605AEC0[res->allocationIndex + 0]);
@@ -119,7 +119,7 @@ void func_060190D8(s32 textWidth, u8* arg1, u8 leftAlign) {
             prim->unk6 = LookupTblNoToVram(res->flags) & 0x8FFF | 0x4000;
             prim->unk4 &= ~0x38;
             prim->priority = 0x1F0;
-            prim->drawMode = 0;
+            prim->drawMode = DRAW_DEFAULT;
             prim->x0 = xPos2;
             prim->y0 = 0xD4;
             prim = prim->next;
@@ -132,7 +132,7 @@ void func_060190D8(s32 textWidth, u8* arg1, u8 leftAlign) {
             prim->unk6 = LookupTblNoToVram(res->flags) & 0x8FFF | 0x4000;
             prim->unk4 &= ~0x38;
             prim->priority = 0x1F0;
-            prim->drawMode = 0;
+            prim->drawMode = DRAW_DEFAULT;
             prim->x0 = xPos2;
             prim->y0 = 0xCC;
             prim = prim->next;

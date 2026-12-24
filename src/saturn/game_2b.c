@@ -31,7 +31,7 @@ void func_060784B8(SprSpCmd* cmd, s32 portraitIndex, s32 colorTableIndex) {
 
     image = &g_StatusPortraitImages[portraitIndex];
     cmd->control = 0x1000;
-    cmd->drawMode = 0x488;
+    cmd->drawMode = DRAW_DITHERING | DRAW_MENU | DRAW_HIDE;
     cmd->color = LookupTblNoToVram(colorTableIndex + 0x30);
     cmd->charAddr = DAT_0605AEC0[10][0];
     cmd->charAddr += image->characterOffsetUnits;
@@ -47,7 +47,7 @@ void func_06078550(s32 arg0, u8 ch, XyInt* pos) {
     SaturnSpriteResource* iVar5 = DAT_060645EC[13];
 
     cmd->control = 0x1000;
-    cmd->drawMode = 0x488;
+    cmd->drawMode = DRAW_DITHERING | DRAW_MENU | DRAW_HIDE;
     cmd->charSize = 0x108;
     cmd->color = LookupTblNoToVram(0x30);
     cmd->charAddr = DAT_0605AEC0[iVar5->allocationIndex][0] + ch * 4;
@@ -159,7 +159,7 @@ void func_06078920(s32 arg0, XyInt* pos) {
     cmd = &DAT_06086108;
 
     cmd->control = 0x1000;
-    cmd->drawMode = 0x488;
+    cmd->drawMode = DRAW_DITHERING | DRAW_MENU | DRAW_HIDE;
     cmd->charAddr = DAT_0605AEC0[1][0];
     ptr = DAT_0605AEC0[1];
     cmd->charSize = 0x910;
@@ -181,7 +181,7 @@ void func_060789C4(s32 arg0, s32 arg1, XyInt* pos) {
         cmd = &DAT_06086108;
 
         cmd->control = 0x1000;
-        cmd->drawMode = 0x488;
+        cmd->drawMode = DRAW_DITHERING | DRAW_MENU | DRAW_HIDE;
         cmd->charAddr = DAT_0605AEC0[1][0];
         cmd->charSize = 0x1210;
         cmd->color = LookupTblNoToVram(0x31);
@@ -209,7 +209,7 @@ void func_06078F58(s32 arg0, s32 arg1, XyInt* pos) {
     cmd = &DAT_06086108;
 
     cmd->control = 0x1000;
-    cmd->drawMode = 0x488;
+    cmd->drawMode = DRAW_DITHERING | DRAW_MENU | DRAW_HIDE;
     cmd->charAddr = DAT_0605AEC0[1][0];
     cmd->charSize = 0x610;
     cmd->color = LookupTblNoToVram(0x31);
@@ -232,7 +232,7 @@ void func_06079008(s32 arg0, s32 arg1, XyInt* pos) {
 
     cmd = &DAT_06086108;
     cmd->control = 0x1000;
-    cmd->drawMode = 0x488;
+    cmd->drawMode = DRAW_DITHERING | DRAW_MENU | DRAW_HIDE;
     cmd->charAddr = DAT_0605AEC0[1][0];
     cmd->charSize = 0x610;
     cmd->color = LookupTblNoToVram(0x31);
@@ -257,7 +257,7 @@ void func_06079208(s32 arg0, XyInt* pos) {
     image = &g_StatusPortraitImages[0];
 
     cmd->control = 0x1000;
-    cmd->drawMode = 0x4A0;
+    cmd->drawMode = DRAW_DITHERING | DRAW_MENU | DRAW_TPAGE2;
     cmd->color = LookupTblNoToVram(0x4000);
     cmd->charAddr = DAT_0605AEC0[10][0];
     cmd->charAddr += image->characterOffsetUnits;
@@ -299,7 +299,7 @@ void func_06079424(s32 arg0, s32 arg1, s32 arg2, XyInt* pos) {
     }
     func_060784B8(cmd, iVar8, iVar7);
     if (!arg2) {
-        cmd->drawMode |= 4;
+        cmd->drawMode |= DRAW_COLORS;
         cmd->grshAddr = SPR_2GourTblNoToVram(0x301);
     }
     SET_LOW(cmd->ax, (pos->x << 0x10) | (pos->y & 0xFFFF));
@@ -346,7 +346,7 @@ void func_0607973C(s32 arg0, XyInt* pos) {
     bottom = top + 0xC;
 
     cmd->control = 0x1004;
-    cmd->drawMode = 0x4C0;
+    cmd->drawMode = DRAW_DITHERING | DRAW_MENU | DRAW_UNK_40;
     cmd->color = RGB16_COLOR(shade, shade, 0);
 
     SET_LOW(cmd->ax, (left << 0x10) | ((u16)top));
@@ -391,7 +391,7 @@ void func_06079A2C(s32 arg0, s32 arg1, XyInt* pos) {
     bottom = top + 0xC;
 
     cmd->control = 0x1004;
-    cmd->drawMode = 0x4C0;
+    cmd->drawMode = DRAW_DITHERING | DRAW_MENU | DRAW_UNK_40;
     cmd->color = RGB16_COLOR(shade, 0, 0);
     SET_LOW(cmd->ax, (left << 0x10) | ((u16)top));
     SET_LOW(cmd->bx, (right << 0x10) | ((u16)top));
@@ -1006,7 +1006,10 @@ void func_0607A88C(Entity* self) {
         sprite->slotAndStreamId =
             sprite->slotAndStreamId & ~0x7F | frame[1] & 0x7F;
         func_0600B0B8(
-            sprite->parts, &frame[2], (sprite->flags & 0x3F00) >> 0x8);
+            sprite->parts, &frame[2],
+            (sprite->flags & (FLAG_UNK_2000 | FLAG_UNK_1000 | FLAG_UNK_800 |
+                              FLAG_UNK_400 | FLAG_UNK_200 | FLAG_DEAD)) >>
+                0x8);
         self->ext.spriteAnimEnemy.unk81++;
     }
     self->ext.spriteAnimEnemy.unk82--;
@@ -1024,7 +1027,11 @@ void func_0607A994(Entity* self) {
 
     sprite->flags = sprite->flags & ~0x3F08 | frame[0] & 0x3F08;
     sprite->slotAndStreamId = sprite->slotAndStreamId & ~0x7F | frame[1] & 0x7F;
-    func_0600B0B8(sprite->parts, &frame[2], (sprite->flags & 0x3F00) >> 8);
+    func_0600B0B8(
+        sprite->parts, &frame[2],
+        (sprite->flags & (FLAG_UNK_2000 | FLAG_UNK_1000 | FLAG_UNK_800 |
+                          FLAG_UNK_400 | FLAG_UNK_200 | FLAG_DEAD)) >>
+            8);
 }
 
 // SAT func_0607A9F8
@@ -1231,7 +1238,8 @@ void EntityOlroxDrool(Entity* self) {
         gourTbl->entry[1] = RGB16_COLOR(0, 0, 2);
         prim->unk6 = RGB16_COLOR(16, 16, 16);
         prim->priority = 0x80;
-        prim->drawMode = 0x37;
+        prim->drawMode =
+            DRAW_TPAGE2 | DRAW_TPAGE | DRAW_COLORS | DRAW_UNK02 | DRAW_TRANSP;
         self->step = 1;
         break;
 
@@ -1243,7 +1251,7 @@ void EntityOlroxDrool(Entity* self) {
                 self->step_s = 1;
             }
         } else {
-            self->velocityY += 0x1800;
+            self->velocityY += FIX(0.09375);
             self->posY.val += self->velocityY;
             if (prim->y0 - prim->y1 > 8) {
                 prim->y1 = prim->y0 - 8;

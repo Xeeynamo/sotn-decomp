@@ -276,11 +276,11 @@ static void land(s32 vx) {
     s32 speed = vx < 0 ? -vx : vx;
 
     if (speed > 0x20000) {
-        PlaySfx(0x647);
+        PlaySfx(SFX_STOMP_HARD_B);
         func_060BAF44(g_CurrentEntity, 0, 0);
         func_060A580C(vx);
     } else {
-        PlaySfx(0x64C);
+        PlaySfx(SFX_STOMP_SOFT_B);
         func_060A580C(0);
     }
 }
@@ -316,12 +316,12 @@ s32 func_060A50E0(s32 checks) {
         g_Entities[0].velocityY = 0x70000;
     }
     if (g_Entities[0].velocityY >= 0) {
-        if ((checks & 1) && (g_Player.vram_flag & 1)) {
+        if ((checks & 1) && (g_Player.vram_flag & TOUCHING_GROUND)) {
             if (g_Player.unk46) {
                 if ((g_Player.unk46 & 0x7FFF) == 0xFF) {
                     func_060A580C(0);
                     func_060A7D3C();
-                    PlaySfx(0x64C);
+                    PlaySfx(SFX_STOMP_SOFT_B);
                     return 1;
                 }
                 if (g_Entities[0].velocityY > 0x6E000) {
@@ -345,7 +345,7 @@ s32 func_060A50E0(s32 checks) {
                 } else {
                     func_060A56E4(1, 0);
                 }
-                PlaySfx(0x647);
+                PlaySfx(SFX_STOMP_HARD_B);
                 func_060BAF44(g_CurrentEntity, 0, 0);
                 return 1;
             }
@@ -355,20 +355,20 @@ s32 func_060A50E0(s32 checks) {
                 } else {
                     func_060A59E0(1);
                 }
-                PlaySfx(0x64C);
+                PlaySfx(SFX_STOMP_SOFT_B);
                 return 1;
             }
             land(g_Entities[0].velocityX);
             return 1;
         }
-        if ((checks & 0x20000) && (g_Player.vram_flag & 1)) {
+        if ((checks & 0x20000) && (g_Player.vram_flag & TOUCHING_GROUND)) {
             func_060A56E4(3, g_Entities[0].velocityX);
-            PlaySfx(0x647);
+            PlaySfx(SFX_STOMP_HARD_B);
             func_060BAF44(g_CurrentEntity, 0, 0);
             return 1;
         }
     }
-    if ((checks & 4) && !(g_Player.vram_flag & 1)) {
+    if ((checks & 4) && !(g_Player.vram_flag & TOUCHING_GROUND)) {
         func_060A5AF0();
         return 1;
     }
@@ -408,7 +408,7 @@ s32 func_060A50E0(s32 checks) {
 }
 
 void func_060A580C(s32 velocityX) {
-    s32 atLedge = ((u32)g_Player.vram_flag & 0x20) ? 1 : 0;
+    s32 atLedge = ((u32)g_Player.vram_flag & IN_AIR_OR_EDGE) ? 1 : 0;
     s32 anim = -1;
     s32 speed;
 
@@ -602,7 +602,7 @@ s32 func_060A6420(void) {
     if (!(g_Player.padPressed & 0x1000)) {
         return 1;
     }
-    if (g_Player.vram_flag & 0x20) {
+    if (g_Player.vram_flag & IN_AIR_OR_EDGE) {
         atLedge = 1;
     }
     id = func_0606FC80(&sub, 0, 0);
@@ -685,7 +685,7 @@ Entity* func_060A66FC(Equipment* item, s32 hand) {
 }
 
 s32 func_060A67B8(void) {
-    s32 atLedge = (g_Player.vram_flag & 0x20) ? 1 : 0;
+    s32 atLedge = (g_Player.vram_flag & IN_AIR_OR_EDGE) ? 1 : 0;
     s32 equipId = g_Status.equipment[2];
     Equipment* item = &g_EquipDefs[equipId];
     Entity* made = NULL;
@@ -756,7 +756,7 @@ s32 func_060A69F4(void) {
     Entity* ent;
     Entity* e;
 
-    if (g_Player.vram_flag & 0x20) {
+    if (g_Player.vram_flag & IN_AIR_OR_EDGE) {
         atLedge = 1;
     }
     buttons = g_Player.padTapped & 0x600;
@@ -819,8 +819,8 @@ s32 func_060A69F4(void) {
         s = g_EquipDefs[g_Status.equipment[hand]].specialMove;
         if (s &&
             ((u16)g_Status.equipment[hand] != 0x11 ||
-             (g_Player.vram_flag & 0x41) == 1) &&
-            (g_Player.vram_flag & 1)) {
+             (g_Player.vram_flag & (VRAM_FLAG_UNK40 | TOUCHING_GROUND)) == 1) &&
+            (g_Player.vram_flag & TOUCHING_GROUND)) {
             id = s;
             item = &g_EquipDefs[s];
             if (func_060A637C(id, hand) >= 0 &&
@@ -921,7 +921,7 @@ make:
         g_Player.unk46 = 0x8012;
         g_Player.unk54 = 0xFF;
         PLAYER.step_s = 0x51;
-        PlaySfx(0x701);
+        PlaySfx(SFX_VO_ALU_PAIN_A);
         return 1;
     case 0xC:
         if (func_060A637C(item->specialMove, hand) >= 0 &&
@@ -939,13 +939,13 @@ make:
         PLAYER.step = 0;
         DAT_0605CA40 = 0x28;
         g_CurrentEntity->velocityX = 0;
-        PlaySfx(0x709);
+        PlaySfx(SFX_VO_ALU_ATTACK_B);
         goto pose;
     case 0x1C:
         PLAYER.step = 0;
         DAT_0605CA40 = 10;
         g_CurrentEntity->velocityX = 0;
-        PlaySfx(0x709);
+        PlaySfx(SFX_VO_ALU_ATTACK_B);
         goto pose;
     case 0x17:
     case 0x20:
@@ -954,16 +954,16 @@ make:
         g_CurrentEntity->velocityX =
             g_CurrentEntity->facingLeft == 1 ? -0x64000 : 0x64000;
         g_CurrentEntity->velocityY = 0;
-        PlaySfx(0x709);
+        PlaySfx(SFX_VO_ALU_ATTACK_B);
         goto pose;
     case 0x1B:
         func_060A5060();
         g_CurrentEntity->velocityX =
             g_CurrentEntity->facingLeft == 1 ? -0x50000 : 0x50000;
         PLAYER.velocityX >>= 1;
-        PlaySfx(0x709);
+        PlaySfx(SFX_VO_ALU_ATTACK_B);
         variant = atLedge;
-        if (g_Player.vram_flag & 1) {
+        if (g_Player.vram_flag & TOUCHING_GROUND) {
             PLAYER.step = 0;
             g_CurrentEntity->velocityY = 0;
         } else {
@@ -976,7 +976,7 @@ make:
         DAT_0605CA40 = 0x80;
         g_CurrentEntity->velocityY = 0;
         g_CurrentEntity->velocityX = 0;
-        PlaySfx(0x709);
+        PlaySfx(SFX_VO_ALU_ATTACK_B);
         goto pose;
     case 0x1A:
     case 0x21:
@@ -984,7 +984,7 @@ make:
         DAT_0605CA40 = 0x28;
         g_CurrentEntity->velocityY = 0;
         g_CurrentEntity->velocityX = 0;
-        PlaySfx(0x709);
+        PlaySfx(SFX_VO_ALU_ATTACK_B);
         goto pose;
     case 0:
     case 1:
@@ -1099,7 +1099,7 @@ make:
         }
         return 1;
     case 0x87:
-        PlaySfx(0x70A);
+        PlaySfx(SFX_VO_ALU_ATTACK_C);
         g_Player.timers[9] = 4;
         PLAYER.velocityY = 0;
         PLAYER.velocityX = 0;
@@ -1136,7 +1136,7 @@ void func_060A7D3C(void) {
 
 void func_060A81DC(void) {
     u16 flags = 3;
-    s32 atLedge = (g_Player.vram_flag & 0x20) ? 1 : 0;
+    s32 atLedge = (g_Player.vram_flag & IN_AIR_OR_EDGE) ? 1 : 0;
     s16 dx;
 
     satz_chair();
@@ -1213,7 +1213,7 @@ void func_060A81DC(void) {
         flags = 1;
         if (g_Player.anim == 0xD8 && --D_060C84E4 == 0) {
             if (*(u16*)&g_CurrentRoom == 1) {
-                PlaySfx(0x803);
+                PlaySfx(SFX_ALU_ZZZ_SNORE);
             }
             func_060BAF44(g_CurrentEntity, 0x7A, 0);
             D_060C84E4 = 0x200;
@@ -1305,7 +1305,7 @@ void func_060A81DC(void) {
         hide_after_images();
         flags = 0;
         if ((s16)g_Player.poseTimer < g_Player.unk54 - 6 &&
-            (g_Player.vram_flag & 1) && (g_GameTimer & 1)) {
+            (g_Player.vram_flag & TOUCHING_GROUND) && (g_GameTimer & 1)) {
             func_060BAF44(g_CurrentEntity, 0x10045, 0);
         }
         if ((s16)g_Player.poseTimer >= g_Player.unk54) {
@@ -1316,7 +1316,8 @@ void func_060A81DC(void) {
             flags = 0xF;
         }
         if (g_Entities[0].step_s == 0x60) {
-            if ((s16)g_Player.poseTimer == 0xF && !(g_Player.vram_flag & 1)) {
+            if ((s16)g_Player.poseTimer == 0xF &&
+                !(g_Player.vram_flag & TOUCHING_GROUND)) {
                 g_Player.poseTimer = 5;
                 g_Player.pose = 1;
                 g_Player.anim = 0x64;
@@ -1324,7 +1325,7 @@ void func_060A81DC(void) {
                 g_Player.unk44 = 1;
             }
         } else if ((g_Player.poseTimer == 4 && g_Player.pose == 1) &&
-                   !(g_Player.vram_flag & 1)) {
+                   !(g_Player.vram_flag & TOUCHING_GROUND)) {
             g_Player.poseTimer = 5;
             g_Player.anim = 0x64;
             g_Entities[0].step = 4;
@@ -1409,13 +1410,13 @@ void func_060A8DF4(void) {
     s32 flags = 0, atLedge = 0, i;
     s16 dx;
 
-    if (g_Player.vram_flag & 0x20) {
+    if (g_Player.vram_flag & IN_AIR_OR_EDGE) {
         atLedge = 1;
     }
     if ((g_Player.padTapped & 0x100) && !(g_Player.unk46 & 0x8000)) {
         if (g_Player.padPressed & 0x2000) {
             for (i = 0; i < 4; i++) {
-                if (g_Player.colFloor[i].effects & 0x40) {
+                if (g_Player.colFloor[i].effects & EFFECT_SOLID_FROM_ABOVE) {
                     g_Player.timers[7] = 8;
                     return;
                 }
@@ -1715,7 +1716,7 @@ void func_060AC2F0(void) {
     func_060A56AC(0);
     g_Player.unk39C = 6;
     g_Player.unk04 = 1;
-    g_Player.vram_flag = 1;
+    g_Player.vram_flag = TOUCHING_GROUND;
     func_060A580C(0);
     for (i = 0; i < 32; i++) {
         a = (MTH_GetRand() & 0x3FF) + 0x100;
@@ -1745,7 +1746,7 @@ void func_060AC2F0(void) {
     if (DAT_060D6018() == 0x2D && CheckEquipmentItemCount(25, 2)) {
         func_060A7D3C();
         ((void (**)(void))g_Weapon0OvlArea)[0]();
-        g_Player.status |= 0x01000000;
+        g_Player.status |= PLAYER_STATUS_AXEARMOR;
         func_060A7D68(1, 10);
         func_060AF550();
     }
@@ -1867,14 +1868,15 @@ void func_060AC574(void) {
         break;
     }
     g_unkGraphicsStruct.unk24 &= ~2;
-    status = g_Player.status & ~8;
+    status = g_Player.status & ~PLAYER_STATUS_UNK8;
     g_Player.status = status;
     g_Player.unk08 = status;
     g_Status.D_80097BF8 &= ~1;
     func_060AD714();
-    if (((u32)g_Player.unk08 & 0x10000) && !(g_Player.status & 0x50000)) {
+    if (((u32)g_Player.unk08 & 0x10000) &&
+        !(g_Player.status & (PLAYER_STATUS_DEAD | PLAYER_STATUS_UNK10000))) {
         func_060AB44C(1, 12);
-        if (!(g_Player.status & 0xC000)) {
+        if (!(g_Player.status & (PLAYER_STATUS_CURSE | PLAYER_STATUS_POISON))) {
             g_Player.timers[4] = 12;
             g_Player.timers[15] = 4;
             g_Entities[0].palette = 0;
@@ -1907,8 +1909,8 @@ void func_060AC8F4(void) {
                     (p->attributes & ~0x1F00) | (((depth >> 1) << 8) & 0x1F00);
             }
         }
-        AFTER(5)->flags |= 0x80;
-        AFTER(4)->flags |= 0x80;
+        AFTER(5)->flags |= FLAG_UNK_80;
+        AFTER(4)->flags |= FLAG_UNK_80;
         func_0600B12C(AFTER(0), BODY);
         AFTER(0)->slotAndStreamId &= ~0x80;
         AFTER(0)->clutBase = clut;
@@ -2018,9 +2020,9 @@ void func_060ACB6C(void) {
         obj->slotAndStreamId =
             (obj->slotAndStreamId & ~0x7F) | (spr->commandFlags & 0x7F);
         if (g_Entities[0].facingLeft == 1) {
-            obj->flags |= 0x10;
+            obj->flags |= FLAG_UNK_10;
         } else {
-            obj->flags &= ~0x10;
+            obj->flags &= ~FLAG_UNK_10;
         }
         n = (obj->flags >> 8) & 0x3F;
         SetParts(obj->parts, (SaturnSpritePart*)(spr + 1), n);
@@ -2069,7 +2071,8 @@ void func_060ACF00(s32 updateSensors) {
     u32 prev, slope;
     u16 step = g_Entities[0].step;
 
-    ignoreFlag10 = (g_Player.status & 2) || g_Entities[16].entityId == 0x22;
+    ignoreFlag10 = (g_Player.status & PLAYER_STATUS_MIST_FORM) ||
+                   g_Entities[16].entityId == 0x22;
     g_Player.unk04 = g_Player.vram_flag;
     g_Player.vram_flag = 0;
     if (updateSensors) {
@@ -2112,26 +2115,30 @@ void func_060ACF00(s32 updateSensors) {
         x = g_Entities[0].posX.val + g_AlucardSensorsFloor[i].x;
         y = g_Entities[0].posY.val + g_AlucardSensorsFloor[i].y;
         CheckCollision(x, y, &g_Player.colFloor[i], 0);
-        if (g_Player.timers[7] && (g_Player.colFloor[i].effects & 0x40)) {
+        if (g_Player.timers[7] &&
+            (g_Player.colFloor[i].effects & EFFECT_SOLID_FROM_ABOVE)) {
             CheckCollision(x, y + 0xC0000, &col, 0);
-            if (!(col.effects & 1)) {
-                g_Player.colFloor[i].effects = 0;
+            if (!(col.effects & EFFECT_SOLID)) {
+                g_Player.colFloor[i].effects = EFFECT_NONE;
             }
         }
-        if (ignoreFlag10 && (g_Player.colFloor[i].effects & 0x10)) {
-            g_Player.colFloor[i].effects = 0;
+        if (ignoreFlag10 && (g_Player.colFloor[i].effects & EFFECT_MIST_ONLY)) {
+            g_Player.colFloor[i].effects = EFFECT_NONE;
         }
         if ((g_Entities[0].step == 5 || g_Entities[0].step == 7) &&
-            (g_Player.colFloor[i].effects & 0xC0)) {
-            g_Player.colFloor[i].effects = 0;
+            (g_Player.colFloor[i].effects &
+             (EFFECT_SOLID_FROM_BELOW | EFFECT_SOLID_FROM_ABOVE))) {
+            g_Player.colFloor[i].effects = EFFECT_NONE;
         }
     }
     func_060B3024();
     step = g_Entities[0].step;
     if ((step == 9 || step == 0xE || step == 0x19) &&
-        (g_Player.colCeiling[1].effects & 0x41) == 1 &&
-        (g_Player.colFloor[1].effects & 0x81) == 1) {
-        g_Player.vram_flag = 3;
+        (g_Player.colCeiling[1].effects &
+         (EFFECT_SOLID_FROM_ABOVE | EFFECT_SOLID)) == 1 &&
+        (g_Player.colFloor[1].effects &
+         (EFFECT_SOLID_FROM_BELOW | EFFECT_SOLID)) == 1) {
+        g_Player.vram_flag = TOUCHING_CEILING | TOUCHING_GROUND;
         g_Entities[0].posX.val -= dx;
         return;
     }
@@ -2139,44 +2146,48 @@ void func_060ACF00(s32 updateSensors) {
         CheckCollision(g_Entities[0].posX.val + g_AlucardSensorsCeiling[i].x,
                        g_Entities[0].posY.val + g_AlucardSensorsCeiling[i].y,
                        &g_Player.colCeiling[i], 0);
-        if (ignoreFlag10 && (g_Player.colCeiling[i].effects & 0x10)) {
-            g_Player.colCeiling[i].effects = 0;
+        if (ignoreFlag10 &&
+            (g_Player.colCeiling[i].effects & EFFECT_MIST_ONLY)) {
+            g_Player.colCeiling[i].effects = EFFECT_NONE;
         }
         if ((g_Entities[0].step == 5 || g_Entities[0].step == 7) &&
-            (g_Player.colCeiling[i].effects & 0xC0)) {
-            g_Player.colCeiling[i].effects = 0;
+            (g_Player.colCeiling[i].effects &
+             (EFFECT_SOLID_FROM_BELOW | EFFECT_SOLID_FROM_ABOVE))) {
+            g_Player.colCeiling[i].effects = EFFECT_NONE;
         }
     }
     func_060B349C();
-    if ((g_Player.vram_flag & 1) && g_Entities[0].velocityY >= 0) {
+    if ((g_Player.vram_flag & TOUCHING_GROUND) &&
+        g_Entities[0].velocityY >= 0) {
         g_Entities[0].posY.i.lo = 0;
     }
-    if ((g_Player.vram_flag & 2) && g_Entities[0].velocityY <= 0) {
+    if ((g_Player.vram_flag & TOUCHING_CEILING) &&
+        g_Entities[0].velocityY <= 0) {
         g_Entities[0].posY.i.lo = 0;
     }
     for (i = 0; i < 14; i++) {
         CheckCollision(g_Entities[0].posX.val + g_AlucardSensorsWall[i].x,
                        g_Entities[0].posY.val + g_AlucardSensorsWall[i].y,
                        &g_Player.colWall[i], 0);
-        if (ignoreFlag10 && (g_Player.colWall[i].effects & 0x10)) {
-            g_Player.colWall[i].effects = 0;
+        if (ignoreFlag10 && (g_Player.colWall[i].effects & EFFECT_MIST_ONLY)) {
+            g_Player.colWall[i].effects = EFFECT_NONE;
         }
     }
     func_060B38B4();
     func_060B3A90();
-    if ((g_Player.vram_flag & 4) && g_Entities[0].velocityX > 0) {
+    if ((g_Player.vram_flag & TOUCHING_R_WALL) && g_Entities[0].velocityX > 0) {
         g_Entities[0].posX.i.lo = 0;
     }
-    if ((g_Player.vram_flag & 8) && g_Entities[0].velocityX < 0) {
+    if ((g_Player.vram_flag & TOUCHING_L_WALL) && g_Entities[0].velocityX < 0) {
         g_Entities[0].posX.i.lo = 0;
     }
-    if (g_Player.vram_flag & 0x8000) {
-        g_Player.vram_flag |= 0x20;
+    if (g_Player.vram_flag & TOUCHING_ANY_SLOPE) {
+        g_Player.vram_flag |= IN_AIR_OR_EDGE;
     }
-    if (!(g_Player.colFloor[1].effects & 1) ||
-        !(g_Player.colFloor[2].effects & 1) ||
-        !(g_Player.colFloor[3].effects & 1)) {
-        g_Player.vram_flag |= 0x20;
+    if (!(g_Player.colFloor[1].effects & EFFECT_SOLID) ||
+        !(g_Player.colFloor[2].effects & EFFECT_SOLID) ||
+        !(g_Player.colFloor[3].effects & EFFECT_SOLID)) {
+        g_Player.vram_flag |= IN_AIR_OR_EDGE;
     }
 }
 
@@ -2210,7 +2221,8 @@ void func_060AD524(void) {
         switch (i) {
         case 0:
         case 1:
-            if (!(g_Player.status & 0x8080)) {
+            if (!(g_Player.status &
+                  (PLAYER_STATUS_CURSE | PLAYER_STATUS_STONE))) {
                 g_Player.timers[4] = 12;
                 g_Player.timers[15] = 12;
                 func_060AB44C(1, 12);
@@ -2221,7 +2233,9 @@ void func_060AD524(void) {
             break;
         case 3:
             g_Entities[0].palette = 0;
-            if (!(g_Player.status & 0xC080)) {
+            if (!(g_Player.status &
+                  (PLAYER_STATUS_CURSE | PLAYER_STATUS_POISON |
+                   PLAYER_STATUS_STONE))) {
                 g_Player.timers[4] = 12;
                 g_Player.timers[15] = 12;
                 func_060AB44C(1, 12);
@@ -2413,7 +2427,7 @@ void func_060AD714(void) {
         g_Status.D_80097BF8 |= 1;
     }
     if ((u16)g_Player.timers[14] | (u16)g_Player.timers[13]) {
-        g_Player.status |= 0x100;
+        g_Player.status |= PLAYER_STATUS_INVINCIBLE;
     }
 }
 
@@ -3123,7 +3137,7 @@ void func_060AF1BC(s32 changed) {
 void func_060AF4B8(void) {
     s32 limit;
 
-    if (g_Player.status & 0x02000000) {
+    if (g_Player.status & PLAYER_STATUS_ABSORB_BLOOD) {
         limit = (DAT_060CE4B3 & 0x1F) << 8;
         DAT_060CE972 += DAT_060CE4B4;
         if (DAT_060CE972 > limit || DAT_060CE972 < 0) {
@@ -3141,7 +3155,7 @@ void func_060AF4B8(void) {
 void func_060AF654(s32 reset) {
     g_CurrentEntity = &g_Entities[0];
     if (DAT_060D6018() == 0x2D && CheckEquipmentItemCount(25, 2)) {
-        if (g_Player.status & 0x01000000) {
+        if (g_Player.status & PLAYER_STATUS_AXEARMOR) {
             return;
         }
         PlaySfx(0x5C3);
@@ -3149,7 +3163,7 @@ void func_060AF654(s32 reset) {
         g_Player.demo_timer = 32;
         func_060A7D3C();
         ((void (**)(void))g_Weapon0OvlArea)[0]();
-        g_Player.status |= 0x01000000;
+        g_Player.status |= PLAYER_STATUS_AXEARMOR;
         func_060A7D68(1, 10);
         func_060AF550();
         if (reset) {
@@ -3157,21 +3171,23 @@ void func_060AF654(s32 reset) {
         }
         return;
     }
-    if (g_Player.status & 0x01000000) {
+    if (g_Player.status & PLAYER_STATUS_AXEARMOR) {
         g_Entities[0].palette = 0;
         g_Entities[0].animSet = 0;
         g_Entities[0].unk56 = 0;
         g_Entities[0].rotate = 0;
-        g_Entities[0].drawFlags &= 0xF3;
+        g_Entities[0].drawFlags &=
+            ENTITY_BLINK | ENTITY_MASK_B | ENTITY_MASK_G | ENTITY_MASK_R |
+            ENTITY_SCALEY | ENTITY_SCALEX;
         func_060A7D3C();
         g_Entities[0].unk26 = 0;
         g_Entities[0].unk24 = 0;
-        if (g_Player.vram_flag & 1) {
+        if (g_Player.vram_flag & TOUCHING_GROUND) {
             func_060A580C(0);
         } else {
             func_060A5AF0();
         }
-        g_Player.status &= 0xFEFFFFFF;
+        g_Player.status &= ~PLAYER_STATUS_AXEARMOR;
         func_060AA0FC();
         if (reset) {
             func_060ACB6C();
@@ -3226,11 +3242,11 @@ void func_060AFA20(void) {
     D_060C8510 = 0;
     DAT_060CE970 = 0;
     DAT_060CE974 = 0;
-    g_Entities[0].drawFlags = 0;
+    g_Entities[0].drawFlags = ENTITY_DEFAULT;
     g_Player.unk18 = 0;
     g_Player.unk70 = 0;
     g_Player.unk72 = func_060B0584();
-    if (g_Player.status & 0x40000) {
+    if (g_Player.status & PLAYER_STATUS_DEAD) {
         goto step;
     }
     if ((n = func_060AF8E0()) != 0) {
@@ -3266,7 +3282,7 @@ void func_060AFA20(void) {
             break;
         case 2:
             func_060AB44C(1, 4);
-            SetPlayerStep((g_Player.status & 0x01000000) ? 50 : 49);
+            SetPlayerStep((g_Player.status & PLAYER_STATUS_AXEARMOR) ? 50 : 49);
             g_unkGraphicsStruct.pauseEnemies = 1;
             break;
         }
@@ -3284,7 +3300,7 @@ void func_060AFA20(void) {
         }
     }
     g_Player.padTapped = ~g_Player.padHeld & g_Player.padPressed;
-    if (g_Player.status & 8) {
+    if (g_Player.status & PLAYER_STATUS_UNK8) {
         g_Player.padTapped &= 0xFFFFF9FF;
         g_Player.padPressed &= 0xFFFFF9FF;
     }
@@ -3317,7 +3333,7 @@ void func_060AFA20(void) {
             func_060AF550();
             SetPlayerStep(7);
             func_060B7994();
-            PlaySfx(0x6A0);
+            PlaySfx(SFX_TRANSFORM_LOW);
             goto step;
         }
         if ((g_Player.padTapped & 0x20) && !HandleTransformationMP(0, 0) &&
@@ -3328,7 +3344,7 @@ void func_060AFA20(void) {
             func_060AF550();
             SetPlayerStep(5);
             func_060B7994();
-            PlaySfx(0x6A0);
+            PlaySfx(SFX_TRANSFORM_LOW);
             goto step;
         }
     }
@@ -3339,12 +3355,12 @@ void func_060AFA20(void) {
             (u16)(st - 7) <= 1 || (st == 5 && g_Entities[0].step_s)) {
             func_060AF550();
             SetPlayerStep(24);
-            PlaySfx(0x668);
+            PlaySfx(SFX_TRANSFORM);
         }
     }
 step:
     func_060AC574();
-    if (g_Player.status & 0x40000) {
+    if (g_Player.status & PLAYER_STATUS_DEAD) {
         if (g_Player.unk39D & 0x40) {
             g_Entities[0].animCurFrame |= 0x8000;
         }
@@ -3357,12 +3373,16 @@ step:
     }
     g_Player.unk14 = 0;
     g_Player.runDisable = 0;
-    if (g_Player.status & 0x50) {
+    if (g_Player.status & (PLAYER_STATUS_UNK40 | PLAYER_STATUS_UNK10)) {
         goto end;
     }
-    if (CheckEquipmentItemCount(90, 4) && !(g_Player.status & 0x01050017) &&
-        !(g_Entities[0].drawFlags & 4)) {
-        g_Entities[0].drawFlags |= 2;
+    if (CheckEquipmentItemCount(90, 4) &&
+        !(g_Player.status & (PLAYER_STATUS_AXEARMOR | PLAYER_STATUS_DEAD |
+                             PLAYER_STATUS_UNK10000 | PLAYER_STATUS_UNK10 |
+                             PLAYER_STATUS_WOLF_FORM | PLAYER_STATUS_MIST_FORM |
+                             PLAYER_STATUS_BAT_FORM)) &&
+        !(g_Entities[0].drawFlags & ENTITY_ROTATE)) {
+        g_Entities[0].drawFlags |= ENTITY_SCALEY;
         g_Entities[0].scaleY = 0x110;
         g_Entities[0].unk26 = -3;
     } else if (g_Entities[0].unk26 == -3) {
@@ -3371,7 +3391,8 @@ step:
     g_Player.unk20 = g_Entities[0].posX.val;
     g_Player.unk24 = g_Entities[0].posY.val;
     if ((g_unkGraphicsStruct.D_80097448 > 40 ||
-         ((g_Player.status & 4) && g_unkGraphicsStruct.D_80097448 > 12)) &&
+         ((g_Player.status & PLAYER_STATUS_WOLF_FORM) &&
+          g_unkGraphicsStruct.D_80097448 > 12)) &&
         !g_CurrentEntity->nFramesInvincibility) {
         g_Entities[0].velocityY = g_Entities[0].velocityY * 3 / 4;
         g_Entities[0].velocityX = g_Entities[0].velocityX * 3 / 4;
@@ -3380,8 +3401,10 @@ step:
     {
         s32 speed = g_Entities[0].velocityX < 0 ? -g_Entities[0].velocityX
                                                 : g_Entities[0].velocityX;
-        if (!(g_Player.status & 0x40400005) && speed <= 0x1FFFF &&
-            g_Entities[0].step != 8) {
+        if (!(g_Player.status &
+              (PLAYER_STATUS_UNK80000000 | PLAYER_STATUS_UNK400000 |
+               PLAYER_STATUS_WOLF_FORM | PLAYER_STATUS_BAT_FORM)) &&
+            speed <= 0x1FFFF && g_Entities[0].step != 8) {
             g_Entities[0].velocityX >>= 2;
             g_Entities[0].velocityY >>= 2;
             func_060ACF00(g_Entities[0].step == 0x0E ? 0 : 1);
@@ -3395,7 +3418,11 @@ step:
             g_Entities[0].velocityX = g_Entities[0].velocityX / (n + 1);
             g_Entities[0].velocityY = g_Entities[0].velocityY / (n + 1);
             if (g_Entities[0].posY.i.hi >= 0) {
-                func_060ACF00((g_Player.status & 0x40400000) ? 0 : 1);
+                func_060ACF00(
+                    (g_Player.status &
+                     (PLAYER_STATUS_UNK80000000 | PLAYER_STATUS_UNK400000))
+                        ? 0
+                        : 1);
             }
             for (i = 0; i < n; i++) {
                 if (g_Entities[0].posY.i.hi >= 0) {
@@ -3425,7 +3452,8 @@ step:
     }
     g_Entities[0].posY.val = (s32)g_Player.unk24 + dx;
     if ((g_unkGraphicsStruct.D_80097448 > 40 ||
-         ((g_Player.status & 4) && g_unkGraphicsStruct.D_80097448 > 12)) &&
+         ((g_Player.status & PLAYER_STATUS_WOLF_FORM) &&
+          g_unkGraphicsStruct.D_80097448 > 12)) &&
         !g_CurrentEntity->nFramesInvincibility) {
         g_Entities[0].velocityY = g_Entities[0].velocityY * 4 / 3;
         g_Entities[0].velocityX = g_Entities[0].velocityX * 4 / 3;
@@ -3450,7 +3478,7 @@ void func_060B0310(void) {
     DAT_060CE974 = g_Entities[0].step_s;
     result =
         HandleDamage(damage, g_Entities[0].hitParams, g_Entities[0].hitPoints);
-    if ((g_Player.status & 0x01000000) &&
+    if ((g_Player.status & PLAYER_STATUS_AXEARMOR) &&
         (result == 1 || (u32)(result - 7) <= 1)) {
         result = 3;
         damage->damageKind = 1;
@@ -3468,7 +3496,7 @@ void func_060B0310(void) {
         g_Player.high_jump_timer = 70;
         func_060AB44C(1, 12);
         g_Player.timers[3] = 6;
-        PlaySfx(0x701);
+        PlaySfx(SFX_VO_ALU_PAIN_A);
         func_060B9610(1, 0);
         break;
     case 2:
@@ -3510,10 +3538,10 @@ void func_060B0310(void) {
     case 9:
         func_060BAF44(g_CurrentEntity, 0x004E002C, 0);
         if (!D_060C84F4) {
-            PlaySfx(0x705);
+            PlaySfx(SFX_VO_ALU_PAIN_E);
         }
         if (damage->damageTaken) {
-            PlaySfx(0x6A3);
+            PlaySfx(SFX_RAPID_SCRAPE_3X);
         }
         D_060C84F4 = 32;
         break;
@@ -3576,7 +3604,7 @@ void func_060B25F4(Entity* self) {
         self->ext.weapon.frames = g_SaturnSharedSpriteBank10Frames;
         sprite->zPriority = PLAYER.zPriority + 2;
         self->animSet = 0x8010;
-        self->palette = 0x110;
+        self->palette = PAL_UNK_110;
         self->unk56 = 0x64;
         if (id == 0x2B) {
             self->params = (rand() % 43 + 0x1D) << 8;
@@ -3584,17 +3612,17 @@ void func_060B25F4(Entity* self) {
             return;
         }
         self->facingLeft = PLAYER.facingLeft;
-        self->flags = 0x08000000;
+        self->flags = FLAG_POS_CAMERA_LOCKED;
         self->animCurFrame = id + 1;
         self->posY.i.hi -= 4;
         v = (MTH_GetRand() & 0x3FFF) + 0xE000;
         self->velocityX = self->facingLeft == 1 ? -v : v;
-        self->velocityY = -0x20000;
+        self->velocityY = FIX(-2.0);
         if (id == 6) {
             self->posX.i.hi += self->facingLeft ? -8 : 8;
             v = (MTH_GetRand() & 0xFFF) + 0x1000;
             self->velocityX = self->facingLeft == 1 ? -v : v;
-            self->velocityY = -0x58000;
+            self->velocityY = FIX(-5.5);
             ext->bounce = 0xFFFA8000;
         }
         self->attack = g_EquipDefs[self->ext.factory.argLow].attack;
@@ -3617,9 +3645,9 @@ void func_060B25F4(Entity* self) {
         }
         self->posX.val += self->velocityX;
         self->posY.val += self->velocityY;
-        self->velocityY += 0x2800;
+        self->velocityY += FIX(0.15625);
         CheckCollision(self->posX.val, self->posY.val + 0x80000, &col, 0);
-        if (col.effects & 1) {
+        if (col.effects & EFFECT_SOLID) {
             self->posY.val += col.unk18;
             if (id != 6) {
                 ext->timer = 0x80;
@@ -3636,7 +3664,7 @@ void func_060B25F4(Entity* self) {
         }
         dx = self->velocityX < 0 ? -0x40000 : 0x40000;
         CheckCollision(self->posX.val + dx, self->posY.val, &col, 0);
-        if (col.effects & 2) {
+        if (col.effects & EFFECT_SIDE) {
             self->posX.val += dx < 0 ? col.unkC : col.unk4;
             self->velocityX = -(self->velocityX / 2);
             if (id == 6) {
@@ -3648,9 +3676,9 @@ void func_060B25F4(Entity* self) {
             self->posX.val,
             self->posY.val + (id == 6 ? (s32)0xFFFC0000 : (s32)0xFFF80000),
             &col, 0);
-        if (col.effects & 1) {
+        if (col.effects & EFFECT_SOLID) {
             self->posY.val += 1 + col.unk20;
-            self->velocityY = 0x10000;
+            self->velocityY = FIX(1.0);
             self->velocityX /= 2;
         }
         break;
@@ -3665,7 +3693,7 @@ void func_060B25F4(Entity* self) {
             break;
         }
         if (ext->timer == 0x18) {
-            self->drawFlags |= 0x80;
+            self->drawFlags |= ENTITY_BLINK;
         }
         if (--ext->timer == 0) {
             DestroyEntity(self);
@@ -3712,11 +3740,12 @@ void func_060B3024(void) {
     u32 e, s2, s1, flags;
 
     if (g_unkGraphicsStruct.unk20) {
-        g_Player.vram_flag = 1;
+        g_Player.vram_flag = TOUCHING_GROUND;
         return;
     }
     if (g_Entities[0].velocityY == 0 && (g_Player.unk04 & 1) &&
-        !(g_Player.status & 3)) {
+        !(g_Player.status &
+          (PLAYER_STATUS_MIST_FORM | PLAYER_STATUS_BAT_FORM))) {
         lift = 0x40000;
     } else {
         i = 1;
@@ -3728,21 +3757,27 @@ void func_060B3024(void) {
         }
         abs_vx = g_Entities[0].velocityX < 0 ? -g_Entities[0].velocityX
                                              : g_Entities[0].velocityX;
-        if (!(e & 2) && g_Entities[0].velocityY < 0 && !(g_Player.status & 7) &&
+        if (!(e & 2) && g_Entities[0].velocityY < 0 &&
+            !(g_Player.status &
+              (PLAYER_STATUS_WOLF_FORM | PLAYER_STATUS_MIST_FORM |
+               PLAYER_STATUS_BAT_FORM)) &&
             abs_vx <= 0x1FFFF) {
             continue;
         }
         s2 = e & 0x8801;
         if (s2 == 1 || (s2 & 0x800)) {
-            if ((g_Player.status & 3) && !(e & 1)) {
+            if ((g_Player.status &
+                 (PLAYER_STATUS_MIST_FORM | PLAYER_STATUS_BAT_FORM)) &&
+                !(e & 1)) {
                 continue;
             }
             CheckCollision(g_Entities[0].posX.val + g_AlucardSensorsFloor[i].x,
                            g_Entities[0].posY.val + g_AlucardSensorsFloor[i].y -
                                0x10000 + g_Player.colFloor[i].unk18,
                            &c, 0);
-            if ((g_Player.status & 2) && (c.effects & 0x10)) {
-                c.effects &= ~3;
+            if ((g_Player.status & PLAYER_STATUS_MIST_FORM) &&
+                (c.effects & EFFECT_MIST_ONLY)) {
+                c.effects &= ~(EFFECT_SIDE | EFFECT_SOLID);
             }
             s1 = c.effects;
             if (!(s1 & 1)) {
@@ -3752,7 +3787,7 @@ void func_060B3024(void) {
                         ((s2 & 0x800) ? g_Player.colFloor[i].unk8
                                       : g_Player.colFloor[i].unk18) +
                         lift;
-                    g_Player.vram_flag |= 1;
+                    g_Player.vram_flag |= TOUCHING_GROUND;
                     return;
                 }
                 continue;
@@ -3777,19 +3812,22 @@ void func_060B3024(void) {
         if (s2 != 0x8001 || i > 1) {
             continue;
         }
-        g_Player.vram_flag |= g_Player.colFloor[i].effects & 0xF001;
+        g_Player.vram_flag |=
+            g_Player.colFloor[i].effects &
+            (EFFECT_UNK_8000 | EFFECT_UNK_4000 | EFFECT_UNK_2000 |
+             EFFECT_UNK_1000 | EFFECT_SOLID);
         g_Entities[0].posY.val += g_Player.colFloor[i].unk18 + lift;
         return;
     }
-    if (g_Player.colFloor[1].effects & 4) {
-        g_Player.vram_flag |= 0x11;
+    if (g_Player.colFloor[1].effects & EFFECT_SINK) {
+        g_Player.vram_flag |= VRAM_FLAG_UNK10 | TOUCHING_GROUND;
         if (!(g_Timer & 3)) {
             g_Entities[0].posY.val += 0x10000;
         }
         return;
     }
-    if (g_Player.colFloor[1].effects & 8) {
-        g_Player.vram_flag |= 0x80;
+    if (g_Player.colFloor[1].effects & EFFECT_WATER) {
+        g_Player.vram_flag |= VRAM_FLAG_UNK80;
     }
     if (g_Entities[0].velocityY < 0) {
         return;
@@ -3797,12 +3835,12 @@ void func_060B3024(void) {
     CheckCollision(
         g_Entities[0].posX.val + g_AlucardSensorsFloor[0].x,
         g_Entities[0].posY.val + g_AlucardSensorsFloor[0].y + 0xA0000, &c, 0);
-    if (c.effects & 0x8001) {
+    if (c.effects & (EFFECT_UNK_8000 | EFFECT_SOLID)) {
         return;
     }
     for (i = 2; i < 4; i++) {
-        if ((g_Player.colFloor[3].effects & 0x8000) &&
-            (g_Player.colFloor[2].effects & 0x8000)) {
+        if ((g_Player.colFloor[3].effects & EFFECT_UNK_8000) &&
+            (g_Player.colFloor[2].effects & EFFECT_UNK_8000)) {
             return;
         }
         e = g_Player.colFloor[i].effects;
@@ -3823,7 +3861,7 @@ void func_060B3024(void) {
             CheckCollision(
                 g_Entities[0].posX.val + g_AlucardSensorsFloor[i].x + r7,
                 g_Entities[0].posY.val + g_AlucardSensorsFloor[i].y, &c, 0);
-            if (c.effects & 1) {
+            if (c.effects & EFFECT_SOLID) {
                 g_Entities[0].posY.val += c.unk18;
                 g_Player.vram_flag |= flags;
                 return;
@@ -3836,7 +3874,7 @@ void func_060B3024(void) {
                 g_Entities[0].posY.val + g_AlucardSensorsFloor[i].y +
                     g_Player.colFloor[i].unk10,
                 &c, 0);
-            if (c.effects & 1) {
+            if (c.effects & EFFECT_SOLID) {
                 g_Entities[0].posY.val += c.unk18 + g_Player.colFloor[i].unk10;
                 g_Player.vram_flag |= flags;
                 return;
@@ -3860,7 +3898,9 @@ void func_060B349C(void) {
         }
         s2 = e & 0x8801;
         if (s2 == 1 || (s2 & 0x8000)) {
-            if ((g_Player.status & 3) && !(e & 1)) {
+            if ((g_Player.status &
+                 (PLAYER_STATUS_MIST_FORM | PLAYER_STATUS_BAT_FORM)) &&
+                !(e & 1)) {
                 continue;
             }
             CheckCollision(
@@ -3868,20 +3908,21 @@ void func_060B349C(void) {
                 g_Entities[0].posY.val + g_AlucardSensorsCeiling[i].y +
                     g_Player.colCeiling[i].unk10 + 0x10000,
                 &c, 0);
-            if ((g_Player.status & 2) && (c.effects & 0x10)) {
-                c.effects &= ~3;
+            if ((g_Player.status & PLAYER_STATUS_MIST_FORM) &&
+                (c.effects & EFFECT_MIST_ONLY)) {
+                c.effects &= ~(EFFECT_SIDE | EFFECT_SOLID);
             }
             s1 = c.effects;
             if (!(s1 & 1)) {
-                if (g_Player.colCeiling[i].effects == 1 &&
+                if (g_Player.colCeiling[i].effects == EFFECT_SOLID &&
                     g_Entities[0].velocityY > 0) {
                     continue;
                 }
-                g_Player.vram_flag |= 2;
-                if (!(g_Player.vram_flag & 1) &&
+                g_Player.vram_flag |= TOUCHING_CEILING;
+                if (!(g_Player.vram_flag & TOUCHING_GROUND) &&
                     (g_Player.unk04 & 0x41) != 0x41) {
                     g_Entities[0].posY.val +=
-                        (g_Player.colCeiling[i].effects & 0x8000)
+                        (g_Player.colCeiling[i].effects & EFFECT_UNK_8000)
                             ? g_Player.colCeiling[i].unk10
                             : g_Player.colCeiling[i].unk20;
                 }
@@ -3889,8 +3930,10 @@ void func_060B349C(void) {
             }
             if ((s1 & 0x803) == 0x801) {
                 if (i < 2) {
-                    g_Player.vram_flag |= 0x802 | ((s1 >> 4) & 0x700);
-                    if (!(g_Player.vram_flag & 1)) {
+                    g_Player.vram_flag |=
+                        TOUCHING_CEILING_SLOPE | TOUCHING_CEILING |
+                        ((s1 >> 4) & 0x700);
+                    if (!(g_Player.vram_flag & TOUCHING_GROUND)) {
                         g_Entities[0].posY.val +=
                             0x10000 + g_Player.colCeiling[i].unk10 + c.unk20;
                     }
@@ -3906,8 +3949,9 @@ void func_060B349C(void) {
                 }
             }
             if (!(s1 & 0x800)) {
-                g_Player.vram_flag |= 0x802 | ((s1 >> 4) & 0x700);
-                if (!(g_Player.vram_flag & 1)) {
+                g_Player.vram_flag |= TOUCHING_CEILING_SLOPE |
+                                      TOUCHING_CEILING | ((s1 >> 4) & 0x700);
+                if (!(g_Player.vram_flag & TOUCHING_GROUND)) {
                     g_Entities[0].posY.val +=
                         0x10000 + g_Player.colCeiling[i].unk10 + c.unk20;
                 }
@@ -3917,7 +3961,7 @@ void func_060B349C(void) {
         if (s2 == 0x801 && i < 2) {
             g_Player.vram_flag |=
                 0x802 | ((g_Player.colCeiling[i].effects >> 4) & 0x700);
-            if (!(g_Player.vram_flag & 1)) {
+            if (!(g_Player.vram_flag & TOUCHING_GROUND)) {
                 g_Entities[0].posY.val += g_Player.colCeiling[i].unk20;
             }
             return;
@@ -3929,12 +3973,12 @@ void func_060B349C(void) {
     CheckCollision(
         g_Entities[0].posX.val + g_AlucardSensorsCeiling[0].x,
         g_Entities[0].posY.val + g_AlucardSensorsCeiling[0].y - 0xA0000, &c, 0);
-    if (c.effects & 1) {
+    if (c.effects & EFFECT_SOLID) {
         return;
     }
     for (i = 2; i < 4; i++) {
-        if ((g_Player.colCeiling[3].effects & 0x800) &&
-            (g_Player.colCeiling[2].effects & 0x800)) {
+        if ((g_Player.colCeiling[3].effects & EFFECT_UNK_0800) &&
+            (g_Player.colCeiling[2].effects & EFFECT_UNK_0800)) {
             return;
         }
         e = g_Player.colCeiling[i].effects;
@@ -3955,9 +3999,9 @@ void func_060B349C(void) {
             CheckCollision(
                 g_Entities[0].posX.val + g_AlucardSensorsCeiling[i].x + r7,
                 g_Entities[0].posY.val + g_AlucardSensorsCeiling[i].y, &c, 0);
-            if (c.effects & 1) {
+            if (c.effects & EFFECT_SOLID) {
                 g_Player.vram_flag |= flags;
-                if (!(g_Player.vram_flag & 1)) {
+                if (!(g_Player.vram_flag & TOUCHING_GROUND)) {
                     g_Entities[0].posY.val += c.unk20;
                 }
                 return;
@@ -3970,8 +4014,8 @@ void func_060B349C(void) {
                 g_Entities[0].posY.val + g_AlucardSensorsCeiling[i].y +
                     g_Player.colCeiling[i].unk8,
                 &c, 0);
-            if (c.effects & 1) {
-                if (!(g_Player.vram_flag & 1)) {
+            if (c.effects & EFFECT_SOLID) {
+                if (!(g_Player.vram_flag & TOUCHING_GROUND)) {
                     g_Entities[0].posY.val +=
                         c.unk20 + g_Player.colCeiling[i].unk8;
                 }
@@ -3999,7 +4043,7 @@ void func_060B38B4(void) {
 
     if (arena_room() && g_Entities[0].posX.i.hi > 0x12F) {
         g_Entities[0].posX.i.hi = 0x130;
-        g_Player.vram_flag |= 4;
+        g_Player.vram_flag |= TOUCHING_R_WALL;
         return;
     }
     if (g_unkGraphicsStruct.unk20) {
@@ -4007,23 +4051,25 @@ void func_060B38B4(void) {
     }
     e = g_Player.unk04 & 0xCC03;
     if (e == 0x8003 || e == 0x803 || e == 0x8803) {
-        g_Player.vram_flag |= 4;
+        g_Player.vram_flag |= TOUCHING_R_WALL;
         return;
     }
     for (i = 0; i < 7; i++) {
-        e = g_Player.colWall[i].effects & 0xC803;
+        e = g_Player.colWall[i].effects &
+            (EFFECT_UNK_8000 | EFFECT_UNK_4000 | EFFECT_UNK_0800 | EFFECT_SIDE |
+             EFFECT_SOLID);
         if (e == 0xC001 || e == 0xC003 || e == 0x4801 || e == 0x4803 ||
             e == 0x8003 || e == 0x803 || e == 3) {
             CheckCollision(
                 g_Entities[0].posX.val + g_AlucardSensorsWall[i].x +
                     g_Player.colWall[i].unk4 - 0x10000,
                 g_Entities[0].posY.val + g_AlucardSensorsWall[i].y, &c, 0);
-            if (!(c.effects & 1)) {
+            if (!(c.effects & EFFECT_SOLID)) {
                 wall_push(4, g_Player.colWall[i].unk4);
                 return;
             }
         }
-        if (!(g_Player.vram_flag & 1)) {
+        if (!(g_Player.vram_flag & TOUCHING_GROUND)) {
             w = g_Player.colWall[0].effects;
             if ((e & 0xC800) == 0x8000 && i != 0 &&
                 ((w & 0x800) || !(w & 0x8802))) {
@@ -4047,7 +4093,7 @@ void func_060B3A90(void) {
 
     if (arena_room() && g_Entities[0].posX.i.hi <= 0x10) {
         g_Entities[0].posX.i.hi = 0x10;
-        g_Player.vram_flag |= 8;
+        g_Player.vram_flag |= TOUCHING_L_WALL;
         return;
     }
     if (g_unkGraphicsStruct.unk20) {
@@ -4055,23 +4101,25 @@ void func_060B3A90(void) {
     }
     e = g_Player.unk04 & 0xCC03;
     if (e == 0xC003 || e == 0xC03 || e == 0xCC03) {
-        g_Player.vram_flag |= 8;
+        g_Player.vram_flag |= TOUCHING_L_WALL;
         return;
     }
     for (i = 7; i < 14; i++) {
-        e = g_Player.colWall[i].effects & 0xC803;
+        e = g_Player.colWall[i].effects &
+            (EFFECT_UNK_8000 | EFFECT_UNK_4000 | EFFECT_UNK_0800 | EFFECT_SIDE |
+             EFFECT_SOLID);
         if (e == 0x8001 || e == 0x8003 || e == 0x801 || e == 0x803 ||
             e == 0xC003 || e == 0x4803 || e == 3) {
             CheckCollision(
                 g_Entities[0].posX.val + g_AlucardSensorsWall[i].x +
                     g_Player.colWall[i].unkC + 0x10000,
                 g_Entities[0].posY.val + g_AlucardSensorsWall[i].y, &c, 0);
-            if (!(c.effects & 1)) {
+            if (!(c.effects & EFFECT_SOLID)) {
                 wall_push(8, g_Player.colWall[i].unkC);
                 return;
             }
         }
-        if (!(g_Player.vram_flag & 1)) {
+        if (!(g_Player.vram_flag & TOUCHING_GROUND)) {
             w = g_Player.colWall[7].effects;
             if ((e & 0xC800) == 0xC000 && i != 7 &&
                 ((w & 0x800) || !(w & 0x8802))) {
@@ -4096,15 +4144,15 @@ Entity* func_060B93C4(void) {
 
     for (i = 0; i < 128; i++, e++) {
         found[i] = 0;
-        if (!e->entityId || !e->hitboxState || (e->flags & 0x00200000)) {
+        if (!e->entityId || !e->hitboxState || (e->flags & FLAG_UNK_00200000)) {
             continue;
         }
         if (e->posX.i.hi < -0x10 || e->posX.i.hi > 0x150 ||
             e->posY.i.hi > 0xF0 || e->posY.i.hi < 0 || e->hitPoints > 0x6FFF) {
             continue;
         }
-        if (!(e->flags & 0x80000)) {
-            e->flags |= 0x80000;
+        if (!(e->flags & FLAG_UNK_80000)) {
+            e->flags |= FLAG_UNK_80000;
             return e;
         }
         n++;
@@ -4162,7 +4210,8 @@ void func_060B9694(Entity* self) {
             DestroyEntity(self);
             return;
         }
-        self->flags = 0x04810000;
+        self->flags =
+            FLAG_KEEP_ALIVE_OFFCAMERA | FLAG_HAS_PRIMS | FLAG_UNK_10000;
         ext->w = 0;
         ext->h = 2;
         ext->timer = 8;
@@ -4202,7 +4251,7 @@ void func_060B9694(Entity* self) {
             p->unkA =
                 DAT_0605AEC0[ext->digits[i] + 3 + res->allocationIndex][1];
             if (i > ext->nDigits) {
-                p->drawMode = 8;
+                p->drawMode = DRAW_HIDE;
             }
             p->priority = 0xE2;
         }
@@ -4220,7 +4269,7 @@ void func_060B9694(Entity* self) {
             if (ext->type == 2) {
                 p->unk6 = 0xFD1F;
             }
-            p->drawMode = 0xA;
+            p->drawMode = DRAW_HIDE | DRAW_UNK02;
         }
         self->step++;
         break;
@@ -4347,11 +4396,11 @@ void func_060B9694(Entity* self) {
     for (i = 0; i < 16; i++, p = p->next) {
         if (p->unkA) {
             if (--p->unk8 == 0) {
-                p->drawMode = 8;
+                p->drawMode = DRAW_HIDE;
             }
             p->y0 = p->y1 = p->y3 = p->y2 = p->y0 + 1;
         } else if (spark == i) {
-            p->drawMode &= ~8;
+            p->drawMode &= ~DRAW_HIDE;
             p->x0 = p->x3 = p->x2 = p->x1 = self->posX.i.hi;
             p->y0 = p->y1 = p->y3 = p->y2 = self->posY.i.hi;
             p->unkA++;
@@ -4378,7 +4427,7 @@ void func_060BAB00(void) {
         if (!e->step) {
             e->pfnUpdate = player_entity_function(id);
         }
-        if (paused && !(e->flags & 0x10000)) {
+        if (paused && !(e->flags & FLAG_UNK_10000)) {
             continue;
         }
         e->pfnUpdate(e);
@@ -4386,10 +4435,11 @@ void func_060BAB00(void) {
         if (!e->entityId) {
             continue;
         }
-        if (!(e->flags & 0x04000000) && ((u16)(e->posX.i.hi + 0x18) > 0x170 ||
-                                         (u16)(e->posY.i.hi + 0x10) > 0x110)) {
+        if (!(e->flags & FLAG_KEEP_ALIVE_OFFCAMERA) &&
+            ((u16)(e->posX.i.hi + 0x18) > 0x170 ||
+             (u16)(e->posY.i.hi + 0x10) > 0x110)) {
             DestroyEntity(e);
-        } else if (e->flags & 0x100000) {
+        } else if (e->flags & FLAG_UNK_100000) {
             func_060C175C(NULL, (AnimationFrame**)g_AlucardMiscFrameProperties);
         }
     }
@@ -4419,7 +4469,7 @@ void func_060BAB00(void) {
             }
         }
     }
-    if ((g_Player.status & 0xC0000) ||
+    if ((g_Player.status & (PLAYER_STATUS_UNK80000 | PLAYER_STATUS_DEAD)) ||
         (g_Entities[0].step == 0x12 && g_Entities[0].step_s == 0)) {
         for (i = 4; i < 64; i++) {
             g_Entities[i].hitboxState = 0;
@@ -4436,16 +4486,16 @@ void func_060BAE70(void) {
     }
     g_CurrentEntity = e = &g_Entities[4];
     for (i = 4; i < 64; i++) {
-        if (!(e->flags & 0x00020000)) {
+        if (!(e->flags & FLAG_UNK_20000)) {
             DestroyEntity(e);
         }
         if ((u16)(e->entityId - 0x37) <= 5 && e->step) {
             e->pfnUpdate(e);
         }
-        if ((e->flags & 0x02000000) && e->step) {
-            e->flags |= 0x00200000;
+        if ((e->flags & FLAG_UNK_02000000) && e->step) {
+            e->flags |= FLAG_UNK_00200000;
             e->pfnUpdate(e);
-            e->flags &= ~0x00200000;
+            e->flags &= ~FLAG_UNK_00200000;
         }
         e++;
         g_CurrentEntity = e;
@@ -4482,8 +4532,8 @@ Entity* func_060BAF44(Entity* source, u32 factoryParams, s32 arg2) {
     }
     entity->ext.factory.paramsBase = (factoryParams & 0xFF0000) >> 8;
     entity->ext.factory.unk8E = arg2;
-    if (source->flags & 0x10000) {
-        entity->flags |= 0x10000;
+    if (source->flags & FLAG_UNK_10000) {
+        entity->flags |= FLAG_UNK_10000;
     }
     if (factoryParams & 0x1000) {
         entity->entityId = 0xEF;
@@ -4528,16 +4578,16 @@ void func_060BB070(Entity* self) {
         ext->kind = bp->packedOrigin & 0xF;
         ext->origin = bp->packedOrigin >> 4;
         ext->delay = bp->timerDelay;
-        self->flags |= 0x04000000;
+        self->flags |= FLAG_KEEP_ALIVE_OFFCAMERA;
         self->step++;
         switch (ext->origin) {
         case 0:
         case 6:
-            self->flags |= 0x08000000;
+            self->flags |= FLAG_POS_CAMERA_LOCKED;
             break;
         case 4:
         case 5:
-            self->flags |= 0x20000;
+            self->flags |= FLAG_UNK_20000;
         case 2:
         case 7:
             self->posX.val = g_Entities[0].posX.val;
@@ -4635,8 +4685,8 @@ void func_060BB070(Entity* self) {
         e->facingLeft = self->facingLeft;
         (&(e)->ext.factory)->argLow = ext->unk8E & 0x1FF;
         (&(e)->ext.factory)->argHigh = ext->unk8E >> 9;
-        if (self->flags & 0x10000) {
-            e->flags |= 0x10000;
+        if (self->flags & FLAG_UNK_10000) {
+            e->flags |= FLAG_UNK_10000;
         }
         e->params += ext->incParamsKind ? ext->spawnIndex : i;
         if (++ext->spawnIndex == ext->amount) {
@@ -4668,16 +4718,16 @@ void func_060BB968(Entity* self) {
     case 0:
         lo = (u8)self->params;
         hi = self->params >> 8;
-        if ((g_Player.status & 0x20000) && hi != 9) {
+        if ((g_Player.status & PLAYER_STATUS_UNK20000) && hi != 9) {
             DestroyEntity(self);
             return;
         }
         self->animSet = 5;
         self->anim = g_AlucardSubweaponAnim0;
-        self->flags = 0x08110000;
-        self->palette = 0x8195;
-        self->blendMode = 0x10;
-        self->drawFlags = 3;
+        self->flags = FLAG_POS_CAMERA_LOCKED | FLAG_UNK_100000 | FLAG_UNK_10000;
+        self->palette = PAL_FLAG(PAL_UNK_195);
+        self->blendMode = BLEND_TRANSP;
+        self->drawFlags = ENTITY_SCALEY | ENTITY_SCALEX;
         x = g_AlucardEffectPositionOffsets[lo];
         if (hi == 0) {
             x += 6;
@@ -4714,7 +4764,8 @@ void func_060BB968(Entity* self) {
             pairs = hi == 4 ? &g_AlucardSubweaponFramePairs0[0][0]
                             : &g_AlucardSubweaponFramePairs1[0][0];
             for (i = lo * 2; i < end; i++) {
-                if (g_Player.colWall[pairs[i]].effects & 3) {
+                if (g_Player.colWall[pairs[i]].effects &
+                    (EFFECT_SIDE | EFFECT_SOLID)) {
                     break;
                 }
             }
@@ -4725,7 +4776,7 @@ void func_060BB968(Entity* self) {
             self->posX.val = PLAYER.posX.val + g_AlucardSensorsWall[pairs[i]].x;
             self->posY.val = PLAYER.posY.val + g_AlucardSensorsWall[pairs[i]].y;
             if (hi == 4) {
-                self->velocityY = -0x4000;
+                self->velocityY = FIX(-0.25);
                 self->scaleX = self->scaleY = g_AlucardEffectSizes[1] + 0x40;
             } else {
                 self->velocityY = g_AlucardEffectVelocities[lo];
@@ -4734,7 +4785,7 @@ void func_060BB968(Entity* self) {
             self->step++;
             return;
         }
-        if (hi == 1 && (g_Player.vram_flag & 0x8000)) {
+        if (hi == 1 && (g_Player.vram_flag & TOUCHING_ANY_SLOPE)) {
             x /= 2;
         }
         if (hi == 6) {
@@ -4749,7 +4800,7 @@ void func_060BB968(Entity* self) {
         self->scaleX = g_AlucardEffectSizes[lo] + 0x40;
         self->velocityY = g_AlucardEffectVelocities[lo];
         if (hi == 1) {
-            self->velocityY = -0x4000;
+            self->velocityY = FIX(-0.25);
             self->velocityX = self->facingLeft == 1 ? 0x3000 : -0x3000;
             self->scaleX = g_AlucardEffectSizes[1] + 0x40;
         }
@@ -4822,8 +4873,8 @@ void func_060BC01C(Entity* self) {
         DestroyEntity(self);
         return;
     }
-    if ((k != 0x1D && (g_Player.status & 2)) ||
-        (g_Player.status & 0x01000000)) {
+    if ((k != 0x1D && (g_Player.status & PLAYER_STATUS_MIST_FORM)) ||
+        (g_Player.status & PLAYER_STATUS_AXEARMOR)) {
         goto clear;
     }
     if (g_Player.unk6C && (u16)(kind - 0x20) > 1 && k != 0x1D) {
@@ -4880,12 +4931,13 @@ void func_060BC01C(Entity* self) {
         if (self->primIndex == -1) {
             return;
         }
-        self->flags = 0x04870000;
+        self->flags = FLAG_KEEP_ALIVE_OFFCAMERA | FLAG_HAS_PRIMS |
+                      FLAG_POS_PLAYER_LOCKED | FLAG_UNK_20000 | FLAG_UNK_10000;
         prim = &g_PrimBuf[self->primIndex];
         func_060BBF5C(prim);
         prim->priority =
             ((u16)(kind - 0x20) <= 1 || (u16)(kind - 0x23) <= 1) ? 0x94 : 0x92;
-        prim->drawMode = 0x304;
+        prim->drawMode = DRAW_UNK_200 | DRAW_UNK_100 | DRAW_COLORS;
         ext->angleSpeed = def->entityRoomIndex;
         ext->strength = 0;
         ext->wobble = 0;
@@ -4966,7 +5018,7 @@ void func_060BC01C(Entity* self) {
                 }
                 break;
             case 8:
-                if (!(g_Player.status & 0x400000)) {
+                if (!(g_Player.status & PLAYER_STATUS_UNK400000)) {
                     self->step++;
                 }
                 break;
@@ -4975,7 +5027,7 @@ void func_060BC01C(Entity* self) {
                     self->step++;
                 }
             case 11:
-                if (!(g_Player.status & 0x40000000)) {
+                if (!(g_Player.status & PLAYER_STATUS_UNK80000000)) {
                     self->step++;
                 }
                 break;
@@ -5207,7 +5259,10 @@ void func_060BCD98(Entity* self) {
     u16* g;
     s32 i;
 
-    if ((g_Player.status & 0x01040087) ||
+    if ((g_Player.status &
+         (PLAYER_STATUS_AXEARMOR | PLAYER_STATUS_DEAD | PLAYER_STATUS_STONE |
+          PLAYER_STATUS_WOLF_FORM | PLAYER_STATUS_MIST_FORM |
+          PLAYER_STATUS_BAT_FORM)) ||
         !(g_Entities[0].animCurFrame & 0x7FFF) || !g_Entities[0].animSet ||
         g_Entities[0].step == 0x22) {
         DestroyEntity(self);
@@ -5218,7 +5273,7 @@ void func_060BCD98(Entity* self) {
     self->facingLeft = g_Entities[0].facingLeft;
     self->rotate = g_Entities[0].rotate;
     kind = (self->params >> 8) & 0x7F;
-    self->drawFlags |= 3;
+    self->drawFlags |= ENTITY_SCALEY | ENTITY_SCALEX;
     cfg = &g_AlucardColorBlendConfigs[kind];
     switch (self->step) {
     case 0:
@@ -5229,7 +5284,8 @@ void func_060BCD98(Entity* self) {
             DestroyEntity(self);
             return;
         }
-        self->flags = 0x04070000;
+        self->flags = FLAG_KEEP_ALIVE_OFFCAMERA | FLAG_POS_PLAYER_LOCKED |
+                      FLAG_UNK_20000 | FLAG_UNK_10000;
         switch (kind) {
         case 0:
         case 8:
@@ -5367,7 +5423,7 @@ void func_060BCD98(Entity* self) {
     obj->slotAndStreamId = (obj->slotAndStreamId & ~0x7F) | 5;
     obj->clutBase += 2;
     obj->zPriority = g_Entities[0].zPriority - 1;
-    obj->flags |= 0x40;
+    obj->flags |= FLAG_UNK_40;
     obj->rotate = 0;
     obj->scaleX = (u32)self->scaleX >> 2;
     obj->scaleY = (u32)self->scaleY >> 2;
@@ -5396,17 +5452,19 @@ void func_060BE620(Entity* self) {
             DestroyEntity(self);
             return;
         }
-        sprite->flags |= 0x80;
+        sprite->flags |= FLAG_UNK_80;
         self->ext.weapon.frames = g_SaturnSharedOpaquePuffFrames0;
         sprite->zPriority = PLAYER.zPriority + 2;
-        self->flags = 0x08120000;
+        self->flags = FLAG_POS_CAMERA_LOCKED | FLAG_UNK_100000 | FLAG_UNK_20000;
         self->unk56 = 0x79;
         self->animSet = 0xE;
-        self->palette = 0x819F;
-        self->blendMode = (DAT_060CE5B0 & 1) ? 0x70 : 0x10;
+        self->palette = PAL_FLAG(PAL_UNK_19F);
+        self->blendMode =
+            (DAT_060CE5B0 & 1) ? (BLEND_QUARTER | BLEND_TRANSP) : BLEND_TRANSP;
         DAT_060CE5B0++;
         self->opacity = 0xFF;
-        self->drawFlags = 0x33;
+        self->drawFlags =
+            ENTITY_MASK_G | ENTITY_MASK_R | ENTITY_SCALEY | ENTITY_SCALEX;
         self->scaleY = 0x40;
         self->scaleX = 0x40;
         self->anim = g_AlucardUnknownAnim13;
@@ -5443,8 +5501,9 @@ void func_060BFB2C(Entity* self) {
             DestroyEntity(self);
             return;
         }
-        PlaySfx(0x687);
-        self->flags = 0x04830000;
+        PlaySfx(SFX_LEVEL_UP);
+        self->flags = FLAG_KEEP_ALIVE_OFFCAMERA | FLAG_HAS_PRIMS |
+                      FLAG_UNK_20000 | FLAG_UNK_10000;
         func_060BAF44(self, 0x4A002C, 0);
         self->posX.i.hi = g_Entities[0].posX.i.hi;
         self->posY.i.hi = g_Entities[0].posY.i.hi - 0x30;
@@ -5460,7 +5519,7 @@ void func_060BFB2C(Entity* self) {
             p->unk4 &= ~0x38;
             p->unk6 = (p->unk6 & ~0x7000) | 0x4000;
             p->priority = 0x1BE;
-            p->drawMode = 4;
+            p->drawMode = DRAW_COLORS;
             p = p->next;
         }
         ext->timer = 0;
@@ -5489,7 +5548,7 @@ void func_060BFB2C(Entity* self) {
             ext->timer = 0x20;
             for (i = 0, p = &g_PrimBuf[self->primIndex]; i < 14; i++,
                 p = p->next) {
-                p->drawMode = 0;
+                p->drawMode = DRAW_DEFAULT;
             }
             self->step++;
         }
@@ -5501,7 +5560,7 @@ void func_060BFB2C(Entity* self) {
             func_060BAF44(self, 0xA0028, 0);
             for (i = 0, p = &g_PrimBuf[self->primIndex]; i < 14; i++,
                 p = p->next) {
-                p->drawMode = 4;
+                p->drawMode = DRAW_COLORS;
             }
             self->step++;
         }
@@ -5624,14 +5683,15 @@ void func_060C0E48(Entity* self) {
         if (self->primIndex == -1) {
             return;
         }
-        self->flags = 0x0C810000;
+        self->flags = FLAG_POS_CAMERA_LOCKED | FLAG_KEEP_ALIVE_OFFCAMERA |
+                      FLAG_HAS_PRIMS | FLAG_UNK_10000;
         p = &g_PrimBuf[self->primIndex];
         for (i = 0; i < 2; i++, p = p->next) {
             p->type = 0x1004;
             p->unk4 = 0x5C4;
             p->unk6 = 0xF39C;
             p->priority = 0x1B8;
-            p->drawMode = 0;
+            p->drawMode = DRAW_DEFAULT;
         }
         for (i = 0; i < 32; i++, p = p->next) {
             DAT_060CE710[i][0] = PLAYER.posX.i.hi + MTH_GetRand() % 28 - 0xE;
@@ -5644,21 +5704,21 @@ void func_060C0E48(Entity* self) {
             p->x3 = 0;
             p->y3 = (MTH_GetRand() & 0x1F) + 1;
             p->priority = 0x1B0;
-            p->drawMode = 8;
+            p->drawMode = DRAW_HIDE;
         }
         if (self->params & 0x100) {
             ext->width = 0x10;
             ext->height = 0x100;
             ext->intensity = 0x80;
             self->step = 0x14;
-            PlaySfx(0x6EA);
+            PlaySfx(SFX_TELEPORT_SYNTH_DOWN);
         } else {
             ext->width = 1;
             ext->height = 0x10;
             ext->intensity = 0x80;
             self->step = 1;
-            PlaySfx(0x635);
-            PlaySfx(0x6E9);
+            PlaySfx(SFX_TELEPORT_BANG_A);
+            PlaySfx(SFX_TELEPORT_SYNTH_UP);
         }
         break;
     case 1:
@@ -5734,7 +5794,7 @@ void func_060C0E48(Entity* self) {
             ext->timer = 4;
             self->step++;
             g_Player.warp_flag = 1;
-            PlaySfx(0x636);
+            PlaySfx(SFX_TELEPORT_BANG_B);
             DestroyEntity(self);
             return;
         }
@@ -5749,17 +5809,17 @@ void func_060C0E48(Entity* self) {
     p = &g_PrimBuf[self->primIndex];
     for (i = 0; i < 2; i++, p = p->next) {
         if (w <= 0) {
-            p->drawMode |= 8;
+            p->drawMode |= DRAW_HIDE;
             continue;
         }
-        p->drawMode &= ~8;
+        p->drawMode &= ~DRAW_HIDE;
         p->x2 = p->x1 = x;
         p->x3 = p->x0 = i ? x + w : x - w;
         func_060C0BF4(p, ext->intensity, y, h, upper);
     }
     for (i = 0; i < 32; i++, p = p->next) {
         if (!sparks) {
-            p->drawMode |= 8;
+            p->drawMode |= DRAW_HIDE;
             continue;
         }
         if (p->x3 == 0) {
@@ -5769,10 +5829,10 @@ void func_060C0E48(Entity* self) {
         } else if (p->x3 == 1) {
             DAT_060CE710[i][1] -= 0x10;
             if (func_060BA604(p, DAT_060CE710[i][0], DAT_060CE710[i][1]) < 0) {
-                p->drawMode |= 8;
+                p->drawMode |= DRAW_HIDE;
                 p->x3++;
             } else {
-                p->drawMode &= ~8;
+                p->drawMode &= ~DRAW_HIDE;
             }
         }
     }
@@ -5801,30 +5861,30 @@ void func_060C1618(Entity* self) {
         sprite->posY += self->unk26 << 16;
     }
     if (self->facingLeft) {
-        sprite->flags |= 0x10;
+        sprite->flags |= FLAG_UNK_10;
     } else {
-        sprite->flags &= ~0x10;
+        sprite->flags &= ~FLAG_UNK_10;
     }
-    if (self->drawFlags & 0x80) {
+    if (self->drawFlags & ENTITY_BLINK) {
         sprite->unk0C |= 0x80;
     }
     n = 0;
-    if (self->drawFlags & 4) {
+    if (self->drawFlags & ENTITY_ROTATE) {
         sprite->rotate = self->rotate & 0xFFF;
         n = 1;
     }
-    if (self->drawFlags & 1) {
+    if (self->drawFlags & ENTITY_SCALEX) {
         n++;
         sprite->scaleX = (u32)self->scaleX >> 2;
     }
-    if (self->drawFlags & 2) {
+    if (self->drawFlags & ENTITY_SCALEY) {
         n++;
         sprite->scaleY = (u32)self->scaleY >> 2;
     }
     if (n) {
-        sprite->flags |= 0x40;
+        sprite->flags |= FLAG_UNK_40;
     } else {
-        sprite->flags &= ~0x40;
+        sprite->flags &= ~FLAG_UNK_40;
     }
 }
 

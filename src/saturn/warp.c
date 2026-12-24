@@ -59,7 +59,7 @@ void EntityWarpRoom(Entity* self) {
         for (i = 0; i < 0x20; i++) {
             entity = AllocEntity(&g_Entities[0xA0], &g_Entities[0x100]);
             if (entity != NULL) {
-                CreateEntityFromCurrentEntity(0x17, entity);
+                CreateEntityFromCurrentEntity(UNK_ENTITY_17, entity);
                 entity->posY.i.hi = 0xCC - g_Tilemap.scrollY.i.hi;
                 entity->posX.i.hi = (Random() & 0x7F) + 0x60;
             }
@@ -111,7 +111,7 @@ void EntityWarpRoom(Entity* self) {
         prim->unk6 = RGB16_COLOR(c, c, c);
         if (self->ext.warpRoom.unk88_2 > 0x60) {
             g_WarpActive = 1;
-            PlaySfx(0x636);
+            PlaySfx(SFX_TELEPORT_BANG_B);
             StartColorOffsetFade(2, 0x7F);
             self->step++;
         }
@@ -127,7 +127,7 @@ void EntityWarpRoom(Entity* self) {
             entity->unk0->zPriority = 9;
         }
         prim = self->ext.warpRoom.primFade;
-        prim->drawMode = 0x31;
+        prim->drawMode = DRAW_TPAGE2 | DRAW_TPAGE | DRAW_TRANSP;
         if (self->ext.warpRoom.unk88_2 < 0xF0) {
             self->ext.warpRoom.unk88_2 += 2;
             c = (self->ext.warpRoom.unk88_2 >> 4) + 0x10;
@@ -266,7 +266,7 @@ void EntityWarpSmallRocks(Entity* self) {
         self->drawFlags = ENTITY_ROTATE;
         self->rotate = Random() * 0x10;
         self->animCurFrame = (Random() % 5) + 1;
-        sprite->flags |= 0x40;
+        sprite->flags |= FLAG_UNK_40;
         func_0600AFA8(sprite, g_WarpSpriteBank16Frames[self->animCurFrame]);
         if (g_WarpActive != 0) {
             self->posY.i.hi = (Random() & 0x1F) + 0x90;
@@ -316,7 +316,7 @@ void EntityWarpSmallRocks(Entity* self) {
         break;
 
     case 4:
-        angle = self->rotate += 0x20;
+        angle = self->rotate += ROT(2.8125);
         self->velocityY = rsin(angle) * 4;
         if (g_WarpActive == 0) {
             self->ext.warpRoom.unk88 = 0x10;
@@ -326,7 +326,7 @@ void EntityWarpSmallRocks(Entity* self) {
 
     case 5:
         if (--self->ext.warpRoom.unk88 == 0) {
-            PlaySfxPositional(0x644);
+            PlaySfxPositional(SFX_WALL_DEBRIS_B);
         }
         MoveEntity(self);
         self->velocityY += FIX(0.1875);
@@ -388,14 +388,14 @@ static void PrizeDropFall2(u16 arg0) {
     self = g_CurrentEntity;
     if (self->velocityY < 0) {
         CheckCollision(self->posX.val, self->posY.val - FIX(7), &collider, 0);
-        if (collider.effects & 5) {
+        if (collider.effects & (EFFECT_SINK | EFFECT_SOLID)) {
             self->velocityY = 0;
         }
     }
 
     CheckCollision(self->posX.val, self->posY.val + FIX(8), &collider, 0);
     if (arg0) {
-        if (!(collider.effects & 5)) {
+        if (!(collider.effects & (EFFECT_SINK | EFFECT_SOLID))) {
             MoveEntity(self);
             FallEntity(self);
             return;
@@ -403,14 +403,14 @@ static void PrizeDropFall2(u16 arg0) {
 
         self->velocityX = 0;
         self->velocityY = 0;
-        if (collider.effects & 4) {
+        if (collider.effects & EFFECT_SINK) {
             self->posY.val += FIX(0.125);
         } else {
             self->posY.val += collider.unk18;
         }
         self->posY.i.hi++;
         self->posY.i.lo = 0;
-    } else if (!(collider.effects & 5)) {
+    } else if (!(collider.effects & (EFFECT_SINK | EFFECT_SOLID))) {
         MoveEntity(self);
         PrizeDropFall();
     }
@@ -527,7 +527,7 @@ void EntityPrizeDrop(Entity* self) {
     if (self->unk6D[0] > 0x17) {
         if (!(g_GameTimer & 2)) {
             if (self->params != 1) {
-                self->palette = 0x815F;
+                self->palette = PAL_FLAG(PAL_FILL_WHITE);
             }
         }
     }
@@ -540,7 +540,7 @@ void EntityPrizeDrop(Entity* self) {
             g_SaturnSharedSpriteBank0Resource.images, 3);
         self->step++;
         self->unk0->zPriority = 0x84;
-        self->blendMode = 0;
+        self->blendMode = BLEND_NO;
         if (itemId > 0x17) {
             self->params = 0;
             itemId = 0;
@@ -557,7 +557,7 @@ void EntityPrizeDrop(Entity* self) {
 
     case 1:
         CheckCollision(self->posX.val, self->posY.val, &col, 0);
-        if (col.effects & 7) {
+        if (col.effects & (EFFECT_SINK | EFFECT_SIDE | EFFECT_SOLID)) {
             DestroyEntity(self);
         } else {
             self->step++;
@@ -577,14 +577,15 @@ void EntityPrizeDrop(Entity* self) {
     case 2:
         if (self->velocityY < 0) {
             CheckCollision(self->posX.val, self->posY.val - FIX(7), &col, 0);
-            if (col.effects & 5) {
+            if (col.effects & (EFFECT_SINK | EFFECT_SOLID)) {
                 self->velocityY = 0;
             }
         }
         MoveEntity(self);
         CheckCollision(self->posX.val, self->posY.val + FIX(7), &col, 0);
         if (itemId != 0) {
-            if ((col.effects & 5) && (self->velocityY > 0)) {
+            if ((col.effects & (EFFECT_SINK | EFFECT_SOLID)) &&
+                (self->velocityY > 0)) {
                 self->velocityX = 0;
                 self->velocityY = 0;
                 self->posY.i.hi += col.unk18 >> 0x10;
@@ -595,7 +596,7 @@ void EntityPrizeDrop(Entity* self) {
             }
             SyncSpriteObjectPos(self);
             CheckFieldCollision(self, g_PrizeDropCollisionOffsets, 2);
-        } else if (col.effects & 5) {
+        } else if (col.effects & (EFFECT_SINK | EFFECT_SOLID)) {
             self->posY.i.hi += col.unk18 >> 0x10;
             self->ext.equipItemDrop.aliveTimer = 0x60;
             self->step++;
@@ -673,7 +674,7 @@ void EntityPrizeDrop(Entity* self) {
                                           0x2D]);
                 temp_2 = self->unk0->zPriority;
                 prim->priority = temp_2 + 1;
-                prim->drawMode = 8;
+                prim->drawMode = DRAW_HIDE;
                 gourTbl->entry[0] = gourTbl->entry[1] = gourTbl->entry[2] =
                     gourTbl->entry[3] = RGB16_COLOR(16, 16, 16);
             }
@@ -683,7 +684,8 @@ void EntityPrizeDrop(Entity* self) {
         case 1:
             MoveEntity(self);
             CheckCollision(self->posX.val, self->posY.val + FIX(7), &col, 0);
-            if ((col.effects & 5) && (self->velocityY > 0)) {
+            if ((col.effects & (EFFECT_SINK | EFFECT_SOLID)) &&
+                (self->velocityY > 0)) {
                 self->velocityX = 0;
                 self->velocityY = 0;
                 self->posY.i.hi += col.unk18 >> 0x10;
@@ -703,7 +705,8 @@ void EntityPrizeDrop(Entity* self) {
                 prim->x2 = self->posX.i.hi + 1;
                 prim->y0 = self->posY.i.hi - 1;
                 prim->y2 = self->posY.i.hi + 1;
-                prim->drawMode = 0x37;
+                prim->drawMode = DRAW_TPAGE2 | DRAW_TPAGE | DRAW_COLORS |
+                                 DRAW_UNK02 | DRAW_TRANSP;
             }
             break;
         case 2:
@@ -796,7 +799,7 @@ void EntityEquipItemDrop(Entity* self) {
 
     case 1:
         CheckCollision(self->posX.val, self->posY.val, &collider, 0);
-        if (collider.effects & 7) {
+        if (collider.effects & (EFFECT_SINK | EFFECT_SIDE | EFFECT_SOLID)) {
             DestroyEntity(self);
             break;
         }
@@ -820,7 +823,7 @@ void EntityEquipItemDrop(Entity* self) {
             DestroyEntity(self);
             return;
         }
-        self->flags |= 0x800000;
+        self->flags |= FLAG_HAS_PRIMS;
         self->primIndex = primIndex;
         g_ItemIconSlots[i] = 0x1E0;
         self->ext.equipItemDrop.iconSlot = i;
@@ -837,7 +840,7 @@ void EntityEquipItemDrop(Entity* self) {
         prim->unkA = 0x210;
         prim->unk6 = LookupTblNoToVram(i + 0x10);
         prim->priority = 0x84;
-        prim->drawMode = 6;
+        prim->drawMode = DRAW_COLORS | DRAW_UNK02;
         self->ext.equipItemDrop.timer = 0x80;
         self->step++;
         break;
@@ -846,13 +849,14 @@ void EntityEquipItemDrop(Entity* self) {
         if (self->velocityY < 0) {
             CheckCollision(
                 self->posX.val, self->posY.val - FIX(7), &collider, 0);
-            if (collider.effects & 5) {
+            if (collider.effects & (EFFECT_SINK | EFFECT_SOLID)) {
                 self->velocityY = 0;
             }
         }
         MoveEntity(self);
         CheckCollision(self->posX.val, self->posY.val + FIX(7), &collider, 0);
-        if ((collider.effects & 5) && self->velocityY > 0) {
+        if ((collider.effects & (EFFECT_SINK | EFFECT_SOLID)) &&
+            self->velocityY > 0) {
             self->velocityX = 0;
             self->velocityY = 0;
             self->posY.i.hi += collider.unk18 >> 0x10;
@@ -883,9 +887,9 @@ void EntityEquipItemDrop(Entity* self) {
         if (--self->ext.equipItemDrop.aliveTimer) {
             prim = &g_PrimBuf[self->primIndex];
             if (self->ext.equipItemDrop.aliveTimer & 2) {
-                prim->drawMode = 8;
+                prim->drawMode = DRAW_HIDE;
             } else {
-                prim->drawMode = 2;
+                prim->drawMode = DRAW_UNK02;
             }
         } else {
             DestroyEntity(self);
@@ -980,7 +984,7 @@ void EntityRelicOrb(Entity* self) {
         prim = &g_PrimBuf[primIndex];
         for (i = 0; prim != NULL; i++) {
             if (i != 0) {
-                prim->drawMode = 8;
+                prim->drawMode = DRAW_HIDE;
             } else {
                 prim->type = 0x1000;
                 prim->unk4 = 0x488;
@@ -988,7 +992,7 @@ void EntityRelicOrb(Entity* self) {
                 prim->unk8 += iconSlot * 0x10;
                 prim->unkA = 0x210;
                 prim->unk6 = LookupTblNoToVram(iconSlot + 0x10);
-                prim->drawMode = 6;
+                prim->drawMode = DRAW_COLORS | DRAW_UNK02;
             }
             if (i > 2) {
                 prim->unk4 |= 0x100;
@@ -1033,7 +1037,7 @@ void EntityRelicOrb(Entity* self) {
                 prim->unk4 &= ~0x38;
                 prim->unk6 = prim->unk6 & 0x8FFF | 0x4000;
                 prim->priority = 0x1FE;
-                prim->drawMode = 8;
+                prim->drawMode = DRAW_HIDE;
             } else {
                 prim->type = 0x1004;
                 prim->unk4 = 0x4C0;
@@ -1049,7 +1053,7 @@ void EntityRelicOrb(Entity* self) {
                     prim->unk6 += 1;
                 }
                 prim->priority = 0x1FD;
-                prim->drawMode = 0x11;
+                prim->drawMode = DRAW_TPAGE | DRAW_TRANSP;
             }
             prim = prim->next;
         }
@@ -1148,7 +1152,7 @@ void EntityRelicOrb(Entity* self) {
     case 9:
         prim = &g_PrimBuf[self->primIndex];
         prim->x0 = 0xA0 - self->ext.relicOrb.unk7E * 6;
-        prim->drawMode = 0;
+        prim->drawMode = DRAW_DEFAULT;
         self->ext.relicOrb.unk7C++;
         if (self->ext.relicOrb.unk7C > 0x60) {
             DestroyEntity(self);
@@ -1179,7 +1183,7 @@ void func_060DE574(Entity* self) {
         }
         if (self->ext.relicOrb.sparkleCycle == 0) {
             for (i = 0; i < 4; i++) {
-                if (prim->drawMode == 8) {
+                if (prim->drawMode == DRAW_HIDE) {
                     gourTbl = GetGourTbl(prim->unk1C);
                     SetUnk(prim, DAT_0605AEC0[g_SaturnSharedSpriteBank7Resource
                                                   .allocationIndex]);
@@ -1197,7 +1201,8 @@ void func_060DE574(Entity* self) {
                     self->ext.relicOrb.unkA4[i] = 0;
                     self->ext.relicOrb.unkA8[i] = 0x80;
                     prim->priority = 0x7F;
-                    prim->drawMode = 0x37;
+                    prim->drawMode = DRAW_TPAGE2 | DRAW_TPAGE | DRAW_COLORS |
+                                     DRAW_UNK02 | DRAW_TRANSP;
                     break;
                 }
                 prim = prim->next;
@@ -1213,7 +1218,7 @@ void func_060DE574(Entity* self) {
         prim = prim->next;
     }
     for (i = 0; prim != NULL; i++) {
-        if (prim->drawMode != 8) {
+        if (prim->drawMode != DRAW_HIDE) {
             gourTbl = GetGourTbl(prim->unk1C);
             if (self->ext.relicOrb.unkA4[i] & 3) {
                 prim->y0 = prim->y1;
@@ -1234,7 +1239,7 @@ void func_060DE574(Entity* self) {
                 gourTbl->entry[3] = RGB16_COLOR(var_s8, var_s8, var_s8);
             self->ext.relicOrb.unkA4[i]++;
             if (self->ext.relicOrb.unkA4[i] > 0x10) {
-                prim->drawMode = 8;
+                prim->drawMode = DRAW_HIDE;
             }
         }
         prim = prim->next;
@@ -1319,20 +1324,20 @@ void EntityRedDoor(Entity* self) {
             prim = self->ext.redDoor.unk84;
             for (i = 0; prim != NULL; i++) {
                 if (i == 0) {
-                    prim->drawMode &= ~8;
+                    prim->drawMode &= ~DRAW_HIDE;
                 }
                 if ((i == 1) && !(self->params & 0x100)) {
-                    prim->drawMode &= ~8;
+                    prim->drawMode &= ~DRAW_HIDE;
                 }
                 if ((i == 2) && (self->params & 0x100)) {
-                    prim->drawMode &= ~8;
+                    prim->drawMode &= ~DRAW_HIDE;
                 }
                 prim = prim->next;
             }
             self->animCurFrame = 0;
             self->unk0->flags |= 8;
             prim = self->ext.redDoor.unk88;
-            prim->drawMode |= 8;
+            prim->drawMode |= DRAW_HIDE;
             g_Player.padSim = PAD_NONE;
             g_Player.demo_timer = 2;
             self->step++;
@@ -1394,7 +1399,7 @@ void EntityRedDoor(Entity* self) {
         if (self->ext.redDoor.angle == 0xC00) {
             prim = self->ext.redDoor.unk84;
             while (prim != NULL) {
-                prim->drawMode |= 8;
+                prim->drawMode |= DRAW_HIDE;
                 prim = prim->next;
             }
 
@@ -1406,7 +1411,7 @@ void EntityRedDoor(Entity* self) {
             self->animCurFrame = 1;
             self->unk0->flags &= ~8;
             prim = self->ext.redDoor.unk88;
-            prim->drawMode &= ~8;
+            prim->drawMode &= ~DRAW_HIDE;
             self->step = 1;
         }
         break;
@@ -1425,7 +1430,7 @@ void EntityRedDoor(Entity* self) {
     prim = self->ext.redDoor.unk84;
     for (i = 0; prim != NULL; i++) {
         SprGourTbl* gourTbl = GetGourTbl(prim->unk1C);
-        if (!(prim->drawMode & 8)) {
+        if (!(prim->drawMode & DRAW_HIDE)) {
             if (!(self->params & 0x100)) {
                 if (i == 0) {
                     endX = prim->x0 = x + ((rcos(angle) * 0x28) >> 0xC);
@@ -1531,7 +1536,7 @@ s32 func_060DF580(Entity* self) {
         DestroyEntity(self);
         return 0;
     }
-    self->flags |= 0x800000;
+    self->flags |= FLAG_HAS_PRIMS;
     prim = &g_PrimBuf[self->primIndex];
     self->ext.redDoor.unk88 = prim;
     prim->type = 0x1000;
@@ -1542,7 +1547,7 @@ s32 func_060DF580(Entity* self) {
     prim->x0 = self->posX.i.hi - 4;
     prim->y0 = self->posY.i.hi - 0x1F;
     prim->priority = 0x71;
-    prim->drawMode = 6;
+    prim->drawMode = DRAW_COLORS | DRAW_UNK02;
     prim = prim->next;
     self->ext.redDoor.unk84 = prim;
     y = self->posY.i.hi - 0x1F;
@@ -1558,16 +1563,16 @@ s32 func_060DF580(Entity* self) {
         SetUnk(prim, DAT_0605AEC0[var_r1]);
         prim->unk6 = LookupTblNoToVram(g_SaturnSharedSpriteBank3Resource.flags);
         prim->priority = 0x70;
-        prim->drawMode = 6;
+        prim->drawMode = DRAW_COLORS | DRAW_UNK02;
         if (i == 2) {
             prim->type &= ~0x30;
             prim->type |= 0x10;
         }
         if (i == 2 && !(self->params & 0x100)) {
-            prim->drawMode |= 8;
+            prim->drawMode |= DRAW_HIDE;
         }
         if (i == 1 && (self->params & 0x100)) {
-            prim->drawMode |= 8;
+            prim->drawMode |= DRAW_HIDE;
         }
         prim->y0 = prim->y1 = y;
         prim->y2 = prim->y3 = y + 0x3E;
@@ -1586,7 +1591,7 @@ s32 func_060DF580(Entity* self) {
         self->animCurFrame = 0;
         sprite->flags |= 8;
         prim = self->ext.redDoor.unk88;
-        prim->drawMode |= 8;
+        prim->drawMode |= DRAW_HIDE;
         self->step = 4;
         PLAYER.velocityY = 0;
         g_Player.padSim = PAD_NONE;
@@ -1596,7 +1601,7 @@ s32 func_060DF580(Entity* self) {
         prim = self->ext.redDoor.unk84;
         i = 0;
         while (prim != NULL) {
-            prim->drawMode |= 8;
+            prim->drawMode |= DRAW_HIDE;
             i++;
             if (i == 3) {
                 break;
@@ -1683,7 +1688,7 @@ void EntityDamageDisplay(Entity* self) {
             s32 iDigit;
 
             self->primIndex = primIndex;
-            self->flags |= 0x800000;
+            self->flags |= FLAG_HAS_PRIMS;
             primInitStep = 0;
             prim = &g_PrimBuf[primIndex];
             digit = 4 - *nDigits;
@@ -1728,7 +1733,7 @@ void EntityDamageDisplay(Entity* self) {
                 prim->unk4 &= ~0x38;
                 prim->unk6 = (prim->unk6 & 0x8FFF) | 0x4000;
                 prim->priority = 0x1F8;
-                prim->drawMode = 8;
+                prim->drawMode = DRAW_HIDE;
 
                 gourTbl = GetGourTbl(prim->unk1C);
                 gourTbl->entry[0] = gourTbl->entry[1] = gourTbl->entry[2] =
@@ -1780,9 +1785,9 @@ void EntityDamageDisplay(Entity* self) {
                         gourTbl->entry[0] -= RGB16_COLOR(1, 1, 1) & 0x7FFF;
                         gourTbl->entry[1] = gourTbl->entry[2] =
                             gourTbl->entry[3] = gourTbl->entry[0];
-                        prim->drawMode = 0x13;
+                        prim->drawMode = DRAW_TPAGE | DRAW_UNK02 | DRAW_TRANSP;
                     } else {
-                        prim->drawMode = 2;
+                        prim->drawMode = DRAW_UNK02;
                     }
 
                     prim = prim->next;
@@ -1814,9 +1819,9 @@ void EntityDamageDisplay(Entity* self) {
                         gourTbl->entry[0] -= RGB16_COLOR(1, 1, 1) & 0x7FFF;
                         gourTbl->entry[1] = gourTbl->entry[2] =
                             gourTbl->entry[3] = gourTbl->entry[0];
-                        prim->drawMode = 0x13;
+                        prim->drawMode = DRAW_TPAGE | DRAW_UNK02 | DRAW_TRANSP;
                     } else {
-                        prim->drawMode = 2;
+                        prim->drawMode = DRAW_UNK02;
                     }
                     prim = prim->next;
                     rect++;
@@ -1852,20 +1857,21 @@ void EntityExplosion(Entity* self) {
         self->pose = 0;
         self->poseTimer = 0;
         self->animSet = 2;
-        self->blendMode = 0x30;
+        self->blendMode = BLEND_ADD | BLEND_TRANSP;
         if (params & 0xF0) {
-            sprite->clutBase = g_SaturnSharedSpriteBank5Resource.flags | 0x8000;
-            self->blendMode = 0x10;
+            sprite->clutBase =
+                g_SaturnSharedSpriteBank5Resource.flags | FLAG_UNK_8000;
+            self->blendMode = BLEND_TRANSP;
         }
         if (params & 0xFF00) {
             sprite->zPriority = (params & 0xFF00) >> 8;
         }
         if (self->scaleX != 0) {
-            sprite->flags |= 0x40;
+            sprite->flags |= FLAG_UNK_40;
             sprite->scaleX = self->scaleX >> 2;
         }
         if (self->scaleY != 0) {
-            sprite->flags |= 0x40;
+            sprite->flags |= FLAG_UNK_40;
             sprite->scaleY = self->scaleY >> 2;
         }
         self->params &= 0xF;
@@ -1897,22 +1903,23 @@ void EntityIntenseExplosion(Entity* self) {
         self->unk0 = sprite;
         func_0600B004(sprite, g_SaturnSharedSpriteBank5Frames[1]);
         self->animCurFrame = 1;
-        self->blendMode = 0x30;
+        self->blendMode = BLEND_ADD | BLEND_TRANSP;
         if (self->scaleX != 0) {
-            sprite->flags |= 0x40;
+            sprite->flags |= FLAG_UNK_40;
             sprite->scaleX = self->scaleX >> 2;
         }
         if (self->scaleY != 0) {
-            sprite->flags |= 0x40;
+            sprite->flags |= FLAG_UNK_40;
             sprite->scaleY = self->scaleY >> 2;
         }
         if (self->drawFlags & ENTITY_ROTATE) {
-            sprite->flags |= 0x40;
+            sprite->flags |= FLAG_UNK_40;
             sprite->rotate = self->rotate;
         }
         if (self->params & 0xF0) {
-            sprite->clutBase = g_SaturnSharedSpriteBank5Resource.flags | 0x8000;
-            self->blendMode = 0x10;
+            sprite->clutBase =
+                g_SaturnSharedSpriteBank5Resource.flags | FLAG_UNK_8000;
+            self->blendMode = BLEND_TRANSP;
         }
         if ((self->params & 0xFF00) != 0) {
             sprite->zPriority = (self->params & 0xFF00) >> 8;
@@ -1980,21 +1987,23 @@ void EntityExplosionVariants(Entity* self) {
                 g_WarpEInitExplosion[params]);
         }
         self->unk0 = sprite;
-        sprite->clutBase = g_SaturnSharedSpriteBank5Resource.flags | 0x8000;
+        sprite->clutBase =
+            g_SaturnSharedSpriteBank5Resource.flags | FLAG_UNK_8000;
         self->animCurFrame = explode_startFrame[params];
         func_0600AFA8(
             sprite, g_SaturnSharedSpriteBank1Frames[self->animCurFrame]);
         if (self->scaleX != 0) {
-            sprite->flags |= 0x40;
+            sprite->flags |= FLAG_UNK_40;
             sprite->scaleX = self->scaleX >> 2;
         }
         if (self->scaleY != 0) {
-            sprite->flags |= 0x40;
+            sprite->flags |= FLAG_UNK_40;
             sprite->scaleY = self->scaleY >> 2;
         }
         self->velocityY = explode_yVel[self->ext.destructAnim.index];
-        self->flags = 0x0C002000;
-        self->blendMode = 0x10;
+        self->flags =
+            FLAG_POS_CAMERA_LOCKED | FLAG_KEEP_ALIVE_OFFCAMERA | FLAG_UNK_2000;
+        self->blendMode = BLEND_TRANSP;
         self->step++;
     } else {
         self->posY.val -= self->velocityY;
@@ -2029,13 +2038,15 @@ void EntityGreyPuff(Entity* self) {
                 g_SaturnSharedSpriteBank5Resource.images, 1);
         }
         self->unk0 = sprite;
-        sprite->clutBase = g_SaturnSharedSpriteBank5Resource.flags | 0x8000;
+        sprite->clutBase =
+            g_SaturnSharedSpriteBank5Resource.flags | FLAG_UNK_8000;
         self->animCurFrame = 1;
         func_0600AFA8(sprite, g_SaturnSharedSpriteBank5Frames[1]);
-        sprite->flags |= 0x40;
+        sprite->flags |= FLAG_UNK_40;
         sprite->scaleX = sprite->scaleY = greyPuff_scale[params];
-        self->flags = 0x0C002000;
-        self->blendMode = 0x10;
+        self->flags =
+            FLAG_POS_CAMERA_LOCKED | FLAG_KEEP_ALIVE_OFFCAMERA | FLAG_UNK_2000;
+        self->blendMode = BLEND_TRANSP;
         self->drawFlags = ENTITY_SCALEX | ENTITY_SCALEY;
         self->velocityY = greyPuff_yVel[params];
         self->step++;
@@ -2111,10 +2122,10 @@ void EntitySoulStealOrb(Entity* self) {
         TekiInit(self, 1);
         self->step++;
         prim = &g_PrimBuf[primIndex];
-        prim->drawMode = 8;
+        prim->drawMode = DRAW_HIDE;
         prim->unk6 = LookupTblNoToVram(g_SaturnSharedSpriteBank6Resource.flags);
         prim->priority = 0x80;
-        self->flags |= 0x800000;
+        self->flags |= FLAG_HAS_PRIMS;
         self->primIndex = primIndex;
         self->animSet = 0;
         angle = func_0607B0D0(self, player);
@@ -2176,7 +2187,7 @@ void EntitySoulStealOrb(Entity* self) {
         prim->y0 = self->posY.i.hi + spr[1];
         prim->x2 = prim->x0 + spr[2];
         prim->y2 = prim->y0 + spr[3];
-        prim->drawMode = 0;
+        prim->drawMode = DRAW_DEFAULT;
         break;
     }
 }
@@ -2221,7 +2232,7 @@ void EntityEnemyBlood(Entity* self) {
             if (i & 1) {
                 fakePrim++;
             } else {
-                prim->drawMode = 8;
+                prim->drawMode = DRAW_HIDE;
                 fakePrim = (FakePrim*)prim;
                 prim = prim->next;
             }
@@ -2248,7 +2259,7 @@ void EntityEnemyBlood(Entity* self) {
             prim->unk6 = RGB16_COLOR(16, 2, 0);
             prim->priority = 0xC0;
             sp4++;
-            prim->drawMode = 2;
+            prim->drawMode = DRAW_UNK02;
             prim = prim->next;
         }
         if (facingLeft != 0) {
@@ -2267,7 +2278,7 @@ void EntityEnemyBlood(Entity* self) {
             return;
         }
         if (self->hitboxState != 0) {
-            if (!(g_Player.status & 0x2000000)) {
+            if (!(g_Player.status & PLAYER_STATUS_ABSORB_BLOOD)) {
                 self->hitboxState = 0;
             } else {
                 self->velocityX += self->ext.bloodDroplets.speed;
@@ -2304,7 +2315,7 @@ void EntityEnemyBlood(Entity* self) {
             if (i & 1) {
                 fakePrim++;
             } else {
-                prim->drawMode = 8;
+                prim->drawMode = DRAW_HIDE;
                 fakePrim = (FakePrim*)prim;
                 prim = prim->next;
             }

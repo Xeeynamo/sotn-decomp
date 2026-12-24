@@ -37,7 +37,7 @@ void RicEntityArmBrandishWhip(Entity* entity) {
             FLAG_KEEP_ALIVE_OFFCAMERA | FLAG_UNK_10000 | FLAG_POS_CAMERA_LOCKED;
         entity->animSet = 0x8012;
         entity->unk56 = 0x46;
-        entity->palette = 0x8120;
+        entity->palette = PAL_FLAG(PAL_RICHTER);
         entity->zPriority = PLAYER.zPriority + 2;
         entity->step++;
     }

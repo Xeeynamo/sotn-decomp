@@ -2602,7 +2602,9 @@ void func_0600BD68(void) {
         var_r11 |= 0x10;
     }
     while (node != NULL) {
-        if (!(node->flags & 8) && (node->flags & 0x3F00)) {
+        if (!(node->flags & 8) &&
+            (node->flags & (FLAG_UNK_2000 | FLAG_UNK_1000 | FLAG_UNK_800 |
+                            FLAG_UNK_400 | FLAG_UNK_200 | FLAG_DEAD))) {
             func_0600B4C4(node);
         }
         node = node->next;
@@ -2712,7 +2714,7 @@ void func_0600C00C(void) {
         if (bank->images == NULL) {
             continue;
         }
-        if (bank->flags & 0x4000) {
+        if (bank->flags & FLAG_UNK_4000) {
             bank->allocationIndex =
                 ((u16(*)())func_0600AE30)(NULL, bank->images, 0);
         } else {
@@ -2747,7 +2749,7 @@ void func_0600C114(void) {
         if (bank->images == NULL) {
             continue;
         }
-        if (bank->flags & 0x4000) {
+        if (bank->flags & FLAG_UNK_4000) {
             bank->allocationIndex =
                 ((u16(*)())func_0600AE30)(NULL, bank->images, 0);
         } else {
@@ -3570,9 +3572,13 @@ s32 AllocPrimitives(s32 type, s32 count) {
     j = 0;
     for (i = 0; i < count; i++) {
         for (; j < 0x200; j++, prim++) {
-            if (prim->drawMode == 0xFFFF) {
+            // TODO: Cast is required here otherwise the compiler segfaults
+            //
+            // ~DRAW_DEFAULT evaluates to int -1, so comparing it with a u16
+            // field is always false which crashes cc1
+            if (prim->drawMode == (u16)~DRAW_DEFAULT) {
                 memset(prim, 0, 0x1C);
-                prim->drawMode = 0;
+                prim->drawMode = DRAW_DEFAULT;
                 prim->type = var_r8;
                 prim->unk4 = var_r1;
                 if (i == 0) {
@@ -3596,11 +3602,11 @@ void FreePrimitives(s32 primIndex) {
 
     prim = &g_PrimBuf[primIndex];
     while (prim->next != NULL) {
-        prim->drawMode = 0xFFFF;
+        prim->drawMode = ~DRAW_DEFAULT;
         prim = prim->next;
         DAT_06061DD4--;
     }
-    prim->drawMode = 0xFFFF;
+    prim->drawMode = ~DRAW_DEFAULT;
     DAT_06061DD4--;
 }
 
@@ -3773,7 +3779,7 @@ void func_0600E164(void) {
             cmd.bx = cmd.cx = -count - 1;
         }
         cmd.control = 0x1004;
-        cmd.drawMode = 0x00C0;
+        cmd.drawMode = DRAW_MENU | DRAW_UNK_40;
         cmd.color = 0x67F0;
         cmd.ay = cmd.by = DAT_0605AEA0[0].y;
         cmd.cy = cmd.dy = DAT_0605BEC0.y;

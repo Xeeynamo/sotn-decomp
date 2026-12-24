@@ -119,17 +119,17 @@ void func_060D6128(Entity* self) {
         self->posY.val = g_Entities[0].posY.val;
         self->facingLeft = g_Entities[0].facingLeft;
     }
-    if ((g_Player.status & 0x10000) && self->step != 4) {
+    if ((g_Player.status & PLAYER_STATUS_UNK10000) && self->step != 4) {
         ((SpriteObject*)self->unk0)->zPriority = g_Entities[0].zPriority + 2;
         self->step = 4;
-        if (g_Player.vram_flag & 1) {
+        if (g_Player.vram_flag & TOUCHING_GROUND) {
             self->velocityX = g_Entities[0].velocityX;
         } else {
             self->velocityX = g_Entities[0].velocityX * 2;
         }
         self->velocityY = 0xFFFC8000;
         ext->u.timer = 0x80;
-        self->flags = 0x08000000;
+        self->flags = FLAG_POS_CAMERA_LOCKED;
         self->animCurFrame = 0x3E;
     }
     if (g_Entities[0].step == 2 && g_Entities[0].step_s != 2) {
@@ -147,9 +147,9 @@ void func_060D6128(Entity* self) {
         self->ext.weapon.frames = DAT_060D76BC;
         sprite->zPriority = g_Entities[0].zPriority - 2;
         self->animSet = 0x8010 + WEAPON_HAND_ANIMSET;
-        self->palette = 0x110 + WEAPON_HAND_PALETTE;
+        self->palette = PAL_UNK_110 + WEAPON_HAND_PALETTE;
         self->unk56 = 0x64 + WEAPON_HAND_UNK56;
-        self->flags = 0x60000;
+        self->flags = FLAG_POS_PLAYER_LOCKED | FLAG_UNK_20000;
         g_Player.unk48 = 1;
         func_060D6060(self, 0);
         self->step++;
@@ -206,13 +206,13 @@ void func_060D6128(Entity* self) {
     case 4:
         self->hitboxState = 0;
         g_Player.unk48 = 0;
-        self->drawFlags |= 4;
+        self->drawFlags |= ENTITY_ROTATE;
         self->posY.val += self->velocityY;
         self->posX.val += self->velocityX;
-        self->velocityY += 0x2800;
-        self->rotate += 0x80;
+        self->velocityY += FIX(0.15625);
+        self->rotate += ROT(11.25);
         if (--ext->u.timer <= 0xF) {
-            self->drawFlags |= 0x80;
+            self->drawFlags |= ENTITY_BLINK;
         }
         if (--ext->u.timer == 0) {
             DestroyEntity(self);
@@ -266,8 +266,8 @@ void func_060D64E0(Entity* self) {
         p = &g_PrimBuf[self->primIndex];
         p->priority = 0xC1;
         shield_image(p, 3);
-        p->drawMode = 2;
-        self->flags = 0x08800000;
+        p->drawMode = DRAW_UNK02;
+        self->flags = FLAG_POS_CAMERA_LOCKED | FLAG_HAS_PRIMS;
         self->ext.weapon.equipId = 0xE2;
         func_060D6060(self, 0);
         self->attack >>= 1;
@@ -284,7 +284,7 @@ void func_060D64E0(Entity* self) {
             self->hitboxHeight = 2;
             self->hitboxWidth = 2;
             if ((u16)*grips <= 2 && self->unkB4->hitPoints != 0x7FFF &&
-                !(self->unkB4->flags & 0x100)) {
+                !(self->unkB4->flags & FLAG_DEAD)) {
                 ++*grips;
             } else {
                 self->step++;
@@ -342,15 +342,16 @@ void func_060D6764(Entity* self) {
         self->ext.weapon.frames = DAT_060D76BC;
         sprite->zPriority = g_Entities[0].zPriority - 2;
         self->animSet = 0x8010 + WEAPON_HAND_ANIMSET;
-        self->palette = 0x110 + WEAPON_HAND_PALETTE;
+        self->palette = PAL_UNK_110 + WEAPON_HAND_PALETTE;
         self->unk56 = 0x64 + WEAPON_HAND_UNK56;
         ext->uv[0] = WEAPON_HAND ? 0 : 0x80;
         ext->uv[1] = WEAPON_HAND ? 0x80 : 0;
         self->posY.i.hi -= 8;
-        self->flags = 0x0C810000;
+        self->flags = FLAG_POS_CAMERA_LOCKED | FLAG_KEEP_ALIVE_OFFCAMERA |
+                      FLAG_HAS_PRIMS | FLAG_UNK_10000;
         self->facingLeft = g_Entities[0].facingLeft;
         self->animCurFrame = 0x3E;
-        self->drawFlags = 3;
+        self->drawFlags = ENTITY_SCALEY | ENTITY_SCALEX;
         self->scaleY = 0;
         self->scaleX = 0;
         p = &g_PrimBuf[self->primIndex];
@@ -360,20 +361,21 @@ void func_060D6764(Entity* self) {
         p->x3 = 0x80;
         ext->glow = 0;
         p->priority = g_Entities[0].zPriority - 6;
-        p->drawMode = 0x75;
+        p->drawMode =
+            DRAW_UNK_40 | DRAW_TPAGE2 | DRAW_TPAGE | DRAW_COLORS | DRAW_TRANSP;
         self->velocityX = self->facingLeft == 1 ? 0x20000 : -0x20000;
         self->velocityY = 0;
         if (g_Player.unk48) {
             DestroyEntity(&g_Entities[16]);
             g_Player.unk48 = 0;
         }
-        PlaySfx(0x641);
+        PlaySfx(SFX_ANIME_SWORD_C);
         g_unkGraphicsStruct.unk28 = 1;
         self->step++;
         break;
     case 1:
         func_060A5614(0x1000);
-        self->velocityY -= 0x2800;
+        self->velocityY -= FIX(0.15625);
         self->posX.val += self->velocityX;
         self->posY.val += self->velocityY;
         self->scaleX += 0xC;
@@ -406,7 +408,7 @@ void func_060D6764(Entity* self) {
         if (--ext->timer == 0) {
             self->animCurFrame = 0;
             ext->timer = 0x20;
-            PlaySfx(0x6B1);
+            PlaySfx(SFX_TRANSFORM_3X);
             self->step++;
         }
         break;
@@ -423,9 +425,9 @@ void func_060D6764(Entity* self) {
     p = &g_PrimBuf[self->primIndex];
     if (p->x3 > 8) {
         if (g_Timer & 1) {
-            p->drawMode |= 8;
+            p->drawMode |= DRAW_HIDE;
         } else {
-            p->drawMode &= ~8;
+            p->drawMode &= ~DRAW_HIDE;
         }
     }
     w = (ext->glow * 5) >> 2;
@@ -442,7 +444,7 @@ static void vine_hit(Entity* self) {
     if (!self->hitFlags) {
         return;
     }
-    if (self->unkB4->hitPoints != 0x7FFF && !(self->unkB4->flags & 0x100)) {
+    if (self->unkB4->hitPoints != 0x7FFF && !(self->unkB4->flags & FLAG_DEAD)) {
         x = self->posX.val;
         y = self->posY.val;
         self->posX.i.hi = (rand() & 0xF) - 7 + self->unkB4->posX.i.hi;
@@ -467,7 +469,8 @@ void func_060D6B74(Entity* self) {
             DestroyEntity(self);
             return;
         }
-        self->flags = 0x0C800000;
+        self->flags =
+            FLAG_POS_CAMERA_LOCKED | FLAG_KEEP_ALIVE_OFFCAMERA | FLAG_HAS_PRIMS;
         p = &g_PrimBuf[self->primIndex];
         p->x3 = p->x2 = p->x1 = p->x0 = self->posX.i.hi;
         p->y3 = p->y2 = p->y1 = p->y0 = self->posY.i.hi;
@@ -476,7 +479,7 @@ void func_060D6B74(Entity* self) {
             p->unk4 &= ~0x1000;
             p->priority = g_Entities[0].zPriority + 4;
             shield_image(p, 10 + i);
-            p->drawMode = 0xA;
+            p->drawMode = DRAW_HIDE | DRAW_UNK02;
             if (++i > 5) {
                 i = 0;
             }
@@ -506,7 +509,7 @@ void func_060D6B74(Entity* self) {
             self->step++;
             break;
         }
-        next->drawMode &= ~8;
+        next->drawMode &= ~DRAW_HIDE;
         next->x0 = p->x3;
         next->y0 = p->y3;
         next->x1 = p->x2;
@@ -521,17 +524,17 @@ void func_060D6B74(Entity* self) {
         break;
     case 2:
         p = &g_PrimBuf[self->primIndex];
-        p->drawMode |= 8;
+        p->drawMode |= DRAW_HIDE;
         ext->u.s.tip = p->next;
         self->step++;
         break;
     case 3:
         p = ext->u.s.tip;
-        if (!p || (p->drawMode & 8)) {
+        if (!p || (p->drawMode & DRAW_HIDE)) {
             DestroyEntity(self);
             return;
         }
-        p->drawMode |= 8;
+        p->drawMode |= DRAW_HIDE;
         ext->u.s.tip = p->next;
         break;
     default:

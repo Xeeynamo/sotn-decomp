@@ -119,9 +119,9 @@ void func_060D6128(Entity* self) {
         }
         self->ext.weapon.frames = DAT_060D7088;
         self->animSet = 0x8010 + WEAPON_HAND_ANIMSET;
-        self->palette = 0x110 + WEAPON_HAND_PALETTE + anim->palette;
+        self->palette = PAL_UNK_110 + WEAPON_HAND_PALETTE + anim->palette;
         self->unk56 = 0x64 + WEAPON_HAND_UNK56;
-        self->flags = 0x60000;
+        self->flags = FLAG_POS_PLAYER_LOCKED | FLAG_UNK_20000;
         sprite->zPriority =
             (self->params & 0x7F00) ? g_Entities[0].zPriority - 2
                                     : g_Entities[0].zPriority + 2;
@@ -137,8 +137,8 @@ void func_060D6128(Entity* self) {
     self->ext.weapon.anim = (u8)g_Player.anim - anim->frameStart;
     if (g_Player.pose == 1 && g_Player.poseTimer == anim->soundFrame) {
         PlaySfx(anim->soundId);
-        if (anim->soundId == 0x60B) {
-            PlaySfx(0x709);
+        if (anim->soundId == SFX_WEAPON_SWISH_B) {
+            PlaySfx(SFX_VO_ALU_ATTACK_B);
         }
     }
     if (func_060ADACC(anim->frameProps, anim->frames) < 0) {
@@ -187,9 +187,9 @@ void func_060D63D0(Entity* self) {
         func_060D6060(self, 0);
         self->hitboxHeight = 6;
         self->hitboxWidth = 6;
-        self->flags = 0x08800000;
+        self->flags = FLAG_POS_CAMERA_LOCKED | FLAG_HAS_PRIMS;
         ext->u.s.target = func_060B93C4();
-        PlaySfx(0x60B);
+        PlaySfx(SFX_WEAPON_SWISH_B);
         self->step++;
     case 1:
         if (self->hitFlags) {
@@ -261,9 +261,9 @@ void func_060D67BC(Entity* self) {
         }
         self->ext.weapon.frames = DAT_060D7088;
         sprite->zPriority = g_Entities[0].zPriority + 2;
-        self->flags = 0x100000;
+        self->flags = FLAG_UNK_100000;
         self->anim = DAT_060D6AA0;
-        PlaySfx(0x668);
+        PlaySfx(SFX_TRANSFORM);
         self->step++;
         break;
     case 1:

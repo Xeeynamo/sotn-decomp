@@ -27,7 +27,6 @@ MoveEntity = 0x09244538;
 AllocEntity = 0x092445C0;
 LimitAngleChange = 0x09244758;
 SetStep = 0x09244850;
-SetSubStep = 0x092448A0;
 InitializeEntity = 0x092448E0;
 EntityDummy = 0x09244A88;
 ReplaceBreakableWithItemDrop = 0x09244C50;

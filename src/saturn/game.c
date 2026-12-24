@@ -790,7 +790,7 @@ void func_06071C3C(void) {
     if (g_unkGraphicsStruct.primIndex != -1) {
         prim = &g_PrimBuf[g_unkGraphicsStruct.primIndex];
         while (prim != NULL) {
-            prim->drawMode = 8;
+            prim->drawMode = DRAW_HIDE;
             prim = prim->next;
         }
     }
@@ -803,7 +803,7 @@ void func_06071C3C(void) {
     if ((g_CurrentRoom.stageID == 0x41) && (D_8003C730 == 0)) {
         currentMusicId = 0xE000011B;
     }
-    if ((D_8003C730 == 0) && (D_8003C708.flags & 0x20) == 0) {
+    if ((D_8003C730 == 0) && (D_8003C708.flags & FLAG_UNK_20) == 0) {
         PlaySfx(currentMusicId);
     } else {
         stopMusicFlag = 1;

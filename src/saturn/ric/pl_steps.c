@@ -16,7 +16,7 @@ void func_060A6428(u16 arg0) {
     PLAYER.posX.i.hi -= xOffset;
     if (arg0 & 1) {
         func_0600FB0C(3);
-        PlaySfx(0x644);
+        PlaySfx(SFX_WALL_DEBRIS_B);
     }
     if (arg0 & 2) {
         PLAYER.velocityX = 0;
@@ -486,7 +486,7 @@ void RicStepBossGrab(void) {
             PLAYER.anim = ric_anim_stun;
             g_Player.timers[PL_T_2] = 8;
             g_Player.damagePalette = 0x46;
-            PlaySfx(0x716);
+            PlaySfx(SFX_VO_RIC_PAIN_B);
         }
         PLAYER.velocityX = PLAYER.velocityY = 0;
         PLAYER.step_s = 1;
@@ -507,7 +507,7 @@ void RicStepBossGrab(void) {
             if (g_Player.grabReactionEffect == GRAB_REACTION_NORMAL) {
                 g_Player.timers[PL_T_2] = 4;
                 g_Player.damagePalette = 0x46;
-                PlaySfx(0x717);
+                PlaySfx(SFX_VO_RIC_PAIN_C);
             }
             if (g_Player.grabReactionEffect == GRAB_REACTION_STONE) {
             }

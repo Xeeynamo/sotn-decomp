@@ -15,7 +15,10 @@ void UpdateEntitySprite(Entity* self) {
         sprite->slotAndStreamId =
             (sprite->slotAndStreamId & ~0x7F) | (frame[1] & 0x7F);
         func_0600B0B8(
-            sprite->parts, &frame[2], (sprite->flags & 0x3F00) >> 0x8);
+            sprite->parts, &frame[2],
+            (sprite->flags & (FLAG_UNK_2000 | FLAG_UNK_1000 | FLAG_UNK_800 |
+                              FLAG_UNK_400 | FLAG_UNK_200 | FLAG_DEAD)) >>
+                0x8);
         if (self != &PLAYER) {
             posX = self->posX.val;
             posY = self->posY.val;
@@ -23,9 +26,9 @@ void UpdateEntitySprite(Entity* self) {
             sprite->posY = posY;
         }
         if (self->facingLeft != 0) {
-            sprite->flags |= 0x10;
+            sprite->flags |= FLAG_UNK_10;
         } else {
-            sprite->flags &= ~0x10;
+            sprite->flags &= ~FLAG_UNK_10;
         }
         count = 0;
         if (self->drawFlags & ENTITY_ROTATE) {
@@ -41,9 +44,9 @@ void UpdateEntitySprite(Entity* self) {
             count++;
         }
         if (count != 0) {
-            sprite->flags |= 0x40;
+            sprite->flags |= FLAG_UNK_40;
         } else {
-            sprite->flags &= ~0x40;
+            sprite->flags &= ~FLAG_UNK_40;
         }
     }
 }

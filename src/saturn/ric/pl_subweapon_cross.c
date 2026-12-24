@@ -57,8 +57,8 @@ void func_060B9300(Entity* self) {
         self->flags = FLAG_POS_CAMERA_LOCKED;
         self->animSet = 0x8011;
         self->unk56 = 0x66;
-        self->palette = 0x81B0;
-        self->blendMode = 0x10;
+        self->palette = PAL_FLAG(PAL_UNK_1B0);
+        self->blendMode = BLEND_TRANSP;
         self->facingLeft = PLAYER.facingLeft;
         self->zPriority = PLAYER.zPriority;
         self->drawFlags = ENTITY_ROTATE;

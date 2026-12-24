@@ -53,7 +53,7 @@ void func_0607672C(void) {
     prim->y0 = t[1];
     t += 2;
     prim->priority = 0x1BF;
-    prim->drawMode = 0x2000;
+    prim->drawMode = DRAW_ABSPOS;
     prim = prim->next;
 
     prim->type = 0x1001;
@@ -64,7 +64,7 @@ void func_0607672C(void) {
     prim->y2 = prim->y0 - 0x20;
     prim->x2 = prim->x0 + 8;
     prim->priority = 0x1C0;
-    prim->drawMode = 0x2000;
+    prim->drawMode = DRAW_ABSPOS;
     prim = prim->next;
 
     prim->type = 0x1004;
@@ -78,7 +78,7 @@ void func_0607672C(void) {
     prim->x3 = prim->x0;
     prim->y3 = prim->y2;
     prim->priority = 0x1BE;
-    prim->drawMode = 0x2000;
+    prim->drawMode = DRAW_ABSPOS;
 
     for (i = 0; i < 4; i++) {
         prim = prim->next;
@@ -86,14 +86,14 @@ void func_0607672C(void) {
         prim->y0 = t[1];
         t += 2;
         prim->priority = 0x1C0;
-        prim->drawMode = 0x2000;
+        prim->drawMode = DRAW_ABSPOS;
     }
 
     prim = prim->next;
     prim->x0 = t[0];
     prim->y0 = t[1];
     prim->priority = 0x1BF;
-    prim->drawMode = 0x2000;
+    prim->drawMode = DRAW_ABSPOS;
 
     for (prim = &g_PrimBuf[g_PlayerHud.primIndex1]; prim != NULL;
          prim = prim->next) {

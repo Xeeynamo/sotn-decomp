@@ -235,7 +235,10 @@ s32 func_06006170(void) {
         if (result < 0) {
             DAT_06050668 = 1;
             DAT_06038A48++;
-        } else if (DAT_06050604++, (stat.status & 0xF) == 1) {
+        } else if (DAT_06050604++,
+                   (stat.status &
+                    (PLAYER_STATUS_UNK8 | PLAYER_STATUS_WOLF_FORM |
+                     PLAYER_STATUS_MIST_FORM | PLAYER_STATUS_BAT_FORM)) == 1) {
             DAT_06050668++;
         } else if (DAT_06050604 > 15) {
             DAT_06050668 = 1;
@@ -293,7 +296,10 @@ s32 func_060062F8(s32 fid, GfsDirTbl* dirtbl) {
         if (result < 0) {
             DAT_06050668 = 1;
             DAT_06038A48++;
-        } else if (DAT_06050608++, (stat.status & 0xF) == 1) {
+        } else if (DAT_06050608++,
+                   (stat.status &
+                    (PLAYER_STATUS_UNK8 | PLAYER_STATUS_WOLF_FORM |
+                     PLAYER_STATUS_MIST_FORM | PLAYER_STATUS_BAT_FORM)) == 1) {
             DAT_06050668++;
         } else if (DAT_06050608 > 15) {
             DAT_06050668 = 1;
@@ -1958,7 +1964,7 @@ void func_06019A7C(s32* ring_, s32 x_, s32 y_, s32 stop) {
 
     for (i = 0; i <= 19; i++) {
         cmd.control = 0x1002;
-        cmd.drawMode = 0x1488;
+        cmd.drawMode = DRAW_UNK_1000 | DRAW_DITHERING | DRAW_MENU | DRAW_HIDE;
         cmd.color = SPR_2LookupTblNoToVram(16);
         cmd.charAddr = DAT_0605AEC0[2][0] + i * 12;
         cmd.charSize = 0x118;
@@ -1982,7 +1988,7 @@ void func_06019A7C(s32* ring_, s32 x_, s32 y_, s32 stop) {
         }
     }
     cmd.control = 0x1000;
-    cmd.drawMode = 0x4A0;
+    cmd.drawMode = DRAW_DITHERING | DRAW_MENU | DRAW_TPAGE2;
     cmd.color = 0x300;
     cmd.charAddr = DAT_0605AEC0[2][0] + 0xF0;
     cmd.charSize = 0x1038;

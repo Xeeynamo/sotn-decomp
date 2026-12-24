@@ -39,7 +39,7 @@ void InitSolidProp(Entity* self) {
         func_0600AFA8(sprite, *frame);
 
         if (spriteFlags != 0) {
-            sprite->flags |= 0x30;
+            sprite->flags |= FLAG_UNK_20 | FLAG_UNK_10;
         }
         sprite->flags = (sprite->flags & ~7) | 3;
         sprite->posX = self->posX.val;

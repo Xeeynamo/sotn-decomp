@@ -189,10 +189,11 @@ void func_060B7A6C(void) {
     PLAYER.pose = PLAYER.poseTimer = 0;
     PLAYER.animSet = 1;
     PLAYER.entityId = 0;
-    PLAYER.blendMode = 0;
+    PLAYER.blendMode = BLEND_NO;
     g_Player.unk44 = 0;
     g_Player.unk46 = 0;
-    PLAYER.drawFlags &= 0xF3;
+    PLAYER.drawFlags &= ENTITY_BLINK | ENTITY_MASK_B | ENTITY_MASK_G |
+                        ENTITY_MASK_R | ENTITY_SCALEY | ENTITY_SCALEX;
     PLAYER.rotate = 0;
     playerFlags = &g_Player.unk39D;
     *playerFlags &= 0xFC;
@@ -243,12 +244,12 @@ INCLUDE_ASM("asm/saturn/alucard/f_nonmat", f60B7BB4, func_060B7BB4);
 INCLUDE_ASM("asm/saturn/alucard/f_nonmat", f60B86F4, func_060B86F4);
 INCLUDE_ASM("asm/saturn/alucard/f_nonmat", f60B8B40, func_060B8B40);
 void func_060B8F68(void) {
-    g_Entities->drawFlags = 4;
+    g_Entities->drawFlags = ENTITY_ROTATE;
     g_Entities->velocityY = 0;
     g_Entities->velocityX = 0;
     g_Player.pose = 4;
     if (g_unkGraphicsStruct.unk28 == 0) {
-        if (g_Player.vram_flag & 1) {
+        if (g_Player.vram_flag & TOUCHING_GROUND) {
             func_060A580C(0);
         } else {
             func_060A5AF0();
@@ -350,7 +351,7 @@ s16 func_060B94F8(Entity* self, Entity* target, s16 targetOffscreenLeft) {
         if (target->hitboxState == 0) {
             reason = 0x2000;
         }
-        if (target->flags & 0x00200000) {
+        if (target->flags & FLAG_UNK_00200000) {
             reason = 0x3000;
         }
     }
@@ -518,7 +519,7 @@ void func_060BB7A8(Entity* entity) {
         return;
     }
 
-    entity->flags = 0x00060000;
+    entity->flags = FLAG_POS_PLAYER_LOCKED | FLAG_UNK_20000;
     entity->facingLeft = player->facingLeft;
     entity->posY.i.hi = player->posY.i.hi;
     entity->posX.i.hi = player->posX.i.hi;
@@ -542,7 +543,7 @@ void func_060BB8A8(Entity* entity) {
     }
 
     if (entity->step == 0) {
-        entity->flags = 0x00060000;
+        entity->flags = FLAG_POS_PLAYER_LOCKED | FLAG_UNK_20000;
         func_0606F59C(&spell, 5);
         entity->attack = spell.attack;
         entity->attackElement = spell.attackElement;
@@ -671,7 +672,7 @@ INCLUDE_ASM("asm/saturn/alucard/f_nonmat", f60C06A0, func_060C06A0);
 void func_060C07F0(Entity* self) {
     s32 (*applySpell)(Entity*, s32);
 
-    if (!(g_Player.status & 2)) {
+    if (!(g_Player.status & PLAYER_STATUS_MIST_FORM)) {
         DestroyEntity(self);
         return;
     }
@@ -681,7 +682,7 @@ void func_060C07F0(Entity* self) {
         applySpell(self, 12);
         self->enemyId = 4;
         self->hitboxWidth = self->hitboxHeight = 8;
-        self->flags = 0x04020000;
+        self->flags = FLAG_KEEP_ALIVE_OFFCAMERA | FLAG_UNK_20000;
         self->step++;
     }
 

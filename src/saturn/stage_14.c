@@ -29,7 +29,7 @@ void func_060DEC10(u16 arg0) {
 
     if (self->velocityY < 0) {
         CheckCollision(self->posX.val, self->posY.val - FIX(7), &collider, 0);
-        if (collider.effects & 5) {
+        if (collider.effects & (EFFECT_SINK | EFFECT_SOLID)) {
             self->velocityY = 0;
         }
     }
@@ -37,7 +37,7 @@ void func_060DEC10(u16 arg0) {
     CheckCollision(self->posX.val, self->posY.val + FIX(8), &collider, 0);
 
     if (arg0) {
-        if (!(collider.effects & 5)) {
+        if (!(collider.effects & (EFFECT_SINK | EFFECT_SOLID))) {
             MoveEntity(self);
             FallEntity(self);
             return;
@@ -45,14 +45,14 @@ void func_060DEC10(u16 arg0) {
 
         self->velocityX = 0;
         self->velocityY = 0;
-        if (collider.effects & 4) {
+        if (collider.effects & EFFECT_SINK) {
             self->posY.val += FIX(0.125);
         } else {
             self->posY.val += collider.unk18;
         }
         self->posY.i.hi++;
         self->posY.i.lo = 0;
-    } else if (!(collider.effects & 5)) {
+    } else if (!(collider.effects & (EFFECT_SINK | EFFECT_SOLID))) {
         MoveEntity(self);
         current = g_CurrentEntity;
 
@@ -253,7 +253,7 @@ void func_060E2E80(Entity* self) {
         func_0600AFA8(sprite, *frame);
 
         if (sp0 != 0) {
-            sprite->flags = (s16)sprite->flags | 0x30;
+            sprite->flags = (s16)sprite->flags | (FLAG_UNK_20 | FLAG_UNK_10);
         }
         sprite->flags = (sprite->flags & 0xFFF8) | 3;
         sprite->posX = self->posX.val;
