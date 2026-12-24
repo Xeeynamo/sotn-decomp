@@ -694,7 +694,7 @@ void func_06071C3C(void) {
     ClearDebugPrintTilemap();
     func_0606D554(0);
     SetCanRevealMap();
-    DAT_0605C668 = 1;
+    g_PauseAllowed = true;
     DAT_0605CEB0 = 0;
     if (D_8003C730 == 0) {
         g_Tilemap.left = (D_801375BC.def - 1)->tileLayoutId;
@@ -820,7 +820,7 @@ void InitRoom(void) {
     if (g_CurrentRoom.unk4 < 0x50) {
         D_8003C708.flags = 0;
     }
-    DAT_0605C668 = 1;
+    g_PauseAllowed = true;
     DAT_0605CEB0 = 0;
     Scl_w_reg.win1_start[0] = 0;
     Scl_w_reg.win1_start[1] = 0;

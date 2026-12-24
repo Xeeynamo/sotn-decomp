@@ -13,7 +13,6 @@ extern u8 g_testColliFrames[];
 extern u16 g_testCollPrizeTable[];
 extern u16 g_jewelSwordDropTable[];
 
-u16 Random(void);
 void FreePrimitives(s32);
 // DestroyEntity is deliberately absent from game.h: overlays declare it with
 // conflicting signatures, and the prototype in scope here is what matches.

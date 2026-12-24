@@ -5,11 +5,11 @@
 
 EntityEntry g_WarpDamageDisplayEntry = {
     &g_SaturnSharedSpriteBank4Resource,
-    EntityWarpDamageDisplay,
+    EntityDamageDisplay,
 };
 
 s32 g_ExplosionYVelocities[5] = {
-    -0x10000, -0x18000, -0x18000, -0x18000, -0x30000,
+    FIX(-1.0), FIX(-1.5), FIX(-1.5), FIX(-1.5), FIX(-3.0),
 };
 
 u8 g_WarpExplosionAnimSmall[] = {

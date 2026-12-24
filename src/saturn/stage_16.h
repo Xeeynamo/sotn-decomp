@@ -201,7 +201,6 @@ void PlaySfxPositional(s32 sfxId);
 extern s16 DAT_060ECF1C[];
 extern SaturnSpriteFrameHeader* g_Stage16SpriteBank24Frames[];
 s32 GetSideToPlayer(Entity* self);
-s16 Random(void);
 /* End moved declarations */
 
 extern s16 g_ExplosionVariantSizes[];

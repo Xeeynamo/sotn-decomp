@@ -636,7 +636,7 @@ void func_060E7508(Entity* self) {
         self->ext.save.unk38 = 0;
         self->ext.save.unk4 = 0;
         if (DAT_0605DD60 != 0) {
-            DAT_0605C668 = 0;
+            g_PauseAllowed = false;
             self->ext.save.unk4 = 0x28;
             self->ext.save.unk24 = 0x100;
             self->ext.save.unk0 = 7;
@@ -672,7 +672,7 @@ void func_060E7508(Entity* self) {
         if (func_060E82EC(0x78, 0xC8) != 0) {
             self->ext.save.unk28 = g_WorkBuffer.save.unk4;
             self->ext.save.unk2C = g_WorkBuffer.save.unk5;
-            DAT_0605C668 = 0;
+            g_PauseAllowed = false;
             if (DAT_060F1D90 == 0) {
                 DAT_0605C658 = 0;
             }
@@ -790,7 +790,7 @@ void func_060E7508(Entity* self) {
             g_Player.padSim = PAD_NONE;
             g_Player.demo_timer = 1;
         } else {
-            DAT_0605C668 = 1;
+            g_PauseAllowed = true;
             DAT_0605C658 = 1;
             self->ext.save.unk0 = 0;
         }
@@ -970,7 +970,7 @@ void func_060E7508(Entity* self) {
             self->ext.save.unk8, 2, self->ext.save.unk24, self->ext.save.unk20);
         if (self->ext.save.unk20 >= 0x40) {
             func_060E8DE0(self->ext.save.unkC, self->ext.save.unk24, 0);
-            DAT_0605C668 = 1;
+            g_PauseAllowed = true;
             DAT_0605C658 = 1;
         } else {
             func_060E8DE0(self->ext.save.unkC, self->ext.save.unk24,
@@ -1059,7 +1059,7 @@ void func_060E7508(Entity* self) {
                 self->ext.save.unk38 = 0;
                 self->ext.save.unk4 = 0;
                 self->ext.save.unk0 = 0;
-                DAT_0605C668 = 1;
+                g_PauseAllowed = true;
                 DAT_0605C658 = 1;
             }
         }

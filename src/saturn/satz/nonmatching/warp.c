@@ -186,7 +186,7 @@ void func_060DC4D4(Entity* self) {
     prim->unk8 = DAT_0605AEC0[g_WarpSpriteBank16.allocationIndex + 5][0];
     prim->unkA = DAT_0605AEC0[g_WarpSpriteBank16.allocationIndex + 5][1];
     prim->unk6 = SPR_2LookupTblNoToVram(1);
-    prim->unk4 &= 0xFFC7;
+    prim->unk4 &= ~0x38;
     prim->unk6 = (prim->unk6 & 0x8FFF) | 0x7000;
     prim->x0 = 0x78;
     prim->y0 = 0x6C;

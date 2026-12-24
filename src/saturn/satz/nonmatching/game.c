@@ -68,7 +68,7 @@ void func_0607672C(void) {
     prim = prim->next;
 
     prim->type = 0x1004;
-    prim->unk4 = 0x04C0;
+    prim->unk4 = 0x4C0;
     prim->x0 = t[0];
     prim->y0 = t[1];
     t += 2;
@@ -97,7 +97,7 @@ void func_0607672C(void) {
 
     for (prim = &g_PrimBuf[g_PlayerHud.primIndex1]; prim != NULL;
          prim = prim->next) {
-        prim->unk4 &= 0xFFC7;
+        prim->unk4 &= ~0x38;
     }
 }
 

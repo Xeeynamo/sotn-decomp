@@ -412,7 +412,7 @@ _g_unkGraphicsStruct = 0x0605C5C0; /* size = 0x98 */
 _DAT_0605C658 = 0x0605C658;
 _D_80097C98 = 0x0605C660;
 _DAT_0605c664 = 0x0605C664;
-_DAT_0605C668 = 0x0605C668;
+_g_PauseAllowed = 0x0605C668;
 _g_pads = 0x0605C670; /* size = 0x10 */
 _DAT_0605c680 = 0x0605C680; /* size = 0x44 */
 _g_PlayableCharacter = 0x0605C6D0;
