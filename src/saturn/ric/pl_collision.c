@@ -79,7 +79,7 @@ s32 RicCheckInput(s32 checks) {
                 if (PLAYER.velocityY > FIX(6.875)) {
                     PLAYER.step = PL_S_CROUCH;
                     PLAYER.anim = D_801555A8;
-                    PlaySfx(0x647);
+                    PlaySfx(SFX_STOMP_HARD_B);
                     RicCreateEntFactoryFromEntity(
                         g_CurrentEntity, BP_SKID_SMOKE, 0);
                 } else {
@@ -90,7 +90,7 @@ s32 RicCheckInput(s32 checks) {
                     } else {
                         RicCreateEntFactoryFromEntity(
                             g_CurrentEntity, BP_SKID_SMOKE, 0);
-                        PlaySfx(0x647);
+                        PlaySfx(SFX_STOMP_HARD_B);
                     }
                 }
                 PLAYER.velocityY = 0;

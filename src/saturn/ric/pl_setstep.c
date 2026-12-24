@@ -250,13 +250,13 @@ bool RicDoAttack(void) {
     sfxGrunt = MTH_GetRand() % 6;
     if (RicDoSubweapon() == 0) {
         if (sfxGrunt == 0) {
-            PlaySfx(0x710);
+            PlaySfx(SFX_VO_RIC_ATTACK_A);
         }
         if (sfxGrunt == 1) {
-            PlaySfx(0x711);
+            PlaySfx(SFX_VO_RIC_ATTACK_B);
         }
         if (sfxGrunt == 2) {
-            PlaySfx(0x712);
+            PlaySfx(SFX_VO_RIC_ATTACK_C);
         }
         return true;
     }
@@ -271,18 +271,18 @@ bool RicDoAttack(void) {
     if (RicCreateEntFactoryFromEntity(
             g_CurrentEntity, FACTORY(BP_WHIP, poisoned), 0)) {
         if (poisoned) {
-            PlaySfx(0x6B5);
+            PlaySfx(SFX_RIC_FLAME_WHIP);
         } else {
-            PlaySfx(0x719);
+            PlaySfx(SFX_RIC_WHIP_ATTACK);
         }
         if (sfxGrunt == 0) {
-            PlaySfx(0x710);
+            PlaySfx(SFX_VO_RIC_ATTACK_A);
         }
         if (sfxGrunt == 1) {
-            PlaySfx(0x711);
+            PlaySfx(SFX_VO_RIC_ATTACK_B);
         }
         if (sfxGrunt == 2) {
-            PlaySfx(0x712);
+            PlaySfx(SFX_VO_RIC_ATTACK_C);
         }
         switch (PLAYER.step) {
         case PL_S_STAND:
@@ -371,12 +371,12 @@ bool RicDoCrash(void) {
         RicSetStep(PL_S_FLAME_WHIP);
         RicSetAnimation(ric_anim_flame_whip);
         RicCreateEntFactoryFromEntity(g_CurrentEntity, FACTORY(BP_36, 1), 0);
-        PlaySfx(0x713);
+        PlaySfx(SFX_VO_RIC_ATTACK_YELL);
         break;
     case SUBWPN_DAGGER:
         RicSetStep(PL_S_THROW_DAGGERS);
         RicSetAnimation(ric_anim_throw_daggers);
-        PlaySfx(0x713);
+        PlaySfx(SFX_VO_RIC_ATTACK_YELL);
         RicCreateEntFactoryFromEntity(
             g_CurrentEntity, FACTORY(BP_RIC_BLINK, 2), 0);
         break;
@@ -388,7 +388,7 @@ bool RicDoCrash(void) {
             PLAYER.velocityY = 0;
         }
         func_8015CC28();
-        PlaySfx(0x713);
+        PlaySfx(SFX_VO_RIC_ATTACK_YELL);
         RicCreateEntFactoryFromEntity(
             g_CurrentEntity, FACTORY(BP_RIC_BLINK, 2), 0);
         break;
@@ -410,7 +410,7 @@ bool RicDoCrash(void) {
             g_CurrentEntity, FACTORY(BP_RIC_BLINK, 0x40), 0);
         RicCreateEntFactoryFromEntity(
             g_CurrentEntity, FACTORY(BP_RIC_BLINK, 0x47), 0);
-        PlaySfx(0x713);
+        PlaySfx(SFX_VO_RIC_ATTACK_YELL);
         break;
     case SUBWPN_BIBLE:
     case SUBWPN_STOPWATCH:
@@ -420,7 +420,7 @@ bool RicDoCrash(void) {
             g_CurrentEntity, FACTORY(BP_RIC_BLINK, 0x40), 0);
         RicCreateEntFactoryFromEntity(
             g_CurrentEntity, FACTORY(BP_RIC_BLINK, 0x47), 0);
-        PlaySfx(0x713);
+        PlaySfx(SFX_VO_RIC_ATTACK_YELL);
         break;
     case SUBWPN_CROSS:
         RicSetStep(PL_S_STAND_IN_AIR);

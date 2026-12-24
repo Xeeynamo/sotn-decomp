@@ -228,7 +228,9 @@ void func_06010400(void) {
         }
         if (DAT_06064214 == 0 && DAT_06064330 != 0) {
             CDC_GetCurStat(&DAT_060644D0);
-            if ((DAT_060644D0.status & 0xF) == 2) {
+            if ((DAT_060644D0.status &
+                 (PLAYER_STATUS_UNK8 | PLAYER_STATUS_WOLF_FORM |
+                  PLAYER_STATUS_MIST_FORM | PLAYER_STATUS_BAT_FORM)) == 2) {
                 DAT_06064398 = 0x50;
             }
             if (DAT_0606440E != 0) {

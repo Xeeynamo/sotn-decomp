@@ -139,7 +139,7 @@ void func_060DC4D4(Entity* self) {
     prim->x2 = 0xC7;
     prim->y2 = 0xBB;
     prim->priority = 1;
-    prim->drawMode = 0;
+    prim->drawMode = DRAW_DEFAULT;
     prim = prim->next;
     prim->type = 0x1008;
     prim->x0 = DAT_0605AEA0[0].x;
@@ -147,7 +147,7 @@ void func_060DC4D4(Entity* self) {
     prim->x2 = DAT_0605AEA0[1].x;
     prim->y2 = DAT_0605AEA0[1].y;
     prim->priority = 32;
-    prim->drawMode = 0;
+    prim->drawMode = DRAW_DEFAULT;
     prim = prim->next;
     ext->primBg = prim;
     for (i = 0; i < 16; i++, prim = prim->next) {
@@ -167,7 +167,7 @@ void func_060DC4D4(Entity* self) {
         prim->x2 = prim->x3 = x;
         prim->y2 = prim->y3 = y;
         prim->priority = 5;
-        prim->drawMode = 0x406;
+        prim->drawMode = DRAW_DITHERING | DRAW_COLORS | DRAW_UNK02;
     }
     ext->fade = 0;
     ext->primFade = prim;
@@ -179,7 +179,7 @@ void func_060DC4D4(Entity* self) {
     prim->y2 = prim->y3 = 0xC0;
     prim->unk6 = (s16)0xC210;
     prim->priority = 17;
-    prim->drawMode = 51;
+    prim->drawMode = DRAW_TPAGE2 | DRAW_TPAGE | DRAW_UNK02 | DRAW_TRANSP;
     prim = prim->next;
     prim->type = 0x1000;
     prim->unk4 = 0x488;
@@ -191,5 +191,5 @@ void func_060DC4D4(Entity* self) {
     prim->x0 = 0x78;
     prim->y0 = 0x6C;
     prim->priority = 31;
-    prim->drawMode = 0;
+    prim->drawMode = DRAW_DEFAULT;
 }

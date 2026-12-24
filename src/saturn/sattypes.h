@@ -25,6 +25,8 @@ void* sotn_satz_retail_address(u32 address);
 
 #define NULL 0
 #define FIX(x) ((s32)((x) * 65536.0))
+#define FLT(x) ((s32)((x) * 4096.0))
+#define ROT(x) ((s32)(FLT(x) / 360))
 
 #define LEN(x) ((s32)(sizeof(x) / sizeof(*(x))))
 
@@ -76,31 +78,65 @@ typedef enum {
 #define SET_KEY_ON_20_21 0xF00000A4
 #define SET_RELEASE_RATE_LOW_22_23 0xF00000A7
 #define SET_KEY_ON_22_23 0xF00000A8
+#define SFX_WEAPON_SWISH_B 0x60B
 #define SFX_METAL_CLANG_E 0x611
+#define SFX_SCRAPE_C 0x617
+#define SFX_GLASS_BREAK_E 0x61D
 #define SFX_WEAPON_STAB_A 0x62D
 #define SFX_WEAPON_STAB_B 0x62E
 #define SFX_WEAPON_APPEAR 0x62F
 #define SFX_UI_CONFIRM 0x633
+#define SFX_TELEPORT_BANG_A 0x635
+#define SFX_TELEPORT_BANG_B 0x636
 #define SFX_START_SLAM_B 0x63D
+#define SFX_ANIME_SWORD_C 0x641
 #define SFX_DOOR_OPEN 0x642
+#define SFX_WALL_DEBRIS_B 0x644
+#define SFX_STOMP_HARD_B 0x647
 #define SFX_STOMP_SOFT_A 0x64B
+#define SFX_STOMP_SOFT_B 0x64C
 #define SFX_SAVE_HEARTBEAT 0x64D
 #define SFX_BAT_SCREECH 0x64E
 #define SFX_DOOR_CLOSE_A 0x64F
+#define SFX_UNK_MARIA_65C 0x65C
+#define SFX_TRANSFORM 0x668
 #define SFX_WEAPON_HIT_A 0x678
 #define SFX_HEART_PICKUP 0x67A
 #define SFX_UI_MOVE 0x67B
 #define SFX_ITEM_PICKUP 0x67C
+#define SFX_UI_MP_FULL 0x67D
+#define SFX_LEVEL_UP 0x687
+#define SFX_WEAPON_SCRAPE_ECHO 0x689
+#define SFX_HEALTH_PICKUP 0x68E
+#define SFX_MAGIC_SWITCH 0x69D
+#define SFX_TRANSFORM_LOW 0x6A0
+#define SFX_RAPID_SCRAPE_3X 0x6A3
 #define SFX_UI_SUBWEAPON_TINK 0x6A4
 #define SFX_GOLD_PICKUP 0x6A9
 #define SFX_UI_ALERT_TINK 0x6AD
+#define SFX_TRANSFORM_3X 0x6B1
+#define SFX_RIC_FLAME_WHIP 0x6B5
 #define SFX_SAVE_COFFIN_SWISH 0x6E0
 #define SFX_RIC_SUC_REVIVE 0x6E2
+#define SFX_TELEPORT_SYNTH_UP 0x6E9
+#define SFX_TELEPORT_SYNTH_DOWN 0x6EA
+#define SFX_VO_ALU_PAIN_A 0x701
+#define SFX_VO_ALU_PAIN_E 0x705
+#define SFX_VO_ALU_ATTACK_B 0x709
+#define SFX_VO_ALU_ATTACK_C 0x70A
+#define SFX_VO_ALU_ATTACK_D 0x70B
+#define SFX_VO_RIC_ATTACK_A 0x710
 #define SFX_VO_RIC_ATTACK_B 0x711
 #define SFX_VO_RIC_ATTACK_C 0x712
+#define SFX_VO_RIC_ATTACK_YELL 0x713
+#define SFX_VO_RIC_PAIN_B 0x716
+#define SFX_VO_RIC_PAIN_C 0x717
 #define SFX_RIC_WHIP_HIT 0x718
+#define SFX_RIC_WHIP_ATTACK 0x719
 #define SFX_RIC_SLIDE_SKID 0x71A
+#define SFX_VO_MAR_ATTACK_C 0x71D
 #define SFX_UNK_MARIA_726 0x726
+#define SFX_ALU_ZZZ_SNORE 0x803
 
 #define PLAYER g_Entities[PLAYER_CHARACTER]
 
@@ -1604,7 +1640,11 @@ typedef enum {
     UNK_ENTITY_8,
     E_WEAPON = 0x10,
     UNK_ENTITY_13 = 0x13,
+    UNK_ENTITY_17 = 0x17,
+    UNK_ENTITY_18 = 0x18,
+    UNK_ENTITY_1F = 0x1F,
     UNK_ENTITY_20 = 0x20,
+    UNK_ENTITY_29 = 0x29,
     UNK_ENTITY_51 = 0x51,
     UNK_ENTITY_100 = 0x100
 } EntityTypes;
@@ -1813,5 +1853,100 @@ typedef enum {
     DRAW_ABSPOS = 0x2000,   // use absolute coordinates with DRAW_MENU
     DRAW_INVALID = 0xFFFF,
 } DrawMode;
+
+typedef enum {
+    BLEND_NO = 0x00,      // full opaque
+    BLEND_TRANSP = 0x10,  // 50% opaque, sets setSemiTrans flag to 1
+    BLEND_ADD = 0x20,     // additive blending - implies BLEND_TRANSP
+    BLEND_SUB = 0x40,     // subtractive blending - implies BLEND_TRANSP
+    BLEND_QUARTER = 0x60, // 25% opaque - implies BLEND_TRANSP
+} BlendModes;
+
+#define PAL_UNK_FLAG 0x8000
+#define PAL_FLAG(x) ((x) | PAL_UNK_FLAG)
+
+typedef enum PaletteIndices {
+    PAL_NULL = 0x0, // breakable
+
+    // 0x100-0x1FF
+    PAL_ALUCARD = 0x100,
+    PAL_ALUCARD_RED_OUTLINE,
+    PAL_ALUCARD_BLUE_OUTLINE_MASK, // EntityWingSmashTrail and ELEMENT_THUNDER
+    PAL_ALUCARD_GRAY_OUTLINE_MASK,
+    PAL_ALUCARD_WOLF,
+    PAL_PLAYER_HIDDEN = 0x10D, // used during teleporting and transforming
+    PAL_UNK_110 = 0x110,       // weapon
+    PAL_UNK_111 = 0x111,
+    PAL_UNK_117 = 0x117,
+    PAL_RICHTER = 0x120,
+    PAL_UNK_128 = 0x128,
+    PAL_UNK_12F = 0x12F,
+    PAL_UNK_138 = 0x138,
+    PAL_UNK_13C = 0x13C,
+    PAL_UNK_13D = 0x13D, // richter
+    PAL_SERVANT = 0x140,
+    PAL_RIC_WHIP = 0x140,
+    PAL_UNK_143 = 0x143,
+    PAL_UNK_148 = 0x148,
+    PAL_UNK_149 = 0x149,
+    PAL_UNK_14E = 0x14E, // richter
+
+    // Fill colors (color 0 in palette is still used for transparent bg)
+    /* 0x158 */ PAL_FILL_YELLOW = 0x158,
+    /* 0x159 */ PAL_FILL_ORANGE,
+    /* 0x15A */ PAL_FILL_PURPLE,
+    /* 0x15B */ PAL_FILL_BLUE,
+    /* 0x15C */ PAL_FILL_GREEN,
+    /* 0x15D */ PAL_FILL_RED,
+    /* 0x15E */ PAL_FILL_BLACK,
+    /* 0x15F */ PAL_FILL_WHITE,
+
+    // Color-cycling effects
+    /* 0x160 */ PAL_CC_FIRE_EFFECT,
+    /* 0x161 */ PAL_CC_STONE_EFFECT,
+    /* 0x162 */ PAL_CC_MAGIC_HUD_EFFECT,
+    /* 0x163 */ PAL_CC_CRITICAL_EFFECT,
+    /* 0x164 */ PAL_CC_DARK_EFFECT,
+    /* 0x165 */ PAL_CC_CURSE_EFFECT,
+    /* 0x166 */ PAL_CC_RED_EFFECT_A,
+    /* 0x167 */ PAL_CC_YELLOW_EFFECT,
+    /* 0x168 */ PAL_CC_GREEN_EFFECT_A,
+    /* 0x169 */ PAL_CC_BLUE_EFFECT_A,
+    /* 0x16A */ PAL_CC_PURPLE_EFFECT_A,
+    /* 0x16B */ PAL_CC_TURQUOISE_EFFECT,
+    /* 0x16C */ PAL_CC_PURPLE_EFFECT_B,
+    /* 0x16D */ PAL_CC_RED_EFFECT_B,
+    /* 0x16E */ PAL_CC_GREEN_EFFECT_B,
+    /* 0x16F */ PAL_CC_BLUE_EFFECT_B,
+    PAL_UNK_170 = 0x170,
+    PAL_UNK_190 = 0x190,
+    PAL_UNK_191 = 0x191,
+    PAL_UNK_194 = 0x194,
+    PAL_UNK_195 = 0x195,
+    PAL_UNK_196 = 0x196,
+    PAL_UNK_197 = 0x197,
+    PAL_UNK_198 = 0x198,
+    PAL_UNK_199 = 0x199,
+    PAL_UNK_19C = 0x19C,
+    PAL_UNK_19D = 0x19D,
+    PAL_UNK_19E = 0x19E,
+    PAL_UNK_19F = 0x19F,
+    PAL_UNK_1B0 = 0x1B0,
+    PAL_UNK_1B1 = 0x1B1,
+    PAL_UNK_1B2 = 0x1B2,
+    PAL_UNK_1B3 = 0x1B3,
+    PAL_UNK_1B4 = 0x1B4,
+    PAL_UNK_1B5 = 0x1B5,
+    PAL_UNK_1B6 = 0x1B6,
+    PAL_UNK_1B7 = 0x1B7,
+    PAL_UNK_1B8 = 0x1B8,
+    PAL_UNK_1BA = 0x1BA,
+    PAL_UNK_1A1 = 0x1A1,
+    PAL_UNK_1AB = 0x1AB,
+    PAL_UNK_1AE = 0x1AE,
+    PAL_UNK_1AF = 0x1AF,
+    PAL_UNK_1CF = 0x1CF,
+    PAL_UNK_1F3 = 0x1F3,
+} PaletteIndices;
 
 #endif

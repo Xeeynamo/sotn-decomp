@@ -110,7 +110,7 @@ void func_060E01D4(Entity* self) {
         if (self->ext.explosionEmitter.timer++ > 4U) {
             entity = AllocEntity(&g_Entities[0xE0], &g_Entities[0x100]);
             if (entity != NULL) {
-                CreateEntityFromEntity(2, self, entity);
+                CreateEntityFromEntity(E_EXPLOSION, self, entity);
                 entity->entityId = 2;
                 entity->pfnUpdate = func_060DFF04;
                 entity->params = self->params;
@@ -175,7 +175,7 @@ void func_060E0F20(Entity* self) {
         func_0600AFA8(sprite, *frame);
 
         if (spriteFlags != 0) {
-            sprite->flags |= 0x30;
+            sprite->flags |= FLAG_UNK_20 | FLAG_UNK_10;
         }
         sprite->flags = (sprite->flags & ~7) | 3;
         sprite->posX = self->posX.val;
@@ -340,7 +340,8 @@ INCLUDE_ASM("asm/saturn/stage_16/f_nonmat", f60E34CC, func_060E34CC);
 INCLUDE_ASM("asm/saturn/stage_16/f_nonmat", f60E3D00, func_060E3D00);
 INCLUDE_ASM("asm/saturn/stage_16/f_nonmat", f60E3FC8, func_060E3FC8);
 void func_060E401C(Entity* self) {
-    if (g_Player.status & 0x1C00) {
+    if (g_Player.status & (PLAYER_STATUS_SPELLCAST | PLAYER_STATUS_SUBWPN |
+                           PLAYER_STATUS_UNK400)) {
         if ((s16)GetDistanceToPlayerX(self) > 0x48 && (Random() & 1)) {
             SetStep(9);
         }
@@ -411,7 +412,7 @@ void func_060E49F0(Entity* self) {
         self->step++;
     }
     if (!(self->hitFlags & 0x80) && self->hitFlags != 0) {
-        PlaySfxPositional(0x611);
+        PlaySfxPositional(SFX_METAL_CLANG_E);
     }
 
     parent = self - 1;
@@ -592,7 +593,7 @@ void func_060E7ED0(Entity* self) {
         if (self->ext.et_060E7ED0.timer > 300) {
             self->ext.et_060E7ED0.spawnCount++;
             if (self->ext.et_060E7ED0.spawnCount <= 16) {
-                CreateEntityFromEntity(0x29, self, child);
+                CreateEntityFromEntity(UNK_ENTITY_29, self, child);
                 child->facingLeft = (GetSideToPlayer(self) & 1) ^ 1;
                 self->ext.et_060E7ED0.timer = 0;
                 child->posX.i.hi += (offset = (Random() & 0xF) + 0xFFF8);

@@ -198,7 +198,7 @@ void func_060A5E14(void) {
     func_060A5674(0xBC);
     func_060BAF44(g_CurrentEntity, 0, 0);
     g_Player.unk46 = 0;
-    PlaySfx(0x617);
+    PlaySfx(SFX_SCRAPE_C);
 }
 // func_8010E3E0 on PSX
 static void DestroyPlayerSpellEntity(void) {
@@ -223,7 +223,7 @@ void func_060A5F9C(void) {
     // FACTORY(BP_SUMMON_SPIRIT, 0)
     func_060BAF44(g_CurrentEntity, 0x75, 0);
     func_060A5674(0xC1);
-    PlaySfx(0x70B);
+    PlaySfx(SFX_VO_ALU_ATTACK_D);
     func_060A56AC(NULL);
     g_Player.timers[0xC] = 4;
 }
@@ -236,7 +236,7 @@ void func_060A60EC(void) {
     DestroyPlayerSpellEntity();
     func_060BAF44(g_CurrentEntity, 0x10075U, 0);
     func_060A5674(0xC1);
-    PlaySfx(0x70B);
+    PlaySfx(SFX_VO_ALU_ATTACK_D);
     func_060A56AC(NULL);
     g_Player.timers[0xC] = 4;
 }
@@ -403,10 +403,10 @@ s32 func_060A7E90(void) {
     y = PLAYER.posY.val;
 
     CheckCollision(x - 0x70000, y, &collider, 0);
-    left = collider.effects & 0x10;
+    left = collider.effects & EFFECT_MIST_ONLY;
 
     CheckCollision(x + 0x70000, y, &collider, 0);
-    right = collider.effects & 0x10;
+    right = collider.effects & EFFECT_MIST_ONLY;
 
     if (right & left) {
         register void (*call_func)();
@@ -441,10 +441,10 @@ s32 func_060A80E0(void) {
     y = PLAYER.posY.val;
 
     CheckCollision(x - 0x70000, y, &collider, 0);
-    left = collider.effects & 0x10;
+    left = collider.effects & EFFECT_MIST_ONLY;
 
     CheckCollision(x + 0x70000, y, &collider, 0);
-    right = collider.effects & 0x10;
+    right = collider.effects & EFFECT_MIST_ONLY;
 
     if (right & left) {
         register void (*call_func)(s32);
@@ -552,7 +552,7 @@ void func_060A9D90(u16 arg0) {
     PLAYER.posX.i.hi -= xOffset;
     if (arg0 & 1) {
         func_0600FB0C(3);
-        PlaySfx(0x644);
+        PlaySfx(SFX_WALL_DEBRIS_B);
     }
     if (arg0 & 2) {
         PLAYER.velocityX = 0;
@@ -587,7 +587,7 @@ void func_060AB308(void) {
 
     if (player->poseTimer == 7 && player->pose == 1) {
         func_060BAF44(g_CurrentEntity, 0x160028, 0);
-        PlaySfx(0x67D);
+        PlaySfx(SFX_UI_MP_FULL);
         func_060BAF44(g_CurrentEntity, 0x70, 0);
     }
     if (player->unk39D & 0x20) {
@@ -607,12 +607,12 @@ void func_060AB3A8(s32 arg) {
 
         entity = func_060BAF44(entities, 0x47002C, 0);
         if (entity != NULL) {
-            entity->flags |= 0x10000;
+            entity->flags |= FLAG_UNK_10000;
         }
 
         entity = func_060BAF44(entities, 0x40002C, 0);
         if (entity != NULL) {
-            entity->flags |= 0x10000;
+            entity->flags |= FLAG_UNK_10000;
         }
     }
 
@@ -753,9 +753,9 @@ INCLUDE_ASM("asm/saturn/alucard/f_nonmat", f60AC8F4, func_060AC8F4);
 void func_060ACACC(void* unused, SpriteObject* sprite, s32 count) {
     s32 i;
 
-    sprite->flags &= ~0x40;
+    sprite->flags &= ~FLAG_UNK_40;
     if (PLAYER.drawFlags & ENTITY_ROTATE) {
-        sprite->flags |= 0x40;
+        sprite->flags |= FLAG_UNK_40;
         sprite->rotate = PLAYER.rotate;
     } else {
         sprite->rotate = 0;
@@ -764,11 +764,11 @@ void func_060ACACC(void* unused, SpriteObject* sprite, s32 count) {
     sprite->scaleX = sprite->scaleY = 0x40;
     if (PLAYER.drawFlags & ENTITY_SCALEX) {
         sprite->scaleX = (u32)PLAYER.scaleX >> 2;
-        sprite->flags |= 0x40;
+        sprite->flags |= FLAG_UNK_40;
     }
     if (PLAYER.drawFlags & ENTITY_SCALEY) {
         sprite->scaleY = (u32)PLAYER.scaleY >> 2;
-        sprite->flags |= 0x40;
+        sprite->flags |= FLAG_UNK_40;
     }
 
     for (i = 0; i < count; i++) {
@@ -836,10 +836,11 @@ INCLUDE_ASM("asm/saturn/alucard/f_nonmat", f60AECC4, func_060AECC4);
 INCLUDE_ASM("asm/saturn/alucard/f_nonmat", f60AEEE4, func_060AEEE4);
 void func_060AEFBC(void) {
     if (DAT_060C84F8 == 0) {
-        if (g_Status.mp == g_Status.mpMax && !(g_Player.status & 0x100000)) {
+        if (g_Status.mp == g_Status.mpMax &&
+            !(g_Player.status & PLAYER_STATUS_UNK100000)) {
             if (g_Player.demo_timer == 0) {
                 func_060BAF44(g_CurrentEntity, 0x28U, 0);
-                PlaySfx(0x67D);
+                PlaySfx(SFX_UI_MP_FULL);
             }
             DAT_060C84F8++;
         }
@@ -882,7 +883,10 @@ void func_060AF550(void) {
 
     g_Player.unk452 = 0;
     if (PLAYER.rotate == 0x800 && PLAYER.step == 8) {
-        PLAYER.drawFlags = (s8)PLAYER.drawFlags & 0xFB;
+        PLAYER.drawFlags =
+            (s8)PLAYER.drawFlags &
+            (ENTITY_BLINK | ENTITY_MASK_B | ENTITY_MASK_G | ENTITY_MASK_R |
+             ENTITY_OPACITY | ENTITY_SCALEY | ENTITY_SCALEX);
         PLAYER.rotate = 0;
         PLAYER.animCurFrame = 0x9D;
         PLAYER.facingLeft = ((s16)PLAYER.facingLeft + 1) & 1;
@@ -902,7 +906,7 @@ void func_060AF550(void) {
         }
     }
     entity = &PLAYER;
-    entity->blendMode = 0;
+    entity->blendMode = BLEND_NO;
     addr2 = (u16*)&entity->unk24;
     addr4 = (u16*)&entity->unk26;
     *addr4 = 0;
@@ -1041,13 +1045,14 @@ void func_060B0638(s32 arg0, s32 arg1, s32 arg2) {
         func_060B9610Healing(g_Player.healAmount, 1);
 
         if (g_Player.healKind == 1) {
-            PlaySfx(0x68E);
-            if (!(g_Player.status & 0x80)) {
+            PlaySfx(SFX_HEALTH_PICKUP);
+            if (!(g_Player.status & PLAYER_STATUS_STONE)) {
                 func_060BAF44(g_CurrentEntity, 0x44002C, 0);
             }
         }
 
-        if (g_Player.healKind == 2 && !(g_Player.status & 0x80)) {
+        if (g_Player.healKind == 2 &&
+            !(g_Player.status & PLAYER_STATUS_STONE)) {
             func_060BAF44(g_CurrentEntity, 0x48002C, 0);
         }
 

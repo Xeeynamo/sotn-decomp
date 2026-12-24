@@ -127,7 +127,7 @@ fn transform_file(
     (alterations, lint_passed)
 }
 
-const SKIPPED_DIRS: [&str; 2] = ["mednafen", "saturn"];
+const SKIPPED_DIRS: [&str; 1] = ["mednafen"];
 
 fn process_directory(dir_path: &str) -> bool {
     let fixed_transformer = FixedTransformer;

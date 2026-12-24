@@ -73,9 +73,9 @@ void RicEntityVibhutiCrashCloud(Entity* entity) {
         RicSetSubweaponParams(entity);
         entity->unk56 = 0x79;
         entity->animSet = 14;
-        entity->palette = 0x819E;
+        entity->palette = PAL_FLAG(PAL_UNK_19E);
         entity->anim = D_80155EA8;
-        entity->blendMode = 0x30;
+        entity->blendMode = BLEND_ADD | BLEND_TRANSP;
         entity->drawFlags = ENTITY_OPACITY;
         entity->opacity = 0x60;
         entity->hitboxWidth = 10;

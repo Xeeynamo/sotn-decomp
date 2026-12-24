@@ -11,10 +11,10 @@ lazy_static! {
     static ref COLLIDER_EFFECTS: [(u16, &'static str); 16] = [
         (1 << 0, "EFFECT_SOLID"),
         (1 << 1, "EFFECT_SIDE"),
-        (1 << 2, "EFFECT_QUICKSAND"),
+        (1 << 2, "EFFECT_SINK"),
         (1 << 3, "EFFECT_WATER"),
         (1 << 4, "EFFECT_MIST_ONLY"),
-        (1 << 5, "EFFECT_UNK_0020"),
+        (1 << 5, "EFFECT_HURT"),
         (1 << 6, "EFFECT_SOLID_FROM_ABOVE"),
         (1 << 7, "EFFECT_SOLID_FROM_BELOW"),
         (1 << 8, "EFFECT_UNK_0100"),
@@ -53,7 +53,7 @@ mod tests {
     #[test]
     fn test_draw_flags_hex() {
         let input_line = "self->effects = 0x5;";
-        let expected_line = "self->effects = EFFECT_QUICKSAND | EFFECT_SOLID;";
+        let expected_line = "self->effects = EFFECT_SINK | EFFECT_SOLID;";
         let result = FT.transform_line(input_line);
         assert_eq!(result, expected_line)
     }
@@ -61,7 +61,7 @@ mod tests {
     #[test]
     fn test_draw_flags_decimal() {
         let input_line = "self->effects = 5;";
-        let expected_line = "self->effects = EFFECT_QUICKSAND | EFFECT_SOLID;";
+        let expected_line = "self->effects = EFFECT_SINK | EFFECT_SOLID;";
         let result = FT.transform_line(input_line);
         assert_eq!(result, expected_line)
     }

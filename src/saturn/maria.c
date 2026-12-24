@@ -92,7 +92,7 @@ void func_060A6624(u16 arg0) {
     PLAYER.posX.i.hi -= xOffset;
     if (arg0 & 1) {
         func_0600FB0C(3);
-        PlaySfx(0x644);
+        PlaySfx(SFX_WALL_DEBRIS_B);
     }
     if (arg0 & 2) {
         PLAYER.velocityX = 0;
@@ -159,8 +159,9 @@ void func_060A6A94(void) {
         MariaDecelerateX(FIX(0.15625));
         if (MariaCheckFacing() == 0) {
             MariaSetStand(PLAYER.velocityX >> 1);
-            if (g_Player.timers[0xB] == 0 && !(g_Player.vram_flag & 0xC)) {
-                if (g_Player.vram_flag & 0x20) {
+            if (g_Player.timers[0xB] == 0 &&
+                !(g_Player.vram_flag & (TOUCHING_L_WALL | TOUCHING_R_WALL))) {
+                if (g_Player.vram_flag & IN_AIR_OR_EDGE) {
                     RicSetAnimation(g_MariaAnimWalkStopFacingBitSet);
                 } else {
                     RicSetAnimation(g_MariaAnimWalkStopFacingBitClear);
@@ -262,7 +263,7 @@ void func_060A8248(void) {
 void func_060A8308(void) {
     if (PLAYER.animCurFrame == 181 && PLAYER.poseTimer == 1) {
         RicCreateEntFactoryFromEntity(g_CurrentEntity, MARIA_BP_35, 0);
-        PlaySfx(0x62F);
+        PlaySfx(SFX_WEAPON_APPEAR);
     }
 
     if (PLAYER.poseTimer < 0) {
@@ -393,19 +394,19 @@ void func_060A8E34(void) {
         return;
     }
 
-    if (g_Entities->pose > 0x11U && !(g_Player.vram_flag & 1)) {
+    if (g_Entities->pose > 0x11U && !(g_Player.vram_flag & TOUCHING_GROUND)) {
         g_Player.unk46 = 0;
         RicSetFall();
         return;
     }
 
     if (!(g_GameTimer & 3) && g_Entities->pose <= 0x11U &&
-        (g_Player.vram_flag & 1)) {
+        (g_Player.vram_flag & TOUCHING_GROUND)) {
         RicCreateEntFactoryFromEntity(g_CurrentEntity, 0x20018U, 0);
     }
 
     if (g_Entities->pose == 0x12 && g_Entities->poseTimer == 1 &&
-        (g_Player.vram_flag & 1)) {
+        (g_Player.vram_flag & TOUCHING_GROUND)) {
         RicCreateEntFactoryFromEntity(g_CurrentEntity, 0, 0);
     }
 }
@@ -683,7 +684,7 @@ void func_060A9D10(void) {
     func_060AA948();
     RicCreateEntFactoryFromEntity(g_CurrentEntity, MARIA_BP_25, 0);
     RicCreateEntFactoryFromEntity(g_CurrentEntity, MARIA_BP_SKID_SMOKE, 0);
-    PlaySfx(0x617);
+    PlaySfx(SFX_SCRAPE_C);
     g_Player.timers[MARIA_PL_T_12] = 4;
 }
 void func_060A9DA4(void) {
@@ -694,7 +695,7 @@ void func_060A9DA4(void) {
     MariaSetSpeedX(FIX(6.625));
     func_060AA948();
     RicCreateEntFactoryFromEntity(g_CurrentEntity, MARIA_BP_25, 0);
-    PlaySfx(0x71D);
+    PlaySfx(SFX_VO_MAR_ATTACK_C);
     g_Player.timers[MARIA_PL_T_12] = 4;
     RicCreateEntFactoryFromEntity(g_CurrentEntity, MARIA_BP_31, 0);
 }
@@ -1114,7 +1115,8 @@ void func_060AD048(Entity* arg0) {
     arg0->facingLeft = PLAYER.facingLeft;
 
     if (arg0->step == 0) {
-        arg0->flags = 0x04060000;
+        arg0->flags =
+            FLAG_KEEP_ALIVE_OFFCAMERA | FLAG_POS_PLAYER_LOCKED | FLAG_UNK_20000;
         arg0->hitboxOffX = 7;
         arg0->hitboxOffY = -0x1A;
         arg0->hitboxWidth = 0xA;
@@ -1141,7 +1143,8 @@ void func_060AE2C8(Entity* self) {
             self->unk0->zPriority = g_Entities->zPriority + 4;
             self->animSet = 2;
             self->anim = g_MariaAnimRisingEmber;
-            self->flags = 0x00170000;
+            self->flags = FLAG_UNK_100000 | FLAG_POS_PLAYER_LOCKED |
+                          FLAG_UNK_20000 | FLAG_UNK_10000;
             self->velocityY = (MTH_GetRand() & 0x3FFF) - FIX(1);
             self->step++;
         } else {
@@ -1223,12 +1226,12 @@ void func_060B18C8(Entity* entity) {
             entity->ext.spriteEntity.frames = g_SaturnSharedOpaquePuffFrames1;
             entity->unk0->zPriority = PLAYER.zPriority + 2;
             entity->anim = &g_MariaEntity87Anim0;
-            entity->flags = 0x08100000;
+            entity->flags = FLAG_POS_CAMERA_LOCKED | FLAG_UNK_100000;
             entity->posY.i.hi -= 6;
             entity->velocityY = FIX(-0.5);
             ((s32(*)(Entity*, MariaAttackDef*))func_060ABFF0)(
                 entity, &g_MariaEntity87CombatConfig);
-            PlaySfx(0x65C);
+            PlaySfx(SFX_UNK_MARIA_65C);
             entity->step++;
         } else {
             DestroyEntity(entity);
@@ -1405,11 +1408,11 @@ Entity* func_060BC024(Entity* self) {
         if (entity->hitPoints > 0x6FFF) {
             continue;
         }
-        if (entity->flags & 0x80000) {
+        if (entity->flags & FLAG_UNK_80000) {
             count++;
             last = entity;
         } else if ((entity->posX.i.hi - self->posX.i.hi) * direction > 0) {
-            entity->flags |= 0x80000;
+            entity->flags |= FLAG_UNK_80000;
             return entity;
         }
     }
@@ -1460,7 +1463,7 @@ void func_060BCFF4(Entity* arg0) {
     case 0:
         ((s32(*)(Entity*, MariaAttackDef*))func_060ABFF0)(
             arg0, &g_MariaEntity060BCFF4CombatConfig);
-        arg0->flags = 0x04020000;
+        arg0->flags = FLAG_KEEP_ALIVE_OFFCAMERA | FLAG_UNK_20000;
         arg0->step++;
         break;
     case 1:
@@ -1511,7 +1514,7 @@ void func_060BD0D0(Entity* self) {
 void func_060BD150(Entity* self) {
     switch (self->step) {
     case 0:
-        self->flags = 0x60000;
+        self->flags = FLAG_POS_PLAYER_LOCKED | FLAG_UNK_20000;
         ((s32(*)(Entity*, MariaAttackDef*))func_060ABFF0)(
             self, &g_MariaEntity060BD150CombatConfig);
         self->ext.et_060BD150.timer = 300;

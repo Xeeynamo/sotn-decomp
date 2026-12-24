@@ -39,14 +39,14 @@ void func_060DC658(u16 arg0) {
     if (entity->velocityY < 0) {
         CheckCollision(
             entity->posX.val, entity->posY.val - FIX(7), &collider, 0);
-        if (collider.effects & 5) {
+        if (collider.effects & (EFFECT_SINK | EFFECT_SOLID)) {
             entity->velocityY = 0;
         }
     }
 
     CheckCollision(entity->posX.val, entity->posY.val + FIX(8), &collider, 0);
     if (arg0) {
-        if (!(collider.effects & 5)) {
+        if (!(collider.effects & (EFFECT_SINK | EFFECT_SOLID))) {
             MoveEntity(entity);
             FallEntity(entity);
             return;
@@ -54,14 +54,14 @@ void func_060DC658(u16 arg0) {
 
         entity->velocityX = 0;
         entity->velocityY = 0;
-        if (collider.effects & 4) {
+        if (collider.effects & EFFECT_SINK) {
             entity->posY.val += FIX(0.125);
         } else {
             entity->posY.val += collider.unk18;
         }
         entity->posY.i.hi++;
         entity->posY.i.lo = 0;
-    } else if (!(collider.effects & 5)) {
+    } else if (!(collider.effects & (EFFECT_SINK | EFFECT_SOLID))) {
         MoveEntity(entity);
         current = g_CurrentEntity;
 

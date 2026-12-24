@@ -18,7 +18,7 @@ void EntityExplosionVariantsSpawner(
             newEntity->posX.i.hi = newX + i * xStep;
             newEntity->posY.i.hi = newY;
             newEntity->ext.destructAnim.index = variant + i;
-            newEntity->drawFlags = 3;
+            newEntity->drawFlags = ENTITY_SCALEY | ENTITY_SCALEX;
             newEntity->scaleY = newEntity->scaleX =
                 g_ExplosionVariantSizes[variant + i];
             sprite = CreateSpriteObject(

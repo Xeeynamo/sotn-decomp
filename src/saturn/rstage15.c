@@ -191,7 +191,7 @@ void func_060DE064(Entity* self) {
             state = (Stage15GouraudState*)(base + offset);
             prim->unk8--;
             if (prim->unk8 < 0) {
-                prim->drawMode |= 8;
+                prim->drawMode |= DRAW_HIDE;
             }
             state->posY.i.hi = prim->y0;
             state->posY.val += state->velocityY;
@@ -271,14 +271,14 @@ void func_060DE6FC(u16 arg0) {
     if (entity->velocityY < 0) {
         CheckCollision(
             entity->posX.val, entity->posY.val - FIX(7), &collider, 0);
-        if (collider.effects & 5) {
+        if (collider.effects & (EFFECT_SINK | EFFECT_SOLID)) {
             entity->velocityY = 0;
         }
     }
 
     CheckCollision(entity->posX.val, entity->posY.val + FIX(8), &collider, 0);
     if (arg0) {
-        if (!(collider.effects & 5)) {
+        if (!(collider.effects & (EFFECT_SINK | EFFECT_SOLID))) {
             MoveEntity(entity);
             FallEntity(entity);
             return;
@@ -286,14 +286,14 @@ void func_060DE6FC(u16 arg0) {
 
         entity->velocityX = 0;
         entity->velocityY = 0;
-        if (collider.effects & 4) {
+        if (collider.effects & EFFECT_SINK) {
             entity->posY.val += FIX(0.125);
         } else {
             entity->posY.val += collider.unk18;
         }
         entity->posY.i.hi++;
         entity->posY.i.lo = 0;
-    } else if (!(collider.effects & 5)) {
+    } else if (!(collider.effects & (EFFECT_SINK | EFFECT_SOLID))) {
         MoveEntity(entity);
         current = g_CurrentEntity;
 
@@ -417,7 +417,7 @@ void func_060E1C20(Entity* self) {
         if (self->ext.explosionEmitter.timer++ > 4U) {
             entity = AllocEntity(&g_Entities[0xE0], &g_Entities[0x100]);
             if (entity != NULL) {
-                CreateEntityFromEntity(2, self, entity);
+                CreateEntityFromEntity(E_EXPLOSION, self, entity);
                 entity->entityId = 2;
                 entity->pfnUpdate = func_060E1950;
                 entity->params = self->params;

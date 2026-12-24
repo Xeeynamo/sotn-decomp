@@ -232,11 +232,11 @@ void RicEntityHitByDark(Entity* entity) {
             FLAG_UNK_20000 | FLAG_UNK_100000 | FLAG_POS_CAMERA_LOCKED;
         entity->unk56 = 0x79;
         entity->animSet = 14;
-        entity->palette = 0x819F;
+        entity->palette = PAL_FLAG(PAL_UNK_19F);
         if (D_80174FFC & 1) {
-            entity->blendMode = 0x70;
+            entity->blendMode = BLEND_QUARTER | BLEND_TRANSP;
         } else {
-            entity->blendMode = 0x10;
+            entity->blendMode = BLEND_TRANSP;
         }
         D_80174FFC++;
         entity->opacity = 0xFF;
@@ -701,7 +701,7 @@ void func_80161C2C(Entity* self) {
             self->ext.spriteEntity.frames = g_SaturnSharedSpriteBank5Frames;
             self->animSet = 5;
             self->anim = anim_smoke_puff;
-            self->palette = 0x8170;
+            self->palette = PAL_FLAG(PAL_UNK_170);
         }
         if (self->unk0 == NULL) {
             self->unk0 = CreateSpriteObject(
@@ -737,13 +737,13 @@ void func_80161C2C(Entity* self) {
         self->posY.val += self->velocityY;
         self->posX.val += self->velocityX;
         if ((self->pose == 8) && (self->anim != anim_smoke_puff)) {
-            self->blendMode = 0x10;
+            self->blendMode = BLEND_TRANSP;
             if (!(paramsLo & 1) && self->poseTimer == 1) {
                 RicCreateEntFactoryFromEntity(self, FACTORY(BP_EMBERS, 4), 0);
             }
         }
         if (self->pose == 16 && self->anim == anim_smoke_puff) {
-            self->blendMode = 0x10;
+            self->blendMode = BLEND_TRANSP;
         }
         if (self->poseTimer < 0) {
             DestroyEntity(self);
@@ -765,7 +765,8 @@ void func_060ADA34(Entity* self) {
             self->unk0->zPriority = g_Entities->zPriority + 4;
             self->animSet = 2;
             self->anim = anim_80154E38;
-            self->flags = 0x170000;
+            self->flags = FLAG_UNK_100000 | FLAG_POS_PLAYER_LOCKED |
+                          FLAG_UNK_20000 | FLAG_UNK_10000;
             self->velocityY = (MTH_GetRand() & 0x3FFF) - FIX(1);
             self->step++;
         } else {
@@ -851,21 +852,21 @@ void RicEntityApplyMariaPowerAnim(Entity* self) {
     }
     prim = &g_PrimBuf[self->primIndex];
     prim->x0 =
-        posX + (((rcos(0x600) >> 4) * self->ext.ricMariaPower.size) >> 8);
+        posX + (((rcos(ROT(135)) >> 4) * self->ext.ricMariaPower.size) >> 8);
     prim->y0 =
-        posY - (((rsin(0x600) >> 4) * self->ext.ricMariaPower.size) >> 8);
+        posY - (((rsin(ROT(135)) >> 4) * self->ext.ricMariaPower.size) >> 8);
     prim->x1 =
-        posX + (((rcos(0x200) >> 4) * self->ext.ricMariaPower.size) >> 8);
+        posX + (((rcos(ROT(45)) >> 4) * self->ext.ricMariaPower.size) >> 8);
     prim->y1 =
-        posY - (((rsin(0x200) >> 4) * self->ext.ricMariaPower.size) >> 8);
+        posY - (((rsin(ROT(45)) >> 4) * self->ext.ricMariaPower.size) >> 8);
     prim->x3 =
-        posX + (((rcos(0xA00) >> 4) * self->ext.ricMariaPower.size) >> 8);
+        posX + (((rcos(ROT(225)) >> 4) * self->ext.ricMariaPower.size) >> 8);
     prim->y3 =
-        posY - (((rsin(0xA00) >> 4) * self->ext.ricMariaPower.size) >> 8);
+        posY - (((rsin(ROT(225)) >> 4) * self->ext.ricMariaPower.size) >> 8);
     prim->x2 =
-        posX + (((rcos(0xE00) >> 4) * self->ext.ricMariaPower.size) >> 8);
+        posX + (((rcos(ROT(315)) >> 4) * self->ext.ricMariaPower.size) >> 8);
     prim->y2 =
-        posY - (((rsin(0xE00) >> 4) * self->ext.ricMariaPower.size) >> 8);
+        posY - (((rsin(ROT(315)) >> 4) * self->ext.ricMariaPower.size) >> 8);
 }
 
 void func_801623E0(Entity* self) {
@@ -1040,7 +1041,7 @@ void RicEntityMariaPowers(Entity* self) {
         self->scaleX = self->scaleY = self->ext.et_80162870.unk82 * 0x10;
         if (--self->ext.et_80162870.unk82 == 0) {
             self->animCurFrame = 0;
-            PlaySfx(0x69D);
+            PlaySfx(SFX_MAGIC_SWITCH);
             self->step++;
             self->velocityY = FIX(-9);
         }
@@ -1098,7 +1099,7 @@ void RicEntityMaria(Entity* self) {
         self->facingLeft = 1;
         self->unk56 = 0x66;
         self->zPriority = PLAYER.zPriority - 8;
-        self->palette = 0x8149;
+        self->palette = PAL_FLAG(PAL_UNK_149);
         self->animSet = 0x8013;
         RicSetAnimation(anim_maria_walk);
         self->velocityX = FIX(-2.1875);

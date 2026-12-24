@@ -284,7 +284,7 @@ void CreateAdditionalBats(s32 amount, s32 entityId) {
             entity->unk0->zPriority = PLAYER.zPriority - 2;
             entity->entityId = entityId;
             entity->unk56 = 0x6C;
-            entity->palette = 0x140;
+            entity->palette = PAL_SERVANT;
             entity->animSet = 0x8014;
             entity->zPriority = PLAYER.zPriority - 2;
             entity->facingLeft = (PLAYER.facingLeft + 1) & 1;
@@ -524,7 +524,7 @@ void ServantInit(s32 mode) {
     DestroyEntity(e);
 
     e->unk56 = 0x6C;
-    e->palette = 0x140;
+    e->palette = PAL_SERVANT;
     e->animSet = 0x8014;
     e->zPriority = PLAYER.zPriority - 2;
     e->facingLeft = (PLAYER.facingLeft + 1) & 1;
